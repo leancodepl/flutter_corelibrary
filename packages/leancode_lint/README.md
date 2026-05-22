@@ -489,6 +489,47 @@ None.
 </details>
 
 <details>
+<summary><code>bloc_class_modifiers</code></summary>
+
+### `bloc_class_modifiers`
+
+**DO** mark bloc state, event, and presentation event classes as `sealed` when they have subtypes, and as `final` otherwise.
+
+`sealed` lets the compiler check that a `switch` over a state or an event handles
+every case, and `final` keeps other libraries from adding cases of their own.
+
+**BAD:**
+
+```dart
+class MyState {}
+class MyStateInitial extends MyState {}
+
+class MyEvent {}
+
+class MyBloc extends Bloc<MyEvent, MyState> {}
+```
+
+**GOOD:**
+
+```dart
+sealed class MyState {}
+final class MyStateInitial extends MyState {}
+
+final class MyEvent {}
+
+class MyBloc extends Bloc<MyEvent, MyState> {}
+```
+
+> [!NOTE]
+> This lint only checks classes defined in the same library (including parts) as the Bloc/Cubit.
+
+#### Configuration
+
+None.
+
+</details>
+
+<details>
 <summary><code>bloc_related_class_naming</code></summary>
 
 ### `bloc_related_class_naming`

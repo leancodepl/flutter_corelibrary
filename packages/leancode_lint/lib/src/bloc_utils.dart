@@ -1,3 +1,4 @@
+import 'package:analyzer/analysis_rule/rule_context.dart';
 import 'package:analyzer/dart/ast/ast.dart';
 import 'package:analyzer/dart/element/element.dart';
 import 'package:leancode_lint/src/type_checker.dart';
@@ -41,6 +42,39 @@ BlocType? determineBlocType(Element? element) {
   }
 
   return null;
+}
+
+/// The classes of a library that serve as the state, event or presentation
+/// event of the Blocs and Cubits declared in it, along with their subtypes.
+///
+/// Types declared in other libraries are left out: the library doesn't control
+/// them, and unrelated classes may derive from them, as with `Exception`.
+class BlocRelatedClasses(final RuleContext _context) {
+  late final declarations = [
+    for (final unit in _context.allUnits)
+      ...unit.unit.declarations.whereType<ClassDeclaration>(),
+  ];
+
+  late final Set<InterfaceElement> _bases = {
+    for (final declaration in declarations)
+      if (getBlocInfo(declaration) case final blocInfo?)
+        for (final type in [
+          blocInfo.stateType,
+          blocInfo.eventType,
+          blocInfo.presentationEventType,
+        ])
+          if (type case NamedType(:final InterfaceElement element)
+              when element.library == _context.libraryElement)
+            element,
+  };
+
+  /// Whether [element] is the state, event or presentation event itself.
+  bool isBase(InterfaceElement element) => _bases.contains(element);
+
+  /// Whether [element] is a state, event or presentation event, or a subtype of
+  /// one.
+  bool contains(InterfaceElement element) =>
+      _bases.any((base) => element.thisType.asInstanceOf(base) != null);
 }
 
 class const BlocInfo({
