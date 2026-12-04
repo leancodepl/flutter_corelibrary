@@ -12,11 +12,11 @@ import 'package:leancode_lint/src/helpers.dart';
 /// Hint overrides only change the hint Android reads for an action ("double
 /// tap to ..."). iOS always ignores them, so without a `hint` VoiceOver users
 /// get no hint at all.
-class OnTapHintRequiresHint() extends AnalysisRule {
+class HintOverridesRequireHint() extends AnalysisRule {
   this : super(name: code.lowerCaseName, description: code.problemMessage);
 
   static const code = LintCode(
-    'on_tap_hint_requires_hint',
+    'hint_overrides_require_hint',
     "'{0}' is ignored on iOS, so VoiceOver users don't hear this hint.",
     correctionMessage: "Try also setting 'hint'.",
     severity: .WARNING,

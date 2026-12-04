@@ -1363,7 +1363,8 @@ language. This rule reports a string literal with text in it that is passed as:
 
 A literal is only reported when its own text contains a letter, so
 `'${l10n.price}: $amount'` and `''` are fine. Both branches of `?:` and `??` are
-checked.
+checked. Files in a package's `test` directory are not checked, since tests
+often pass hardcoded labels to find widgets by them.
 
 **BAD:**
 
@@ -1410,7 +1411,9 @@ all. This rule reports an `Icon` without a `semanticLabel` that is:
   set `excludeFromSemantics: true`
 
 It isn't reported when the tappable widget is wrapped, in the same widget
-expression, in a `Tooltip` or a `Semantics` with a `label`.
+expression, in a `Tooltip` or a `Semantics` with a `label`. A wrapper around a
+list of children, such as a `Row` of buttons, doesn't count: one label can't
+name several buttons.
 
 **BAD:**
 
@@ -1444,9 +1447,9 @@ plugins:
 </details>
 
 <details>
-<summary><code>on_tap_hint_requires_hint</code></summary>
+<summary><code>hint_overrides_require_hint</code></summary>
 
-### `on_tap_hint_requires_hint`
+### `hint_overrides_require_hint`
 
 **DO** set `hint` together with `onTapHint` or `onLongPressHint`.
 
@@ -1455,9 +1458,6 @@ only change the hint Android reads for an action ("double tap to ..."). iOS
 always ignores them, so without a `hint` VoiceOver users get no hint at all.
 This rule reports them on a `Semantics` or `SemanticsProperties` without a
 `hint`.
-
-Android reads `hint` as well, so if the two would repeat each other there, set
-`hint` only on iOS.
 
 **BAD:**
 
@@ -1469,7 +1469,7 @@ Semantics(onTapHint: l10n.openCart, onTap: openCart, child: cart);
 
 ```dart
 Semantics(
-  hint: Platform.isIOS ? l10n.openCart : null,
+  hint: l10n.opensTheCart,
   onTapHint: l10n.openCart,
   onTap: openCart,
   child: cart,
@@ -1485,7 +1485,7 @@ plugins:
   leancode_lint:
     version: ^28.1.0
     diagnostics:
-      on_tap_hint_requires_hint: true
+      hint_overrides_require_hint: true
 ```
 
 </details>

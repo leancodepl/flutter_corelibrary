@@ -23,6 +23,9 @@ import 'package:leancode_lint/src/helpers.dart';
 /// A literal is only reported when its own text contains a letter, so
 /// `'${l10n.price}: $amount'` and `''` are not reported. Both branches of
 /// `?:` and `??` are checked.
+///
+/// Files in a package's `test` directory are not checked, since tests often
+/// pass hardcoded labels to find widgets by them.
 class LocalizedSemanticsLabel() extends AnalysisRule {
   this : super(name: code.lowerCaseName, description: code.problemMessage);
 
@@ -71,6 +74,10 @@ class _Visitor(final AnalysisRule rule, final RuleContext context)
     extends SimpleAstVisitor<void> {
   @override
   void visitArgumentList(ArgumentList node) {
+    if (context.isInTestDirectory) {
+      return;
+    }
+
     final isSemantics = switch (node.parent) {
       final InstanceCreationExpression creation => _semanticsTypes.any(
         (type) => isExpressionExactlyType(creation, type, 'flutter'),

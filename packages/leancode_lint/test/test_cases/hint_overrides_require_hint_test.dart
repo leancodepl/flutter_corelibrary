@@ -1,5 +1,5 @@
 import 'package:analyzer_testing/analysis_rule/analysis_rule.dart';
-import 'package:leancode_lint/src/lints/on_tap_hint_requires_hint.dart';
+import 'package:leancode_lint/src/lints/hint_overrides_require_hint.dart';
 import 'package:test_reflective_loader/test_reflective_loader.dart';
 
 import '../assert_ranges.dart';
@@ -7,15 +7,15 @@ import '../mock_libraries.dart';
 
 void main() {
   defineReflectiveSuite(() {
-    defineReflectiveTests(OnTapHintRequiresHintTest);
+    defineReflectiveTests(HintOverridesRequireHintTest);
   });
 }
 
 @reflectiveTest
-class OnTapHintRequiresHintTest() extends AnalysisRuleTest with MockFlutter {
+class HintOverridesRequireHintTest() extends AnalysisRuleTest with MockFlutter {
   @override
   void setUp() {
-    rule = OnTapHintRequiresHint();
+    rule = HintOverridesRequireHint();
 
     super.setUp();
   }

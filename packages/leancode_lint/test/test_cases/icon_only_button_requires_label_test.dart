@@ -146,6 +146,22 @@ Widget test(String close) => Column(
 ''');
   }
 
+  Future<void> test_labelled_ancestor_of_several_buttons_flagged() async {
+    await assertDiagnosticsInRanges('''
+import 'package:flutter/material.dart';
+
+Widget test(String actions) => Semantics(
+  label: actions,
+  child: Row(
+    children: [
+      IconButton(onPressed: () {}, icon: /*[0*/Icon/*0]*/(Icons.alarm)),
+      IconButton(onPressed: () {}, icon: /*[1*/Icon/*1]*/(Icons.book)),
+    ],
+  ),
+);
+''');
+  }
+
   Future<void> test_unlabelled_semantics_ancestor_flagged() async {
     await assertDiagnosticsInRanges('''
 import 'package:flutter/material.dart';

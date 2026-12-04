@@ -21,7 +21,9 @@ import 'package:leancode_lint/src/utils.dart';
 ///   doesn't set `excludeFromSemantics: true`
 ///
 /// It isn't reported when the tappable widget is wrapped, within the same
-/// widget expression, in a `Tooltip` or in a `Semantics` with a `label`.
+/// widget expression, in a `Tooltip` or in a `Semantics` with a `label`. A
+/// wrapper around a list of children, such as a `Row` of buttons, doesn't
+/// count.
 class IconOnlyButtonRequiresLabel() extends AnalysisRule {
   this : super(name: code.lowerCaseName, description: code.problemMessage);
 
@@ -103,7 +105,8 @@ bool _isLabelledOrExcluded(
 }
 
 /// Whether [widget] is wrapped in a `Tooltip` or a labelled `Semantics`,
-/// looking up through the widget expression it's part of.
+/// looking up through the widget expression it's part of. The search stops at a
+/// list of children: one label can't name several buttons.
 bool _isLabelledByAncestor(InstanceCreationExpression widget) {
   for (AstNode? node = widget.parent; node != null; node = node.parent) {
     switch (node) {
@@ -119,8 +122,7 @@ bool _isLabelledByAncestor(InstanceCreationExpression widget) {
           NamedArgument() ||
           ArgumentList() ||
           ParenthesizedExpression() ||
-          ConditionalExpression() ||
-          ListLiteral():
+          ConditionalExpression():
         continue;
       default:
         return false;
