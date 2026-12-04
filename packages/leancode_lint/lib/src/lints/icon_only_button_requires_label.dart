@@ -71,7 +71,7 @@ class _Visitor(final AnalysisRule rule, final RuleContext context)
       return;
     }
 
-    if (node.parent case NamedArgument(
+    if (_slotValue(node).parent case NamedArgument(
       name: Token(lexeme: final slot),
       parent: ArgumentList(parent: final InstanceCreationExpression target),
     )) {
@@ -88,6 +88,15 @@ class _Visitor(final AnalysisRule rule, final RuleContext context)
     }
   }
 }
+
+/// The expression passed as an argument whose value can be [icon]: [icon]
+/// itself, or a `?:` branch or parentheses around it.
+Expression _slotValue(Expression icon) => switch (icon.parent) {
+  final ParenthesizedExpression parent => _slotValue(parent),
+  final ConditionalExpression parent when parent.condition != icon =>
+    _slotValue(parent),
+  _ => icon,
+};
 
 bool _isLabelledOrExcluded(
   InstanceCreationExpression target,

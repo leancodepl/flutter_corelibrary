@@ -56,6 +56,24 @@ Widget test() => Column(
 ''');
   }
 
+  Future<void> test_conditional_and_parenthesized_icons_flagged() async {
+    await assertDiagnosticsInRanges('''
+import 'package:flutter/material.dart';
+
+Widget test(bool on, String pause) => Column(
+  children: [
+    IconButton(
+      onPressed: () {},
+      icon: on
+          ? Icon(Icons.alarm, semanticLabel: pause)
+          : /*[0*/Icon/*0]*/(Icons.book),
+    ),
+    GestureDetector(onTap: () {}, child: (/*[1*/Icon/*1]*/(Icons.alarm))),
+  ],
+);
+''');
+  }
+
   Future<void> test_fab_without_tooltip_flagged() async {
     await assertDiagnosticsInRanges('''
 import 'package:flutter/material.dart';
