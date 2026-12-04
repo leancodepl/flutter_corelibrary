@@ -21,9 +21,9 @@ import 'package:leancode_lint/src/utils.dart';
 ///   doesn't set `excludeFromSemantics: true`
 ///
 /// It isn't reported when the tappable widget is wrapped, within the same
-/// widget expression, in a `Tooltip` or in a `Semantics` with a `label`. A
-/// wrapper around a list of children, such as a `Row` of buttons, doesn't
-/// count.
+/// widget expression, in a `Tooltip` or in a `Semantics` with a `label`. Only
+/// a wrapper reached through `child` arguments counts: one around a `Row` of
+/// buttons, or a `ListTile` with a button in `leading`, doesn't.
 class IconOnlyButtonRequiresLabel() extends AnalysisRule {
   this : super(name: code.lowerCaseName, description: code.problemMessage);
 
@@ -114,8 +114,9 @@ bool _isLabelledOrExcluded(
 }
 
 /// Whether [widget] is wrapped in a `Tooltip` or a labelled `Semantics`,
-/// looking up through the widget expression it's part of. The search stops at a
-/// list of children: one label can't name several buttons.
+/// looking up through the `child` arguments of the widget expression it's part
+/// of. The search stops at any other slot, such as `children` or a `ListTile`'s
+/// `leading`: one label can't name several buttons.
 bool _isLabelledByAncestor(InstanceCreationExpression widget) {
   for (AstNode? node = widget.parent; node != null; node = node.parent) {
     switch (node) {
@@ -128,7 +129,7 @@ bool _isLabelledByAncestor(InstanceCreationExpression widget) {
           return true;
         }
       case InstanceCreationExpression() ||
-          NamedArgument() ||
+          NamedArgument(name: Token(lexeme: 'child')) ||
           ArgumentList() ||
           ParenthesizedExpression() ||
           ConditionalExpression():

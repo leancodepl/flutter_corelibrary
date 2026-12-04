@@ -180,6 +180,30 @@ Widget test(String actions) => Semantics(
 ''');
   }
 
+  Future<void> test_labelled_ancestor_of_several_slots_flagged() async {
+    await assertDiagnosticsInRanges('''
+import 'package:flutter/material.dart';
+
+class Tile extends StatelessWidget {
+  const Tile({super.key, this.leading, this.trailing});
+
+  final Widget? leading;
+  final Widget? trailing;
+
+  @override
+  Widget build(BuildContext context) => const SizedBox();
+}
+
+Widget test(String actions) => Tooltip(
+  message: actions,
+  child: Tile(
+    leading: IconButton(onPressed: () {}, icon: /*[0*/Icon/*0]*/(Icons.alarm)),
+    trailing: IconButton(onPressed: () {}, icon: /*[1*/Icon/*1]*/(Icons.book)),
+  ),
+);
+''');
+  }
+
   Future<void> test_unlabelled_semantics_ancestor_flagged() async {
     await assertDiagnosticsInRanges('''
 import 'package:flutter/material.dart';

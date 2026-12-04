@@ -1411,9 +1411,10 @@ all. This rule reports an `Icon` without a `semanticLabel` that is:
   set `excludeFromSemantics: true`
 
 It isn't reported when the tappable widget is wrapped, in the same widget
-expression, in a `Tooltip` or a `Semantics` with a `label`. A wrapper around a
-list of children, such as a `Row` of buttons, doesn't count: one label can't
-name several buttons.
+expression, in a `Tooltip` or a `Semantics` with a `label`. Only a wrapper
+reached through `child` arguments counts: one around a `Row` of buttons, or a
+`ListTile` with a button in `leading`, doesn't, since one label can't name
+several buttons.
 
 **BAD:**
 
