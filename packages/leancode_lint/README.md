@@ -1363,8 +1363,9 @@ language. This rule reports a string literal with text in it that is passed as:
 
 A literal is only reported when its own text contains a letter, so
 `'${l10n.price}: $amount'` and `''` are fine. Both branches of `?:` and `??` are
-checked. Files in a package's `test` directory are not checked, since tests
-often pass hardcoded labels to find widgets by them.
+checked. Files in a package's test directories (`test`, `integration_test`,
+`test_driver`, `testing`) are not checked, since tests often pass hardcoded
+labels to find widgets by them.
 
 **BAD:**
 

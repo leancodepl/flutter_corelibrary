@@ -24,8 +24,9 @@ import 'package:leancode_lint/src/helpers.dart';
 /// `'${l10n.price}: $amount'` and `''` are not reported. Both branches of
 /// `?:` and `??` are checked.
 ///
-/// Files in a package's `test` directory are not checked, since tests often
-/// pass hardcoded labels to find widgets by them.
+/// Files in a package's test directories (`test`, `integration_test`,
+/// `test_driver`, `testing`) are not checked, since tests often pass hardcoded
+/// labels to find widgets by them.
 class LocalizedSemanticsLabel() extends AnalysisRule {
   this : super(name: code.lowerCaseName, description: code.problemMessage);
 
