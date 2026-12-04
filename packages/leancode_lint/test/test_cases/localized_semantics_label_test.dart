@@ -69,6 +69,19 @@ final action = CustomSemanticsAction(label: /*[2*/'Archive'/*2]*/);
 ''');
   }
 
+  Future<void> test_dot_shorthand_constructors_flagged() async {
+    await assertDiagnosticsInRanges('''
+import 'package:flutter/widgets.dart';
+
+Widget test() => Semantics.fromProperties(
+  properties: .new(
+    label: /*[0*/'Cart'/*0]*/,
+    hintOverrides: .new(onTapHint: /*[1*/'open'/*1]*/),
+  ),
+);
+''');
+  }
+
   Future<void> test_interpolation_with_text_flagged() async {
     await assertDiagnosticsInRanges(r'''
 import 'package:flutter/widgets.dart';

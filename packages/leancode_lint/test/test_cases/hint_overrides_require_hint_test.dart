@@ -62,6 +62,16 @@ Widget test(String open) => Semantics.fromProperties(
 ''');
   }
 
+  Future<void> test_dot_shorthand_semantics_properties_flagged() async {
+    await assertDiagnosticsInRanges('''
+import 'package:flutter/widgets.dart';
+
+Widget test(String open) => Semantics.fromProperties(
+  properties: .new([!hintOverrides!]: .new(onTapHint: open)),
+);
+''');
+  }
+
   Future<void> test_on_tap_hint_with_hint_ignored() async {
     await assertNoDiagnostics('''
 import 'package:flutter/widgets.dart';

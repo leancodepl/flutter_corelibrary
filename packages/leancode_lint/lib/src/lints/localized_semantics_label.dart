@@ -80,9 +80,12 @@ class _Visitor(final AnalysisRule rule, final RuleContext context)
     }
 
     final isSemantics = switch (node.parent) {
-      final InstanceCreationExpression creation => _semanticsTypes.any(
-        (type) => isExpressionExactlyType(creation, type, 'flutter'),
-      ),
+      final Expression creation
+          when creation is InstanceCreationExpression ||
+              creation is DotShorthandConstructorInvocation =>
+        _semanticsTypes.any(
+          (type) => isExpressionExactlyType(creation, type, 'flutter'),
+        ),
       _ => false,
     };
 

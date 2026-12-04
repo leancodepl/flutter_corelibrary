@@ -30,14 +30,25 @@ class HintOverridesRequireHint() extends AnalysisRule {
     RuleVisitorRegistry registry,
     RuleContext context,
   ) {
-    registry.addInstanceCreationExpression(this, _Visitor(this, context));
+    final visitor = _Visitor(this, context);
+    registry
+      ..addInstanceCreationExpression(this, visitor)
+      ..addDotShorthandConstructorInvocation(this, visitor);
   }
 }
 
 class _Visitor(final AnalysisRule rule, final RuleContext context)
     extends SimpleAstVisitor<void> {
   @override
-  void visitInstanceCreationExpression(InstanceCreationExpression node) {
+  void visitInstanceCreationExpression(InstanceCreationExpression node) =>
+      _check(node, node.argumentList);
+
+  @override
+  void visitDotShorthandConstructorInvocation(
+    DotShorthandConstructorInvocation node,
+  ) => _check(node, node.argumentList);
+
+  void _check(Expression node, ArgumentList arguments) {
     final hintOverrides = switch (node) {
       _ when isExpressionExactlyType(node, 'Semantics', 'flutter') => const [
         'onTapHint',
@@ -48,12 +59,11 @@ class _Visitor(final AnalysisRule rule, final RuleContext context)
       _ => const <String>[],
     };
     if (hintOverrides.isEmpty ||
-        namedArgumentValue(node.argumentList, 'hint') != null) {
+        namedArgumentValue(arguments, 'hint') != null) {
       return;
     }
 
-    for (final argument
-        in node.argumentList.arguments.whereType<NamedArgument>()) {
+    for (final argument in arguments.arguments.whereType<NamedArgument>()) {
       final name = argument.name.lexeme;
       if (hintOverrides.contains(name) &&
           argument.argumentExpression is! NullLiteral) {
