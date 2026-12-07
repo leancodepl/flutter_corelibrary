@@ -49,17 +49,20 @@ class IconOnlyButtonRequiresLabel() extends AnalysisRule {
   }
 }
 
-typedef _TapTarget = ({Set<String> iconSlots, String? labelParameter});
+class const _TapTarget({
+  required final Set<String> iconSlots,
+  final String? labelParameter,
+});
 
 const _tapTargets = <String, _TapTarget>{
-  'IconButton': (
+  'IconButton': .new(
     iconSlots: {'icon', 'selectedIcon'},
     labelParameter: 'tooltip',
   ),
-  'FloatingActionButton': (iconSlots: {'child'}, labelParameter: 'tooltip'),
-  'InkWell': (iconSlots: {'child'}, labelParameter: null),
-  'InkResponse': (iconSlots: {'child'}, labelParameter: null),
-  'GestureDetector': (iconSlots: {'child'}, labelParameter: null),
+  'FloatingActionButton': .new(iconSlots: {'child'}, labelParameter: 'tooltip'),
+  'InkWell': .new(iconSlots: {'child'}),
+  'InkResponse': .new(iconSlots: {'child'}),
+  'GestureDetector': .new(iconSlots: {'child'}),
 };
 
 class _Visitor(final AnalysisRule rule, final RuleContext context)
