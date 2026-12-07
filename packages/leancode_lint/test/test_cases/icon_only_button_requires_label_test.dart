@@ -74,6 +74,34 @@ Widget test(bool on, String pause) => Column(
 ''');
   }
 
+  Future<void> test_switch_expression_icons_flagged() async {
+    await assertDiagnosticsInRanges('''
+import 'package:flutter/material.dart';
+
+Widget test(int state, String pause) => IconButton(
+  onPressed: () {},
+  icon: switch (state) {
+    0 => Icon(Icons.alarm, semanticLabel: pause),
+    _ => [!Icon!](Icons.book),
+  },
+);
+''');
+  }
+
+  Future<void> test_labeled_ancestor_of_switch_ignored() async {
+    await assertNoDiagnostics('''
+import 'package:flutter/material.dart';
+
+Widget test(int state, String close) => Tooltip(
+  message: close,
+  child: switch (state) {
+    0 => InkWell(onTap: () {}, child: Icon(Icons.book)),
+    _ => GestureDetector(onTap: () {}, child: Icon(Icons.alarm)),
+  },
+);
+''');
+  }
+
   Future<void> test_fab_without_tooltip_flagged() async {
     await assertDiagnosticsInRanges('''
 import 'package:flutter/material.dart';

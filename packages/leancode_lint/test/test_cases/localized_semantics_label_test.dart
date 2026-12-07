@@ -111,6 +111,21 @@ Widget test(bool on, String? label) => Column(
 ''');
   }
 
+  Future<void> test_switch_expression_branches_flagged() async {
+    await assertDiagnosticsInRanges('''
+import 'package:flutter/widgets.dart';
+
+Widget test(int count, String many) => Text(
+  '',
+  semanticsLabel: switch (count) {
+    0 => /*[0*/'Empty'/*0]*/,
+    1 => /*[1*/'One item'/*1]*/,
+    _ => many,
+  },
+);
+''');
+  }
+
   Future<void> test_localized_label_ignored() async {
     await assertNoDiagnostics('''
 import 'package:flutter/widgets.dart';

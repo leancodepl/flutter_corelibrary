@@ -22,8 +22,8 @@ import 'package:leancode_lint/src/helpers.dart';
 ///
 /// A literal is reported when its own text contains anything other than
 /// whitespace, so `'${l10n.price}: $amount'` and `'42'` are reported, while
-/// `'$count'`, `'$title\n$value'` and `''` are not. Both branches of `?:` and
-/// `??` are checked.
+/// `'$count'`, `'$title\n$value'` and `''` are not. Every branch of `?:`,
+/// `??` and `switch` expressions is checked.
 ///
 /// Files in a package's test directories (`test`, `integration_test`,
 /// `test_driver`, `testing`) are not checked, since tests often pass hardcoded
@@ -117,6 +117,10 @@ Iterable<StringLiteral> _hardcodedStrings(Expression expression) sync* {
     ):
       yield* _hardcodedStrings(leftOperand);
       yield* _hardcodedStrings(rightOperand);
+    case SwitchExpression(:final cases):
+      for (final switchCase in cases) {
+        yield* _hardcodedStrings(switchCase.expression);
+      }
   }
 }
 

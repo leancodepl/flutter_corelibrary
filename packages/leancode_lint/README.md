@@ -1363,8 +1363,8 @@ language. This rule reports a string literal with text in it that is passed as:
 
 A literal is reported when its own text contains anything other than
 whitespace, so `'${l10n.price}: $amount'` and `'42'` are reported, while
-`'$count'`, `'$title\n$value'` and `''` are fine. Both branches of `?:` and `??`
-are checked. Files in a package's test directories (`test`, `integration_test`,
+`'$count'`, `'$title\n$value'` and `''` are fine. Every branch of `?:`, `??`
+and `switch` expressions is checked. Files in a package's test directories (`test`, `integration_test`,
 `test_driver`, `testing`) are not checked, since tests often pass hardcoded
 labels to find widgets by them.
 
@@ -1411,6 +1411,8 @@ all. This rule reports an `Icon` without a `semanticLabel` that is:
 - the `child` of a `FloatingActionButton` without a `tooltip`
 - the `child` of an `InkWell`, `InkResponse` or `GestureDetector` that doesn't
   set `excludeFromSemantics: true`
+
+This includes an icon picked in that slot by a `?:` or `switch` expression.
 
 It isn't reported when the tappable widget is wrapped, in the same widget
 expression, in a `Tooltip` or a `Semantics` with a `label`. Only a wrapper

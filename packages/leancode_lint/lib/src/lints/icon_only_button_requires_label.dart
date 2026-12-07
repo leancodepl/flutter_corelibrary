@@ -20,6 +20,8 @@ import 'package:leancode_lint/src/utils.dart';
 /// - the `child` of an `InkWell`, `InkResponse` or `GestureDetector` that
 ///   doesn't set `excludeFromSemantics: true`
 ///
+/// This includes an icon picked in that slot by a `?:` or `switch` expression.
+///
 /// It isn't reported when the tappable widget is wrapped, within the same
 /// widget expression, in a `Tooltip` or in a `Semantics` with a `label`. Only
 /// a wrapper reached through `child` arguments counts: one around a `Row` of
@@ -93,10 +95,13 @@ class _Visitor(final AnalysisRule rule, final RuleContext context)
 }
 
 /// The expression passed as an argument whose value can be [icon]: [icon]
-/// itself, or a `?:` branch or parentheses around it.
+/// itself, or a `?:` or `switch` expression or parentheses around it.
 Expression _slotValue(Expression icon) => switch (icon.parent) {
   final ParenthesizedExpression parent => _slotValue(parent),
   final ConditionalExpression parent when parent.condition != icon =>
+    _slotValue(parent),
+  SwitchExpressionCase(:final expression, :final SwitchExpression parent)
+      when expression == icon =>
     _slotValue(parent),
   _ => icon,
 };
@@ -135,7 +140,9 @@ bool _isLabeledByAncestor(InstanceCreationExpression widget) {
           NamedArgument(name: Token(lexeme: 'child')) ||
           ArgumentList() ||
           ParenthesizedExpression() ||
-          ConditionalExpression():
+          ConditionalExpression() ||
+          SwitchExpressionCase() ||
+          SwitchExpression():
         continue;
       default:
         return false;
