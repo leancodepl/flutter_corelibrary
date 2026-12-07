@@ -126,25 +126,39 @@ Widget test(L10n l10n, IconData icon) => Semantics(
 ''');
   }
 
-  Future<void> test_interpolation_without_text_ignored() async {
-    await assertNoDiagnostics(r'''
+  Future<void> test_punctuation_and_numbers_flagged() async {
+    await assertDiagnosticsInRanges(r'''
 import 'package:flutter/widgets.dart';
 
-Widget test(String price, int amount) =>
-    Text('', semanticsLabel: '$price: $amount');
+Widget test(String price, int amount) => Column(
+  children: [
+    Text('', semanticsLabel: /*[0*/'$price: $amount'/*0]*/),
+    Text('', semanticsLabel: /*[1*/'$amount%'/*1]*/),
+    Text('', semanticsLabel: /*[2*/'42'/*2]*/),
+  ],
+);
 ''');
   }
 
-  Future<void> test_empty_and_number_literals_ignored() async {
+  Future<void> test_interpolation_with_only_whitespace_ignored() async {
+    await assertNoDiagnostics(r'''
+import 'package:flutter/widgets.dart';
+
+Widget test(String title, int value) => Column(
+  children: [
+    Text('', semanticsLabel: '$value'),
+    Text('', semanticsLabel: '$title\n$value'),
+    Text('', semanticsLabel: '$title $value'),
+  ],
+);
+''');
+  }
+
+  Future<void> test_empty_literal_ignored() async {
     await assertNoDiagnostics('''
 import 'package:flutter/widgets.dart';
 
-Widget test() => Column(
-  children: [
-    Text('', semanticsLabel: ''),
-    Text('', semanticsLabel: '42'),
-  ],
-);
+Widget test() => Text('', semanticsLabel: '');
 ''');
   }
 

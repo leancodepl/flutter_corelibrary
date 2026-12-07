@@ -20,9 +20,10 @@ import 'package:leancode_lint/src/helpers.dart';
 ///   `SemanticsHintOverrides` and `CustomSemanticsAction`, such as `label`,
 ///   `hint` and `value`
 ///
-/// A literal is only reported when its own text contains a letter, so
-/// `'${l10n.price}: $amount'` and `''` are not reported. Both branches of
-/// `?:` and `??` are checked.
+/// A literal is reported when its own text contains anything other than
+/// whitespace, so `'${l10n.price}: $amount'` and `'42'` are reported, while
+/// `'$count'`, `'$title\n$value'` and `''` are not. Both branches of `?:` and
+/// `??` are checked.
 ///
 /// Files in a package's test directories (`test`, `integration_test`,
 /// `test_driver`, `testing`) are not checked, since tests often pass hardcoded
@@ -69,7 +70,7 @@ const _semanticsTextParameters = {
   'onLongPressHint',
 };
 
-final _letter = RegExp(r'\p{L}', unicode: true);
+final _nonWhitespace = RegExp(r'\S');
 
 class _Visitor(final AnalysisRule rule, final RuleContext context)
     extends SimpleAstVisitor<void> {
@@ -120,10 +121,10 @@ Iterable<StringLiteral> _hardcodedStrings(Expression expression) sync* {
 }
 
 bool _containsText(StringLiteral literal) => switch (literal) {
-  SimpleStringLiteral(:final value) => _letter.hasMatch(value),
+  SimpleStringLiteral(:final value) => _nonWhitespace.hasMatch(value),
   AdjacentStrings(:final strings) => strings.any(_containsText),
   StringInterpolation(:final elements) =>
     elements.whereType<InterpolationString>().any(
-      (element) => _letter.hasMatch(element.value),
+      (element) => _nonWhitespace.hasMatch(element.value),
     ),
 };

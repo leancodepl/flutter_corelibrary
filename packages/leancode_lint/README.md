@@ -1361,9 +1361,10 @@ language. This rule reports a string literal with text in it that is passed as:
   `onTapHint` or `onLongPressHint` of `Semantics`, `SemanticsProperties`,
   `SemanticsHintOverrides` or `CustomSemanticsAction`
 
-A literal is only reported when its own text contains a letter, so
-`'${l10n.price}: $amount'` and `''` are fine. Both branches of `?:` and `??` are
-checked. Files in a package's test directories (`test`, `integration_test`,
+A literal is reported when its own text contains anything other than
+whitespace, so `'${l10n.price}: $amount'` and `'42'` are reported, while
+`'$count'`, `'$title\n$value'` and `''` are fine. Both branches of `?:` and `??`
+are checked. Files in a package's test directories (`test`, `integration_test`,
 `test_driver`, `testing`) are not checked, since tests often pass hardcoded
 labels to find widgets by them.
 
