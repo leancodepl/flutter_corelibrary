@@ -84,8 +84,8 @@ class _Visitor(final AnalysisRule rule, final RuleContext context)
             isExpressionExactlyType(target, entry.key, 'flutter'),
       );
       if (match case MapEntry(key: final name, value: final tapTarget)
-          when !_isLabelledOrExcluded(target, tapTarget) &&
-              !_isLabelledByAncestor(target)) {
+          when !_isLabeledOrExcluded(target, tapTarget) &&
+              !_isLabeledByAncestor(target)) {
         rule.reportAtNode(node.constructorName, arguments: [name]);
       }
     }
@@ -101,7 +101,7 @@ Expression _slotValue(Expression icon) => switch (icon.parent) {
   _ => icon,
 };
 
-bool _isLabelledOrExcluded(
+bool _isLabeledOrExcluded(
   InstanceCreationExpression target,
   _TapTarget tapTarget,
 ) {
@@ -116,11 +116,11 @@ bool _isLabelledOrExcluded(
   };
 }
 
-/// Whether [widget] is wrapped in a `Tooltip` or a labelled `Semantics`,
+/// Whether [widget] is wrapped in a `Tooltip` or a labeled `Semantics`,
 /// looking up through the `child` arguments of the widget expression it's part
 /// of. The search stops at any other slot, such as `children` or a `ListTile`'s
 /// `leading`: one label can't name several buttons.
-bool _isLabelledByAncestor(InstanceCreationExpression widget) {
+bool _isLabeledByAncestor(InstanceCreationExpression widget) {
   for (AstNode? node = widget.parent; node != null; node = node.parent) {
     switch (node) {
       case InstanceCreationExpression()

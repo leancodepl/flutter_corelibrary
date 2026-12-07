@@ -144,7 +144,7 @@ Widget test(String close) => Column(
 ''');
   }
 
-  Future<void> test_labelled_ancestor_ignored() async {
+  Future<void> test_labeled_ancestor_ignored() async {
     await assertNoDiagnostics('''
 import 'package:flutter/material.dart';
 
@@ -164,7 +164,7 @@ Widget test(String close) => Column(
 ''');
   }
 
-  Future<void> test_labelled_ancestor_of_several_buttons_flagged() async {
+  Future<void> test_labeled_ancestor_of_several_buttons_flagged() async {
     await assertDiagnosticsInRanges('''
 import 'package:flutter/material.dart';
 
@@ -180,7 +180,7 @@ Widget test(String actions) => Semantics(
 ''');
   }
 
-  Future<void> test_labelled_ancestor_of_several_slots_flagged() async {
+  Future<void> test_labeled_ancestor_of_several_slots_flagged() async {
     await assertDiagnosticsInRanges('''
 import 'package:flutter/material.dart';
 
@@ -204,7 +204,7 @@ Widget test(String actions) => Tooltip(
 ''');
   }
 
-  Future<void> test_unlabelled_semantics_ancestor_flagged() async {
+  Future<void> test_unlabeled_semantics_ancestor_flagged() async {
     await assertDiagnosticsInRanges('''
 import 'package:flutter/material.dart';
 
