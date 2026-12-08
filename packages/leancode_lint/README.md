@@ -1516,8 +1516,11 @@ An empty label is never a clear way to hide something from screen readers:
 
 This rule reports an empty or whitespace-only string literal passed as a
 `semanticsLabel`, `semanticLabel` or `tooltip` argument of any widget or
-function, or as the `label` of `Semantics` or `SemanticsProperties`. Every branch of `?:`, `??`
-and `switch` expressions is checked.
+function, or as the `label` of `Semantics` or `SemanticsProperties`. Every
+branch of `?:`, `??` and `switch` expressions is checked. A `tooltip` isn't
+checked when the same call also passes a `label`, as on a
+`NavigationDestination`: there `tooltip: ''` only turns off the tooltip, and
+screen readers announce the label.
 
 **BAD:**
 

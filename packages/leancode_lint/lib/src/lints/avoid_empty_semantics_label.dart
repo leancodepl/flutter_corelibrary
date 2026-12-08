@@ -22,7 +22,9 @@ import 'package:leancode_lint/src/helpers.dart';
 /// The rule checks `semanticsLabel`, `semanticLabel` and `tooltip` arguments of
 /// any widget or function, and the `label` of `Semantics` and
 /// `SemanticsProperties`. Every branch of `?:`, `??` and `switch` expressions
-/// is checked.
+/// is checked. A `tooltip` isn't checked when the same call also passes a
+/// `label`, as on a `NavigationDestination`: there `tooltip: ''` only turns off
+/// the tooltip, and screen readers announce the label.
 class AvoidEmptySemanticsLabel() extends AnalysisRule {
   this : super(name: code.lowerCaseName, description: code.problemMessage);
 
@@ -64,8 +66,13 @@ class _Visitor(final AnalysisRule rule) extends SimpleAstVisitor<void> {
       _ => false,
     };
 
+    final hasLabel = namedArgumentValue(node, 'label') != null;
+
     for (final argument in node.arguments.whereType<NamedArgument>()) {
       final name = argument.name.lexeme;
+      if (name == 'tooltip' && hasLabel) {
+        continue;
+      }
       if (_labelParameters.contains(name) || (isSemantics && name == 'label')) {
         possibleStringLiterals(argument.argumentExpression)
             .where(isBlankStringLiteral)
