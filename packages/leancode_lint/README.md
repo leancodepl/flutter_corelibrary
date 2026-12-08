@@ -1495,6 +1495,56 @@ plugins:
 
 </details>
 
+<details>
+<summary><code>avoid_empty_semantics_label</code></summary>
+
+### `avoid_empty_semantics_label`
+
+**AVOID** passing an empty string as a label for screen readers.
+
+An empty label is never a clear way to hide something from screen readers:
+
+- on an `Image`, screen readers still stop on the image, with nothing to
+  announce
+- on a `Text`, it hides the text, which `ExcludeSemantics` says clearly
+- on a `Semantics`, it does nothing: the child is still read
+- on an `Icon`, it does nothing: an icon without a label is already hidden
+
+This rule reports an empty or whitespace-only string literal passed as a
+`semanticsLabel` or `semanticLabel` argument of any widget or function, or as
+the `label` of `Semantics` or `SemanticsProperties`. Every branch of `?:`, `??`
+and `switch` expressions is checked.
+
+**BAD:**
+
+```dart
+Image.asset('assets/divider.png', semanticLabel: '');
+Text('•', semanticsLabel: '');
+Icon(Icons.star, semanticLabel: isDecorative ? '' : l10n.favorite);
+```
+
+**GOOD:**
+
+```dart
+Image.asset('assets/divider.png', excludeFromSemantics: true);
+ExcludeSemantics(child: Text('•'));
+Icon(Icons.star, semanticLabel: isDecorative ? null : l10n.favorite);
+```
+
+#### Configuration
+
+Disabled by default. Enable it in `analysis_options.yaml`:
+
+```yaml
+plugins:
+  leancode_lint:
+    version: ^28.1.0
+    diagnostics:
+      avoid_empty_semantics_label: true
+```
+
+</details>
+
 ## Disabling custom lint rules
 
 To disable a particular custom lint rule, set the rule to false in `analysis_options.yaml`. For example, to disable `prefix_widgets_returning_slivers`:
