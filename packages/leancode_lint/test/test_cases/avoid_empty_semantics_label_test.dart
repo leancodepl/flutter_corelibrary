@@ -104,6 +104,27 @@ final destination = NavigationDestination(
 ''');
   }
 
+  Future<void> test_empty_tooltip_next_to_empty_label_flagged() async {
+    await assertDiagnosticsInRanges('''
+import 'package:flutter/material.dart';
+
+class NavigationDestination extends StatelessWidget {
+  const NavigationDestination({
+    super.key,
+    required Widget icon,
+    required String label,
+    String? tooltip,
+  });
+}
+
+final destination = NavigationDestination(
+  icon: Icon(Icons.book),
+  label: '',
+  tooltip: [!''!],
+);
+''');
+  }
+
   Future<void> test_semantics_label_flagged() async {
     await assertDiagnosticsInRanges('''
 import 'package:flutter/widgets.dart';
