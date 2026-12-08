@@ -264,10 +264,6 @@ DartType? contextTypeOf(Expression node) {
     )
         when rightOperand == node =>
       contextTypeOf(parent),
-    // The context of the right operand of an operator is the type of the
-    // operator's parameter: `version < .parse(s)`. The context of an operand of
-    // `int.+` can be narrower, such as `double` in `double d = i + .parse(s)`,
-    // but only where a `num` doesn't fit, so `num.parse(s)` can't be there.
     BinaryExpression(:final rightOperand) when rightOperand == node =>
       _parameterType(node.correspondingParameter, parent),
     ParenthesizedExpression() => contextTypeOf(parent),
