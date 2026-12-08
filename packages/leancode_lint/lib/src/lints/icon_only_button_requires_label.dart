@@ -21,6 +21,7 @@ import 'package:leancode_lint/src/utils.dart';
 ///   doesn't set `excludeFromSemantics: true`
 ///
 /// This includes an icon picked in that slot by a `?:` or `switch` expression.
+/// An empty string, such as `tooltip: ''`, counts as no label.
 ///
 /// It isn't reported when the tappable widget is wrapped, within the same
 /// widget expression, in a `Tooltip` or in a `Semantics` with a `label`. Only
@@ -72,7 +73,7 @@ class _Visitor(final AnalysisRule rule, final RuleContext context)
   @override
   void visitInstanceCreationExpression(InstanceCreationExpression node) {
     if (!isExpressionExactlyType(node, 'Icon', 'flutter') ||
-        namedArgumentValue(node.argumentList, 'semanticLabel') != null) {
+        _hasLabel(node.argumentList, 'semanticLabel')) {
       return;
     }
 
@@ -112,7 +113,7 @@ bool _isLabeledOrExcluded(
 ) {
   final arguments = target.argumentList;
   if (tapTarget.labelParameter case final labelParameter?
-      when namedArgumentValue(arguments, labelParameter) != null) {
+      when _hasLabel(arguments, labelParameter)) {
     return true;
   }
   return switch (namedArgumentValue(arguments, 'excludeFromSemantics')) {
@@ -130,10 +131,13 @@ bool _isLabeledByAncestor(InstanceCreationExpression widget) {
     switch (node) {
       case InstanceCreationExpression()
           when isExpressionExactlyType(node, 'Tooltip', 'flutter'):
-        return true;
+        // A `Tooltip` without a `message` has a `richMessage` instead.
+        if (!_isBlank(namedArgumentValue(node.argumentList, 'message'))) {
+          return true;
+        }
       case InstanceCreationExpression()
           when isExpressionExactlyType(node, 'Semantics', 'flutter'):
-        if (namedArgumentValue(node.argumentList, 'label') != null) {
+        if (_hasLabel(node.argumentList, 'label')) {
           return true;
         }
       case InstanceCreationExpression() ||
@@ -150,3 +154,13 @@ bool _isLabeledByAncestor(InstanceCreationExpression widget) {
   }
   return false;
 }
+
+/// Whether [arguments] pass a label as [name]: anything but a missing
+/// argument, `null` or an empty string literal such as `''`.
+bool _hasLabel(ArgumentList arguments, String name) {
+  final value = namedArgumentValue(arguments, name);
+  return value != null && !_isBlank(value);
+}
+
+bool _isBlank(Expression? expression) =>
+    expression is StringLiteral && isBlankStringLiteral(expression);

@@ -172,6 +172,40 @@ Widget test(String close) => Column(
 ''');
   }
 
+  Future<void> test_empty_labels_flagged() async {
+    await assertDiagnosticsInRanges('''
+import 'package:flutter/material.dart';
+
+Widget test() => Column(
+  children: [
+    IconButton(onPressed: () {}, tooltip: '', icon: /*[0*/Icon/*0]*/(Icons.book)),
+    GestureDetector(
+      onTap: () {},
+      child: /*[1*/Icon/*1]*/(Icons.book, semanticLabel: ' '),
+    ),
+    Tooltip(
+      message: '',
+      child: InkWell(onTap: () {}, child: /*[2*/Icon/*2]*/(Icons.book)),
+    ),
+    Semantics(
+      label: '',
+      child: GestureDetector(onTap: () {}, child: /*[3*/Icon/*3]*/(Icons.book)),
+    ),
+  ],
+);
+''');
+  }
+
+  Future<void> test_rich_tooltip_ancestor_ignored() async {
+    await assertNoDiagnostics('''
+import 'package:flutter/material.dart';
+
+Widget test() => Tooltip(
+  child: InkWell(onTap: () {}, child: Icon(Icons.book)),
+);
+''');
+  }
+
   Future<void> test_labeled_ancestor_ignored() async {
     await assertNoDiagnostics('''
 import 'package:flutter/material.dart';

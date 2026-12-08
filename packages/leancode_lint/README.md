@@ -1412,7 +1412,8 @@ all. This rule reports an `Icon` without a `semanticLabel` that is:
 - the `child` of an `InkWell`, `InkResponse` or `GestureDetector` that doesn't
   set `excludeFromSemantics: true`
 
-This includes an icon picked in that slot by a `?:` or `switch` expression.
+This includes an icon picked in that slot by a `?:` or `switch` expression. An
+empty string, such as `tooltip: ''`, counts as no label.
 
 It isn't reported when the tappable widget is wrapped, in the same widget
 expression, in a `Tooltip` or a `Semantics` with a `label`. Only a wrapper
