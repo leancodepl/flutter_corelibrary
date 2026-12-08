@@ -22,9 +22,16 @@ import 'package:leancode_lint/src/helpers.dart';
 /// The rule checks `semanticsLabel`, `semanticLabel` and `tooltip` arguments of
 /// any widget or function, and the `label` of `Semantics` and
 /// `SemanticsProperties`. Every branch of `?:`, `??` and `switch` expressions
-/// is checked. A `tooltip` isn't checked when the same call also passes a
-/// non-empty `label`, as on a `NavigationDestination`: there `tooltip: ''` only
-/// turns off the tooltip, and screen readers announce the label.
+/// is checked.
+///
+/// A `tooltip` isn't checked when the same call also passes a `label`, `child`
+/// or `icon` that screen readers can announce, such as
+/// `NavigationDestination(label: l10n.home, tooltip: '')` or
+/// `PopupMenuButton(child: Text(l10n.sort), tooltip: '')`: there
+/// `tooltip: ''` only turns off the tooltip. An empty string or an `Icon`
+/// without a `semanticLabel` doesn't count.
+///
+/// Test files are checked too.
 class AvoidEmptySemanticsLabel() extends AnalysisRule {
   this : super(name: code.lowerCaseName, description: code.problemMessage);
 
@@ -53,6 +60,8 @@ const _labelParameters = {'semanticsLabel', 'semanticLabel', 'tooltip'};
 
 const _semanticsTypes = {'Semantics', 'SemanticsProperties'};
 
+const _contentParameters = {'label', 'child', 'icon'};
+
 class _Visitor(final AnalysisRule rule) extends SimpleAstVisitor<void> {
   @override
   void visitArgumentList(ArgumentList node) {
@@ -66,14 +75,16 @@ class _Visitor(final AnalysisRule rule) extends SimpleAstVisitor<void> {
       _ => false,
     };
 
-    final label = namedArgumentValue(node, 'label');
-    final hasLabel =
-        label != null &&
-        !possibleStringLiterals(label).any(isBlankStringLiteral);
+    final labeledByContent = _contentParameters.any(
+      (name) => switch (namedArgumentValue(node, name)) {
+        final content? => _providesLabel(content),
+        null => false,
+      },
+    );
 
     for (final argument in node.arguments.whereType<NamedArgument>()) {
       final name = argument.name.lexeme;
-      if (name == 'tooltip' && hasLabel) {
+      if (name == 'tooltip' && labeledByContent) {
         continue;
       }
       if (_labelParameters.contains(name) || (isSemantics && name == 'label')) {
@@ -83,4 +94,24 @@ class _Visitor(final AnalysisRule rule) extends SimpleAstVisitor<void> {
       }
     }
   }
+}
+
+/// Whether [content], passed next to a `tooltip`, gives screen readers a
+/// label: anything but `null`, an empty string literal or an `Icon` without a
+/// `semanticLabel`.
+bool _providesLabel(Expression content) {
+  if (possibleStringLiterals(content).any(isBlankStringLiteral)) {
+    return false;
+  }
+  return switch (content) {
+    ParenthesizedExpression(:final expression) => _providesLabel(expression),
+    NullLiteral() => false,
+    InstanceCreationExpression(:final argumentList)
+        when isExpressionExactlyType(content, 'Icon', 'flutter') =>
+      switch (namedArgumentValue(argumentList, 'semanticLabel')) {
+        final label? => _providesLabel(label),
+        null => false,
+      },
+    _ => true,
+  };
 }

@@ -67,7 +67,7 @@ Widget test() => Column(
 import 'package:flutter/material.dart';
 
 class PopupMenuButton extends StatelessWidget {
-  const PopupMenuButton({super.key, Widget? icon, String? tooltip});
+  const PopupMenuButton({super.key, Widget? icon, Widget? child, String? tooltip});
 }
 
 Widget test(bool hovered, String close) => Column(
@@ -77,6 +77,38 @@ Widget test(bool hovered, String close) => Column(
       onPressed: () {},
       tooltip: hovered ? close : /*[1*/''/*1]*/,
       icon: Icon(Icons.book),
+    ),
+    PopupMenuButton(tooltip: /*[2*/''/*2]*/),
+    PopupMenuButton(
+      child: (Icon(Icons.book, semanticLabel: /*[3*/''/*3]*/)),
+      tooltip: /*[4*/''/*4]*/,
+    ),
+  ],
+);
+''');
+  }
+
+  Future<void> test_empty_tooltip_next_to_content_ignored() async {
+    await assertNoDiagnostics('''
+import 'package:flutter/material.dart';
+
+class PopupMenuButton extends StatelessWidget {
+  const PopupMenuButton({super.key, Widget? icon, Widget? child, String? tooltip});
+}
+
+Widget test(String sort, String close, Widget avatar) => Column(
+  children: [
+    PopupMenuButton(child: Text(sort), tooltip: ''),
+    PopupMenuButton(child: avatar, tooltip: ''),
+    IconButton(
+      onPressed: () {},
+      tooltip: '',
+      icon: Icon(Icons.book, semanticLabel: close),
+    ),
+    FloatingActionButton.extended(
+      onPressed: () {},
+      label: Text(close),
+      tooltip: '',
     ),
   ],
 );
@@ -97,6 +129,12 @@ class NavigationDestination extends StatelessWidget {
 }
 
 final destination = NavigationDestination(
+  icon: Icon(Icons.book),
+  label: 'Home',
+  tooltip: '',
+);
+
+final NavigationDestination shorthand = .new(
   icon: Icon(Icons.book),
   label: 'Home',
   tooltip: '',
