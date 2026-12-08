@@ -146,6 +146,51 @@ ${_style}bool f(Style style) => style == .plain || style != .bold;
     );
   }
 
+  Future<void> test_userDefinedOperators() async {
+    await assertShorthands(
+      '''
+class Key {
+  const Key(this.a);
+  const Key.named(this.a);
+  final int a;
+  static const zero = Key(0);
+  bool operator <(Key other) => a < other.a;
+  Key operator +(Key other) => .new(a + other.a);
+}
+bool f(Key k) => k < /*[0*/Key.zero/*0]*/ && (k + /*[1*/Key.named(1)/*1]*/) < /*[2*/Key(2)/*2]*/;
+''',
+      fixed: '''
+class Key {
+  const Key(this.a);
+  const Key.named(this.a);
+  final int a;
+  static const zero = Key(0);
+  bool operator <(Key other) => a < other.a;
+  Key operator +(Key other) => .new(a + other.a);
+}
+bool f(Key k) => k < .zero && (k + .named(1)) < .new(2);
+''',
+    );
+  }
+
+  Future<void> test_operatorOfGenericClass() async {
+    await assertShorthands(
+      '''
+${_style}class Styles<T> {
+  Styles<T> operator +(T other) => this;
+}
+Styles<Style> f(Styles<Style> styles) => styles + [!Style.plain!];
+''',
+      fixed:
+          '''
+${_style}class Styles<T> {
+  Styles<T> operator +(T other) => this;
+}
+Styles<Style> f(Styles<Style> styles) => styles + .plain;
+''',
+    );
+  }
+
   Future<void> test_branches() async {
     await assertShorthands(
       '''
