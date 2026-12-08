@@ -446,3 +446,51 @@ bool isBlankStringLiteral(StringLiteral literal) => switch (literal) {
   AdjacentStrings(:final strings) => strings.every(isBlankStringLiteral),
   StringInterpolation() => false,
 };
+
+/// Whether [expression] is an empty or whitespace-only string literal, looking
+/// through parentheses.
+bool isBlankLabel(Expression? expression) => switch (expression) {
+  ParenthesizedExpression(:final expression) => isBlankLabel(expression),
+  final StringLiteral literal => isBlankStringLiteral(literal),
+  _ => false,
+};
+
+/// Whether [arguments] pass a label as [name]: anything but a missing
+/// argument, `null` or an empty string literal such as `''`.
+bool hasLabelArgument(ArgumentList arguments, String name) {
+  final value = namedArgumentValue(arguments, name);
+  return value != null && !isBlankLabel(value);
+}
+
+/// Whether [widget] is wrapped in a `Tooltip` or a labeled `Semantics`,
+/// looking up through the `child` arguments of the widget expression it's part
+/// of. The search stops at any other slot, such as `children` or a `ListTile`'s
+/// `leading`: one label can't name several widgets.
+bool isLabeledByAncestor(Expression widget) {
+  for (AstNode? node = widget.parent; node != null; node = node.parent) {
+    switch (node) {
+      case InstanceCreationExpression()
+          when isExpressionExactlyType(node, 'Tooltip', 'flutter'):
+        // A `Tooltip` without a `message` has a `richMessage` instead.
+        if (!isBlankLabel(namedArgumentValue(node.argumentList, 'message'))) {
+          return true;
+        }
+      case InstanceCreationExpression()
+          when isExpressionExactlyType(node, 'Semantics', 'flutter'):
+        if (hasLabelArgument(node.argumentList, 'label')) {
+          return true;
+        }
+      case InstanceCreationExpression() ||
+          NamedArgument(name: Token(lexeme: 'child')) ||
+          ArgumentList() ||
+          ParenthesizedExpression() ||
+          ConditionalExpression() ||
+          SwitchExpressionCase() ||
+          SwitchExpression():
+        continue;
+      default:
+        return false;
+    }
+  }
+  return false;
+}

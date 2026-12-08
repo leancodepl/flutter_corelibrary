@@ -115,6 +115,78 @@ Widget test(String sort, String close, Widget avatar) => Column(
 ''');
   }
 
+  Future<void> test_empty_tooltip_next_to_unlabeled_icon_flagged() async {
+    await assertDiagnosticsInRanges('''
+import 'package:flutter/material.dart';
+
+class AppIcon extends StatelessWidget {
+  const AppIcon({super.key, String? semanticLabel});
+}
+
+Widget test(Widget icon) => Column(
+  children: [
+    IconButton(onPressed: () {}, icon: AppIcon(), tooltip: /*[0*/''/*0]*/),
+    IconButton(onPressed: () {}, icon: icon, tooltip: /*[1*/''/*1]*/),
+    IconButton(
+      onPressed: () {},
+      icon: AppIcon(semanticLabel: /*[2*/''/*2]*/),
+      tooltip: /*[3*/''/*3]*/,
+    ),
+  ],
+);
+''');
+  }
+
+  Future<void> test_empty_tooltip_next_to_labeled_icon_ignored() async {
+    await assertNoDiagnostics('''
+import 'package:flutter/material.dart';
+
+class AppIcon extends StatelessWidget {
+  const AppIcon({super.key, String? semanticLabel});
+}
+
+Widget test(String close) => IconButton(
+  onPressed: () {},
+  icon: AppIcon(semanticLabel: close),
+  tooltip: '',
+);
+''');
+  }
+
+  Future<void> test_empty_tooltip_in_labeled_ancestor_ignored() async {
+    await assertNoDiagnostics('''
+import 'package:flutter/material.dart';
+
+Widget test(String close) => Column(
+  children: [
+    Semantics(
+      label: close,
+      child: IconButton(onPressed: () {}, icon: Icon(Icons.book), tooltip: ''),
+    ),
+    Tooltip(
+      message: close,
+      child: IconButton(onPressed: () {}, icon: Icon(Icons.book), tooltip: ''),
+    ),
+  ],
+);
+''');
+  }
+
+  Future<void> test_empty_tooltip_in_empty_labeled_ancestor_flagged() async {
+    await assertDiagnosticsInRanges('''
+import 'package:flutter/material.dart';
+
+Widget test() => Semantics(
+  label: /*[0*/''/*0]*/,
+  child: IconButton(
+    onPressed: () {},
+    icon: Icon(Icons.book),
+    tooltip: /*[1*/''/*1]*/,
+  ),
+);
+''');
+  }
+
   Future<void> test_empty_tooltip_next_to_label_ignored() async {
     await assertNoDiagnostics('''
 import 'package:flutter/material.dart';

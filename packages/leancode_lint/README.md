@@ -1520,12 +1520,20 @@ function, or as the `label` of `Semantics` or `SemanticsProperties`. Every
 branch of `?:`, `??` and `switch` expressions is checked. Test files are
 checked too.
 
-A `tooltip` isn't checked when the same call also passes a `label`, `child` or
-`icon` that screen readers can announce, such as
-`NavigationDestination(label: l10n.home, tooltip: '')` or
-`PopupMenuButton(child: Text(l10n.sort), tooltip: '')`: there `tooltip: ''`
-only turns off the tooltip. An empty string or an `Icon` without a
-`semanticLabel` doesn't count.
+A `tooltip` isn't checked when the widget has another label, so that
+`tooltip: ''` only turns off the tooltip:
+
+- a `label` or `child` that screen readers can announce, such as
+  `NavigationDestination(label: l10n.home, tooltip: '')` or
+  `PopupMenuButton(child: Text(l10n.sort), tooltip: '')`. An empty string or an
+  `Icon` without a `semanticLabel` doesn't count.
+- an `icon` created with a non-empty `semanticLabel`. Any other `icon`, such as
+  an `SvgPicture` or a variable, doesn't count.
+- a `Tooltip` or a `Semantics` with a `label` wrapped around the widget, the
+  same way as in `icon_only_button_requires_label`
+
+With `icon_only_button_requires_label` enabled too,
+`IconButton(icon: Icon(Icons.close), tooltip: '')` is reported by both.
 
 **BAD:**
 

@@ -179,17 +179,18 @@ import 'package:flutter/material.dart';
 Widget test() => Column(
   children: [
     IconButton(onPressed: () {}, tooltip: '', icon: /*[0*/Icon/*0]*/(Icons.book)),
+    IconButton(onPressed: () {}, tooltip: (''), icon: /*[1*/Icon/*1]*/(Icons.book)),
     GestureDetector(
       onTap: () {},
-      child: /*[1*/Icon/*1]*/(Icons.book, semanticLabel: ' '),
+      child: /*[2*/Icon/*2]*/(Icons.book, semanticLabel: ' '),
     ),
     Tooltip(
       message: '',
-      child: InkWell(onTap: () {}, child: /*[2*/Icon/*2]*/(Icons.book)),
+      child: InkWell(onTap: () {}, child: /*[3*/Icon/*3]*/(Icons.book)),
     ),
     Semantics(
       label: '',
-      child: GestureDetector(onTap: () {}, child: /*[3*/Icon/*3]*/(Icons.book)),
+      child: GestureDetector(onTap: () {}, child: /*[4*/Icon/*4]*/(Icons.book)),
     ),
   ],
 );
