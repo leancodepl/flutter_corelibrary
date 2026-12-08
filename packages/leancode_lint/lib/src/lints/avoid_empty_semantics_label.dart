@@ -15,9 +15,12 @@ import 'package:leancode_lint/src/helpers.dart';
 /// - on a `Text`, it hides the text, which `ExcludeSemantics` says clearly
 /// - on a `Semantics`, it does nothing: the child is still read
 /// - on an `Icon`, it does nothing: an icon without a label is already hidden
+/// - as the `tooltip` of a button, such as an `IconButton` or a
+///   `PopupMenuButton`, it hides the hover tooltip but also leaves the button
+///   without a label, since screen readers announce the tooltip
 ///
-/// The rule checks `semanticsLabel` and `semanticLabel` arguments of any
-/// widget or function, and the `label` of `Semantics` and
+/// The rule checks `semanticsLabel`, `semanticLabel` and `tooltip` arguments of
+/// any widget or function, and the `label` of `Semantics` and
 /// `SemanticsProperties`. Every branch of `?:`, `??` and `switch` expressions
 /// is checked.
 class AvoidEmptySemanticsLabel() extends AnalysisRule {
@@ -44,7 +47,7 @@ class AvoidEmptySemanticsLabel() extends AnalysisRule {
   }
 }
 
-const _labelParameters = {'semanticsLabel', 'semanticLabel'};
+const _labelParameters = {'semanticsLabel', 'semanticLabel', 'tooltip'};
 
 const _semanticsTypes = {'Semantics', 'SemanticsProperties'};
 

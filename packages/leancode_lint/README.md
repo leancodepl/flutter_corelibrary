@@ -1510,10 +1510,13 @@ An empty label is never a clear way to hide something from screen readers:
 - on a `Text`, it hides the text, which `ExcludeSemantics` says clearly
 - on a `Semantics`, it does nothing: the child is still read
 - on an `Icon`, it does nothing: an icon without a label is already hidden
+- as the `tooltip` of a button, such as an `IconButton` or a `PopupMenuButton`,
+  it hides the hover tooltip but also leaves the button without a label, since
+  screen readers announce the tooltip
 
 This rule reports an empty or whitespace-only string literal passed as a
-`semanticsLabel` or `semanticLabel` argument of any widget or function, or as
-the `label` of `Semantics` or `SemanticsProperties`. Every branch of `?:`, `??`
+`semanticsLabel`, `semanticLabel` or `tooltip` argument of any widget or
+function, or as the `label` of `Semantics` or `SemanticsProperties`. Every branch of `?:`, `??`
 and `switch` expressions is checked.
 
 **BAD:**
@@ -1522,6 +1525,7 @@ and `switch` expressions is checked.
 Image.asset('assets/divider.png', semanticLabel: '');
 Text('•', semanticsLabel: '');
 Icon(Icons.star, semanticLabel: isDecorative ? '' : l10n.favorite);
+PopupMenuButton(icon: Icon(Icons.more_vert), tooltip: '', itemBuilder: build);
 ```
 
 **GOOD:**
@@ -1530,6 +1534,7 @@ Icon(Icons.star, semanticLabel: isDecorative ? '' : l10n.favorite);
 Image.asset('assets/divider.png', excludeFromSemantics: true);
 ExcludeSemantics(child: Text('•'));
 Icon(Icons.star, semanticLabel: isDecorative ? null : l10n.favorite);
+PopupMenuButton(icon: Icon(Icons.more_vert), itemBuilder: build);
 ```
 
 #### Configuration

@@ -62,6 +62,27 @@ Widget test() => Column(
 ''');
   }
 
+  Future<void> test_empty_tooltip_flagged() async {
+    await assertDiagnosticsInRanges('''
+import 'package:flutter/material.dart';
+
+class PopupMenuButton extends StatelessWidget {
+  const PopupMenuButton({super.key, Widget? icon, String? tooltip});
+}
+
+Widget test(bool hovered, String close) => Column(
+  children: [
+    PopupMenuButton(icon: Icon(Icons.book), tooltip: /*[0*/''/*0]*/),
+    IconButton(
+      onPressed: () {},
+      tooltip: hovered ? close : /*[1*/''/*1]*/,
+      icon: Icon(Icons.book),
+    ),
+  ],
+);
+''');
+  }
+
   Future<void> test_semantics_label_flagged() async {
     await assertDiagnosticsInRanges('''
 import 'package:flutter/widgets.dart';
