@@ -1511,8 +1511,10 @@ An empty label is never a clear way to hide something from screen readers:
 - on a `Semantics`, it does nothing: the child is still read
 - on an `Icon`, it does nothing: an icon without a label is already hidden
 
-A `TextSpan` isn't checked: there `semanticsLabel: ''` hides one piece of rich
-text, such as a decorative bullet, and a span has no other way to do it.
+A `TextSpan` without a `recognizer` isn't checked: there `semanticsLabel: ''`
+hides one piece of rich text, such as a decorative bullet, and a span has no
+other way to do it. A span with a `recognizer` is checked, since screen readers
+stop on it as a link.
 
 This rule reports an empty or whitespace-only string literal passed as a
 `semanticsLabel` or `semanticLabel` argument of any widget or function, or as

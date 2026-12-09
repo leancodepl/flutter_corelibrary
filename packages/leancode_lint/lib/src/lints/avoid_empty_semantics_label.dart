@@ -16,9 +16,10 @@ import 'package:leancode_lint/src/helpers.dart';
 /// - on a `Semantics`, it does nothing: the child is still read
 /// - on an `Icon`, it does nothing: an icon without a label is already hidden
 ///
-/// A `TextSpan` isn't checked: there `semanticsLabel: ''` hides one piece of
-/// rich text, such as a decorative bullet, and a span has no other way to do
-/// it.
+/// A `TextSpan` without a `recognizer` isn't checked: there
+/// `semanticsLabel: ''` hides one piece of rich text, such as a decorative
+/// bullet, and a span has no other way to do it. A span with a `recognizer` is
+/// checked, since screen readers stop on it as a link.
 ///
 /// The rule checks `semanticsLabel` and `semanticLabel` arguments of any widget
 /// or function, and the `label` of `Semantics` and `SemanticsProperties`.
@@ -68,7 +69,8 @@ class _Visitor(final AnalysisRule rule) extends SimpleAstVisitor<void> {
       _ => null,
     };
     if (creation != null &&
-        isExpressionExactlyType(creation, 'TextSpan', 'flutter')) {
+        isExpressionExactlyType(creation, 'TextSpan', 'flutter') &&
+        namedArgumentValue(node, 'recognizer') == null) {
       return;
     }
     final isSemantics =

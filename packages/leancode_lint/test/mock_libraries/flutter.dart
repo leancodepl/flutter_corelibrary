@@ -230,10 +230,16 @@ const _textSpanMock = '''
 class InlineSpan {}
 
 class TextSpan extends InlineSpan {
-  const TextSpan({this.text, this.children, this.semanticsLabel});
+  const TextSpan({
+    this.text,
+    this.children,
+    this.semanticsLabel,
+    this.recognizer,
+  });
   final String? text;
   final List<InlineSpan>? children;
   final String? semanticsLabel;
+  final Object? recognizer;
 }
 ''';
 

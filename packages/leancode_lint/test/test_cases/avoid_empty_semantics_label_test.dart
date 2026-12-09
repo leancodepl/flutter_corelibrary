@@ -62,6 +62,15 @@ Widget test() => Column(
 ''');
   }
 
+  Future<void> test_text_span_with_recognizer_flagged() async {
+    await assertDiagnosticsInRanges('''
+import 'package:flutter/widgets.dart';
+
+TextSpan test(Object onTap) =>
+    TextSpan(text: 'Terms', recognizer: onTap, semanticsLabel: [!''!]);
+''');
+  }
+
   Future<void> test_semantics_label_flagged() async {
     await assertDiagnosticsInRanges('''
 import 'package:flutter/widgets.dart';
