@@ -446,3 +446,16 @@ bool isBlankStringLiteral(StringLiteral literal) => switch (literal) {
   AdjacentStrings(:final strings) => strings.every(isBlankStringLiteral),
   StringInterpolation() => false,
 };
+
+/// Whether [arguments] are passed to a constructor of [typeName] from
+/// [packageName], called directly or as a dot shorthand such as `.new(...)`.
+bool isConstructorCallOf(
+  ArgumentList arguments,
+  String typeName,
+  String packageName,
+) => switch (arguments.parent) {
+  final Expression call &&
+      (InstanceCreationExpression() || DotShorthandConstructorInvocation()) =>
+    isExpressionExactlyType(call, typeName, packageName),
+  _ => false,
+};

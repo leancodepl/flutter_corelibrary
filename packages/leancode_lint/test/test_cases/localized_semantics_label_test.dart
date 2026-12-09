@@ -42,7 +42,12 @@ class AppIcon {
   const AppIcon({String? semanticsLabel});
 }
 
-final icon = AppIcon(semanticsLabel: [!'Close'!]);
+class FadeInImage {
+  const FadeInImage({String? imageSemanticLabel});
+}
+
+final icon = AppIcon(semanticsLabel: /*[0*/'Close'/*0]*/);
+final image = FadeInImage(imageSemanticLabel: /*[1*/'Logo'/*1]*/);
 ''');
   }
 

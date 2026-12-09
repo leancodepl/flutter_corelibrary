@@ -13,8 +13,9 @@ import 'package:leancode_lint/src/helpers.dart';
 ///
 /// The rule checks:
 ///
-/// - `semanticsLabel` and `semanticLabel` arguments of any widget or function,
-///   which covers `Text`, `Icon`, `Image` and design system widgets
+/// - `semanticsLabel`, `semanticLabel` and `imageSemanticLabel` arguments of
+///   any widget or function, which covers `Text`, `Icon`, `Image`,
+///   `FadeInImage` and design system widgets
 /// - the text arguments of `Semantics`, `SemanticsProperties`,
 ///   `SemanticsHintOverrides` and `CustomSemanticsAction`, such as `label`,
 ///   `hint` and `value`
@@ -49,7 +50,11 @@ class LocalizedSemanticsLabel() extends AnalysisRule {
   }
 }
 
-const _labelParameters = {'semanticsLabel', 'semanticLabel'};
+const _labelParameters = {
+  'semanticsLabel',
+  'semanticLabel',
+  'imageSemanticLabel',
+};
 
 const _semanticsTypes = {
   'Semantics',
@@ -79,15 +84,9 @@ class _Visitor(final AnalysisRule rule, final RuleContext context)
       return;
     }
 
-    final isSemantics = switch (node.parent) {
-      final Expression creation &&
-          (InstanceCreationExpression() ||
-              DotShorthandConstructorInvocation()) =>
-        _semanticsTypes.any(
-          (type) => isExpressionExactlyType(creation, type, 'flutter'),
-        ),
-      _ => false,
-    };
+    final isSemantics = _semanticsTypes.any(
+      (type) => isConstructorCallOf(node, type, 'flutter'),
+    );
 
     for (final argument in node.arguments.whereType<NamedArgument>()) {
       final name = argument.name.lexeme;

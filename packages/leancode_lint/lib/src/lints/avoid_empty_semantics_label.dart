@@ -10,8 +10,8 @@ import 'package:leancode_lint/src/helpers.dart';
 /// for screen readers, for example `Image.asset(path, semanticLabel: '')`.
 /// An empty label is never a clear way to hide something from screen readers:
 ///
-/// - on an `Image`, screen readers still stop on the image, with nothing to
-///   announce
+/// - on an `Image` or a `FadeInImage`, screen readers still stop on the image,
+///   with nothing to announce
 /// - on a `Text`, it hides the text, which `ExcludeSemantics` says clearly
 /// - on a `Semantics`, it does nothing: the child is still read
 /// - on an `Icon`, it does nothing: an icon without a label is already hidden
@@ -21,10 +21,10 @@ import 'package:leancode_lint/src/helpers.dart';
 /// bullet, and a span has no other way to do it. A span with a `recognizer` is
 /// checked, since screen readers stop on it as a link.
 ///
-/// The rule checks `semanticsLabel` and `semanticLabel` arguments of any widget
-/// or function, and the `label` of `Semantics` and `SemanticsProperties`.
-/// Every branch of `?:`, `??` and `switch` expressions is checked. Test files
-/// are checked too.
+/// The rule checks `semanticsLabel`, `semanticLabel` and `imageSemanticLabel`
+/// arguments of any widget or function, and the `label` of `Semantics` and
+/// `SemanticsProperties`. Every branch of `?:`, `??` and `switch` expressions
+/// is checked. Test files are checked too.
 ///
 /// A `tooltip` isn't checked: whether `tooltip: ''` leaves a button without a
 /// label depends on what else the button shows, which the rule can't see.
@@ -35,7 +35,7 @@ class AvoidEmptySemanticsLabel() extends AnalysisRule {
 
   static const code = LintCode(
     'avoid_empty_semantics_label',
-    'An empty label leaves screen readers with nothing to announce.',
+    'An empty label is not a clear way to hide this from screen readers.',
     correctionMessage:
         "Try removing it, or use 'ExcludeSemantics' or "
         "'excludeFromSemantics: true' to hide this from screen readers.",
@@ -54,30 +54,24 @@ class AvoidEmptySemanticsLabel() extends AnalysisRule {
   }
 }
 
-const _labelParameters = {'semanticsLabel', 'semanticLabel'};
+const _labelParameters = {
+  'semanticsLabel',
+  'semanticLabel',
+  'imageSemanticLabel',
+};
 
 const _semanticsTypes = {'Semantics', 'SemanticsProperties'};
 
 class _Visitor(final AnalysisRule rule) extends SimpleAstVisitor<void> {
   @override
   void visitArgumentList(ArgumentList node) {
-    final creation = switch (node.parent) {
-      final Expression creation &&
-          (InstanceCreationExpression() ||
-              DotShorthandConstructorInvocation()) =>
-        creation,
-      _ => null,
-    };
-    if (creation != null &&
-        isExpressionExactlyType(creation, 'TextSpan', 'flutter') &&
+    if (isConstructorCallOf(node, 'TextSpan', 'flutter') &&
         namedArgumentValue(node, 'recognizer') == null) {
       return;
     }
-    final isSemantics =
-        creation != null &&
-        _semanticsTypes.any(
-          (type) => isExpressionExactlyType(creation, type, 'flutter'),
-        );
+    final isSemantics = _semanticsTypes.any(
+      (type) => isConstructorCallOf(node, type, 'flutter'),
+    );
 
     for (final argument in node.arguments.whereType<NamedArgument>()) {
       final name = argument.name.lexeme;

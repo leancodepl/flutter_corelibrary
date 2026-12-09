@@ -1355,8 +1355,9 @@ final plugin = LeanCodeLintPlugin(
 A screen reader reads a hardcoded label exactly as it is written, in a single
 language. This rule reports a string literal with text in it that is passed as:
 
-- a `semanticsLabel` or `semanticLabel` argument of any widget or function,
-  which covers `Text`, `Icon`, `Image` and design system widgets
+- a `semanticsLabel`, `semanticLabel` or `imageSemanticLabel` argument of any
+  widget or function, which covers `Text`, `Icon`, `Image`, `FadeInImage` and
+  design system widgets
 - `label`, `value`, `increasedValue`, `decreasedValue`, `hint`, `tooltip`,
   `onTapHint` or `onLongPressHint` of `Semantics`, `SemanticsProperties`,
   `SemanticsHintOverrides` or `CustomSemanticsAction`
@@ -1413,7 +1414,8 @@ all. This rule reports an `Icon` without a `semanticLabel` that is:
   set `excludeFromSemantics: true`
 
 This includes an icon picked in that slot by a `?:` or `switch` expression. An
-empty string, such as `tooltip: ''`, counts as no label.
+empty string literal passed directly, such as `tooltip: ''`, counts as no
+label.
 
 It isn't reported when the tappable widget is wrapped, in the same widget
 expression, in a `Tooltip` or a `Semantics` with a `label`. Only a wrapper
@@ -1505,8 +1507,8 @@ plugins:
 
 An empty label is never a clear way to hide something from screen readers:
 
-- on an `Image`, screen readers still stop on the image, with nothing to
-  announce
+- on an `Image` or a `FadeInImage`, screen readers still stop on the image,
+  with nothing to announce
 - on a `Text`, it hides the text, which `ExcludeSemantics` says clearly
 - on a `Semantics`, it does nothing: the child is still read
 - on an `Icon`, it does nothing: an icon without a label is already hidden
@@ -1517,8 +1519,8 @@ other way to do it. A span with a `recognizer` is checked, since screen readers
 stop on it as a link.
 
 This rule reports an empty or whitespace-only string literal passed as a
-`semanticsLabel` or `semanticLabel` argument of any widget or function, or as
-the `label` of `Semantics` or `SemanticsProperties`. Every branch of `?:`, `??`
+`semanticsLabel`, `semanticLabel` or `imageSemanticLabel` argument of any widget
+or function, or as the `label` of `Semantics` or `SemanticsProperties`. Every branch of `?:`, `??`
 and `switch` expressions is checked. Test files are checked too.
 
 A `tooltip` isn't checked: whether `tooltip: ''` leaves a button without a label

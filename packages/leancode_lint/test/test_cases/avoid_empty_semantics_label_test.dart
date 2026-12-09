@@ -45,7 +45,12 @@ class AppImage {
   const AppImage(String path, {String? semanticLabel});
 }
 
-final image = AppImage('logo.png', semanticLabel: [!''!]);
+class FadeInImage {
+  const FadeInImage({String? imageSemanticLabel});
+}
+
+final image = AppImage('logo.png', semanticLabel: /*[0*/''/*0]*/);
+final fadeInImage = FadeInImage(imageSemanticLabel: /*[1*/''/*1]*/);
 ''');
   }
 
@@ -66,8 +71,11 @@ Widget test() => Column(
     await assertDiagnosticsInRanges('''
 import 'package:flutter/widgets.dart';
 
-TextSpan test(Object onTap) =>
-    TextSpan(text: 'Terms', recognizer: onTap, semanticsLabel: [!''!]);
+TextSpan terms(Object onTap) =>
+    TextSpan(text: 'Terms', recognizer: onTap, semanticsLabel: /*[0*/''/*0]*/);
+
+TextSpan privacy(Object onTap) =>
+    .new(text: 'Privacy', recognizer: onTap, semanticsLabel: /*[1*/''/*1]*/);
 ''');
   }
 
@@ -142,8 +150,10 @@ final span = TextSpan(
   children: [
     TextSpan(text: 'Price'),
     TextSpan(text: ' • ', semanticsLabel: ''),
+    TextSpan(text: ' • ', recognizer: null, semanticsLabel: ''),
   ],
 );
+final TextSpan bullet = .new(text: ' • ', semanticsLabel: '');
 ''');
   }
 }

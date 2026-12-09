@@ -21,7 +21,8 @@ import 'package:leancode_lint/src/utils.dart';
 ///   doesn't set `excludeFromSemantics: true`
 ///
 /// This includes an icon picked in that slot by a `?:` or `switch` expression.
-/// An empty string, such as `tooltip: ''`, counts as no label.
+/// An empty string literal passed directly, such as `tooltip: ''`, counts as no
+/// label.
 ///
 /// It isn't reported when the tappable widget is wrapped, within the same
 /// widget expression, in a `Tooltip` or in a `Semantics` with a `label`. Only
