@@ -26,8 +26,9 @@ import 'package:leancode_lint/src/helpers.dart';
 /// `SemanticsProperties`. Every branch of `?:`, `??` and `switch` expressions
 /// is checked. Test files are checked too.
 ///
-/// A `tooltip` isn't checked: whether `tooltip: ''` leaves a button without a
-/// label depends on what else the button shows, which the rule can't see.
+/// A `tooltip` isn't checked: `tooltip: ''` leaves a button without a label
+/// only when nothing else in it has one, and when a custom widget or a variable
+/// is passed as its `child` or `icon`, the rule can't tell.
 /// `icon_only_button_requires_label` reports
 /// `IconButton(icon: Icon(Icons.close), tooltip: '')`.
 class AvoidEmptySemanticsLabel() extends AnalysisRule {
