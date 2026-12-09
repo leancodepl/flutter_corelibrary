@@ -15,30 +15,16 @@ import 'package:leancode_lint/src/helpers.dart';
 /// - on a `Text`, it hides the text, which `ExcludeSemantics` says clearly
 /// - on a `Semantics`, it does nothing: the child is still read
 /// - on an `Icon`, it does nothing: an icon without a label is already hidden
-/// - as the `tooltip` of a button, such as an `IconButton` or a
-///   `PopupMenuButton`, it hides the hover tooltip but also leaves the button
-///   without a label, since screen readers announce the tooltip
 ///
-/// The rule checks `semanticsLabel`, `semanticLabel` and `tooltip` arguments of
-/// any widget or function, and the `label` of `Semantics` and
-/// `SemanticsProperties`. Every branch of `?:`, `??` and `switch` expressions
-/// is checked.
+/// The rule checks `semanticsLabel` and `semanticLabel` arguments of any widget
+/// or function, and the `label` of `Semantics` and `SemanticsProperties`.
+/// Every branch of `?:`, `??` and `switch` expressions is checked. Test files
+/// are checked too.
 ///
-/// A `tooltip` isn't checked when the widget has another label, so that
-/// `tooltip: ''` only turns off the tooltip:
-///
-/// - a `label` or `child` that screen readers can announce, such as
-///   `NavigationDestination(label: l10n.home, tooltip: '')` or
-///   `PopupMenuButton(child: Text(l10n.sort), tooltip: '')`. An empty string
-///   or an `Icon` without a `semanticLabel` doesn't count.
-/// - an `icon` created with a non-empty `semanticLabel`. Any other `icon`,
-///   such as an `SvgPicture` or a variable, doesn't count.
-/// - a `Tooltip` or a `Semantics` with a `label` wrapped around the widget,
-///   the same way as in `icon_only_button_requires_label`
-///
-/// With `icon_only_button_requires_label` enabled too,
-/// `IconButton(icon: Icon(Icons.close), tooltip: '')` is reported by both.
-/// Test files are checked too.
+/// A `tooltip` isn't checked: whether `tooltip: ''` leaves a button without a
+/// label depends on what else the button shows, which the rule can't see.
+/// `icon_only_button_requires_label` reports
+/// `IconButton(icon: Icon(Icons.close), tooltip: '')`.
 class AvoidEmptySemanticsLabel() extends AnalysisRule {
   this : super(name: code.lowerCaseName, description: code.problemMessage);
 
@@ -63,11 +49,9 @@ class AvoidEmptySemanticsLabel() extends AnalysisRule {
   }
 }
 
-const _labelParameters = {'semanticsLabel', 'semanticLabel', 'tooltip'};
+const _labelParameters = {'semanticsLabel', 'semanticLabel'};
 
 const _semanticsTypes = {'Semantics', 'SemanticsProperties'};
-
-const _contentParameters = {'label', 'child'};
 
 class _Visitor(final AnalysisRule rule) extends SimpleAstVisitor<void> {
   @override
@@ -82,27 +66,8 @@ class _Visitor(final AnalysisRule rule) extends SimpleAstVisitor<void> {
       _ => false,
     };
 
-    final labeledElsewhere =
-        _contentParameters.any(
-          (name) => switch (namedArgumentValue(node, name)) {
-            final content? => _providesLabel(content),
-            null => false,
-          },
-        ) ||
-        switch (namedArgumentValue(node, 'icon')) {
-          final icon? => _isLabeledIcon(icon),
-          null => false,
-        } ||
-        switch (node.parent) {
-          final Expression call => isLabeledByAncestor(call),
-          _ => false,
-        };
-
     for (final argument in node.arguments.whereType<NamedArgument>()) {
       final name = argument.name.lexeme;
-      if (name == 'tooltip' && labeledElsewhere) {
-        continue;
-      }
       if (_labelParameters.contains(name) || (isSemantics && name == 'label')) {
         possibleStringLiterals(argument.argumentExpression)
             .where(isBlankStringLiteral)
@@ -111,35 +76,3 @@ class _Visitor(final AnalysisRule rule) extends SimpleAstVisitor<void> {
     }
   }
 }
-
-/// Whether [content], passed as the `label` or `child` next to a `tooltip`,
-/// gives screen readers a label: anything but `null`, an empty string literal
-/// or an `Icon` without a `semanticLabel`.
-bool _providesLabel(Expression content) {
-  if (possibleStringLiterals(content).any(isBlankStringLiteral)) {
-    return false;
-  }
-  return switch (content) {
-    ParenthesizedExpression(:final expression) => _providesLabel(expression),
-    NullLiteral() => false,
-    InstanceCreationExpression(:final argumentList)
-        when isExpressionExactlyType(content, 'Icon', 'flutter') =>
-      switch (namedArgumentValue(argumentList, 'semanticLabel')) {
-        final label? => _providesLabel(label),
-        null => false,
-      },
-    _ => true,
-  };
-}
-
-/// Whether [icon], passed as the `icon` next to a `tooltip`, has its own
-/// label: a widget such as `Icon` or a design system icon created with a
-/// non-empty `semanticLabel` or `semanticsLabel`. Any other widget or a
-/// variable is assumed to have none, since icons rarely do.
-bool _isLabeledIcon(Expression icon) => switch (icon) {
-  ParenthesizedExpression(:final expression) => _isLabeledIcon(expression),
-  InstanceCreationExpression(:final argumentList) =>
-    hasLabelArgument(argumentList, 'semanticLabel') ||
-        hasLabelArgument(argumentList, 'semanticsLabel'),
-  _ => false,
-};

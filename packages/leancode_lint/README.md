@@ -1510,30 +1510,16 @@ An empty label is never a clear way to hide something from screen readers:
 - on a `Text`, it hides the text, which `ExcludeSemantics` says clearly
 - on a `Semantics`, it does nothing: the child is still read
 - on an `Icon`, it does nothing: an icon without a label is already hidden
-- as the `tooltip` of a button, such as an `IconButton` or a `PopupMenuButton`,
-  it hides the hover tooltip but also leaves the button without a label, since
-  screen readers announce the tooltip
 
 This rule reports an empty or whitespace-only string literal passed as a
-`semanticsLabel`, `semanticLabel` or `tooltip` argument of any widget or
-function, or as the `label` of `Semantics` or `SemanticsProperties`. Every
-branch of `?:`, `??` and `switch` expressions is checked. Test files are
-checked too.
+`semanticsLabel` or `semanticLabel` argument of any widget or function, or as
+the `label` of `Semantics` or `SemanticsProperties`. Every branch of `?:`, `??`
+and `switch` expressions is checked. Test files are checked too.
 
-A `tooltip` isn't checked when the widget has another label, so that
-`tooltip: ''` only turns off the tooltip:
-
-- a `label` or `child` that screen readers can announce, such as
-  `NavigationDestination(label: l10n.home, tooltip: '')` or
-  `PopupMenuButton(child: Text(l10n.sort), tooltip: '')`. An empty string or an
-  `Icon` without a `semanticLabel` doesn't count.
-- an `icon` created with a non-empty `semanticLabel`. Any other `icon`, such as
-  an `SvgPicture` or a variable, doesn't count.
-- a `Tooltip` or a `Semantics` with a `label` wrapped around the widget, the
-  same way as in `icon_only_button_requires_label`
-
-With `icon_only_button_requires_label` enabled too,
-`IconButton(icon: Icon(Icons.close), tooltip: '')` is reported by both.
+A `tooltip` isn't checked: whether `tooltip: ''` leaves a button without a label
+depends on what else the button shows, which the rule can't see.
+[`icon_only_button_requires_label`](#icon_only_button_requires_label) reports
+`IconButton(icon: Icon(Icons.close), tooltip: '')`.
 
 **BAD:**
 
@@ -1541,7 +1527,6 @@ With `icon_only_button_requires_label` enabled too,
 Image.asset('assets/divider.png', semanticLabel: '');
 Text('•', semanticsLabel: '');
 Icon(Icons.star, semanticLabel: isDecorative ? '' : l10n.favorite);
-PopupMenuButton(icon: Icon(Icons.more_vert), tooltip: '', itemBuilder: build);
 ```
 
 **GOOD:**
@@ -1550,7 +1535,6 @@ PopupMenuButton(icon: Icon(Icons.more_vert), tooltip: '', itemBuilder: build);
 Image.asset('assets/divider.png', excludeFromSemantics: true);
 ExcludeSemantics(child: Text('•'));
 Icon(Icons.star, semanticLabel: isDecorative ? null : l10n.favorite);
-PopupMenuButton(icon: Icon(Icons.more_vert), itemBuilder: build);
 ```
 
 #### Configuration
