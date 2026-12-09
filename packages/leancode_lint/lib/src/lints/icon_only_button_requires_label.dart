@@ -21,6 +21,8 @@ import 'package:leancode_lint/src/utils.dart';
 ///   doesn't set `excludeFromSemantics: true`
 ///
 /// This includes an icon picked in that slot by a `?:` or `switch` expression.
+/// An empty string literal passed directly, such as `tooltip: ''`, counts as no
+/// label.
 ///
 /// It isn't reported when the tappable widget is wrapped, within the same
 /// widget expression, in a `Tooltip` or in a `Semantics` with a `label`. Only
@@ -72,7 +74,7 @@ class _Visitor(final AnalysisRule rule, final RuleContext context)
   @override
   void visitInstanceCreationExpression(InstanceCreationExpression node) {
     if (!isExpressionExactlyType(node, 'Icon', 'flutter') ||
-        namedArgumentValue(node.argumentList, 'semanticLabel') != null) {
+        _hasLabel(node.argumentList, 'semanticLabel')) {
       return;
     }
 
@@ -112,13 +114,28 @@ bool _isLabeledOrExcluded(
 ) {
   final arguments = target.argumentList;
   if (tapTarget.labelParameter case final labelParameter?
-      when namedArgumentValue(arguments, labelParameter) != null) {
+      when _hasLabel(arguments, labelParameter)) {
     return true;
   }
   return switch (namedArgumentValue(arguments, 'excludeFromSemantics')) {
     BooleanLiteral(value: true) => true,
     _ => false,
   };
+}
+
+/// Whether [expression] is an empty or whitespace-only string literal, looking
+/// through parentheses.
+bool _isBlank(Expression? expression) => switch (expression) {
+  ParenthesizedExpression(:final expression) => _isBlank(expression),
+  final StringLiteral literal => isBlankStringLiteral(literal),
+  _ => false,
+};
+
+/// Whether [arguments] pass a label as [name]: anything but a missing
+/// argument, `null` or an empty string literal such as `''`.
+bool _hasLabel(ArgumentList arguments, String name) {
+  final value = namedArgumentValue(arguments, name);
+  return value != null && !_isBlank(value);
 }
 
 /// Whether [widget] is wrapped in a `Tooltip` or a labeled `Semantics`,
@@ -130,10 +147,13 @@ bool _isLabeledByAncestor(InstanceCreationExpression widget) {
     switch (node) {
       case InstanceCreationExpression()
           when isExpressionExactlyType(node, 'Tooltip', 'flutter'):
-        return true;
+        // A `Tooltip` without a `message` has a `richMessage` instead.
+        if (!_isBlank(namedArgumentValue(node.argumentList, 'message'))) {
+          return true;
+        }
       case InstanceCreationExpression()
           when isExpressionExactlyType(node, 'Semantics', 'flutter'):
-        if (namedArgumentValue(node.argumentList, 'label') != null) {
+        if (_hasLabel(node.argumentList, 'label')) {
           return true;
         }
       case InstanceCreationExpression() ||

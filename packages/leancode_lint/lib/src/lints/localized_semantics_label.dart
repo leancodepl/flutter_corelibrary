@@ -2,7 +2,6 @@ import 'package:analyzer/analysis_rule/analysis_rule.dart';
 import 'package:analyzer/analysis_rule/rule_context.dart';
 import 'package:analyzer/analysis_rule/rule_visitor_registry.dart';
 import 'package:analyzer/dart/ast/ast.dart';
-import 'package:analyzer/dart/ast/token.dart';
 import 'package:analyzer/dart/ast/visitor.dart';
 import 'package:analyzer/error/error.dart';
 import 'package:leancode_lint/src/helpers.dart';
@@ -14,8 +13,9 @@ import 'package:leancode_lint/src/helpers.dart';
 ///
 /// The rule checks:
 ///
-/// - `semanticsLabel` and `semanticLabel` arguments of any widget or function,
-///   which covers `Text`, `Icon`, `Image` and design system widgets
+/// - `semanticsLabel`, `semanticLabel` and `imageSemanticLabel` arguments of
+///   any widget or function, which covers `Text`, `Icon`, `Image`,
+///   `FadeInImage` and design system widgets
 /// - the text arguments of `Semantics`, `SemanticsProperties`,
 ///   `SemanticsHintOverrides` and `CustomSemanticsAction`, such as `label`,
 ///   `hint` and `value`
@@ -50,7 +50,11 @@ class LocalizedSemanticsLabel() extends AnalysisRule {
   }
 }
 
-const _labelParameters = {'semanticsLabel', 'semanticLabel'};
+const _labelParameters = {
+  'semanticsLabel',
+  'semanticLabel',
+  'imageSemanticLabel',
+};
 
 const _semanticsTypes = {
   'Semantics',
@@ -80,47 +84,19 @@ class _Visitor(final AnalysisRule rule, final RuleContext context)
       return;
     }
 
-    final isSemantics = switch (node.parent) {
-      final Expression creation &&
-          (InstanceCreationExpression() ||
-              DotShorthandConstructorInvocation()) =>
-        _semanticsTypes.any(
-          (type) => isExpressionExactlyType(creation, type, 'flutter'),
-        ),
-      _ => false,
-    };
+    final isSemantics = _semanticsTypes.any(
+      (type) => isConstructorCallOf(node, type, 'flutter'),
+    );
 
     for (final argument in node.arguments.whereType<NamedArgument>()) {
       final name = argument.name.lexeme;
       if (_labelParameters.contains(name) ||
           (isSemantics && _semanticsTextParameters.contains(name))) {
-        _hardcodedStrings(argument.argumentExpression)
+        possibleStringLiterals(argument.argumentExpression)
+            .where(_containsText)
             .forEach(rule.reportAtNode);
       }
     }
-  }
-}
-
-Iterable<StringLiteral> _hardcodedStrings(Expression expression) sync* {
-  switch (expression) {
-    case StringLiteral() when _containsText(expression):
-      yield expression;
-    case ParenthesizedExpression(:final expression):
-      yield* _hardcodedStrings(expression);
-    case ConditionalExpression(:final thenExpression, :final elseExpression):
-      yield* _hardcodedStrings(thenExpression);
-      yield* _hardcodedStrings(elseExpression);
-    case BinaryExpression(
-      operator: Token(type: .QUESTION_QUESTION),
-      :final leftOperand,
-      :final rightOperand,
-    ):
-      yield* _hardcodedStrings(leftOperand);
-      yield* _hardcodedStrings(rightOperand);
-    case SwitchExpression(:final cases):
-      for (final switchCase in cases) {
-        yield* _hardcodedStrings(switchCase.expression);
-      }
   }
 }
 
