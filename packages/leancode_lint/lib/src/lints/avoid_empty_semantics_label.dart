@@ -16,6 +16,10 @@ import 'package:leancode_lint/src/helpers.dart';
 /// - on a `Semantics`, it does nothing: the child is still read
 /// - on an `Icon`, it does nothing: an icon without a label is already hidden
 ///
+/// A `TextSpan` isn't checked: there `semanticsLabel: ''` hides one piece of
+/// rich text, such as a decorative bullet, and a span has no other way to do
+/// it.
+///
 /// The rule checks `semanticsLabel` and `semanticLabel` arguments of any widget
 /// or function, and the `label` of `Semantics` and `SemanticsProperties`.
 /// Every branch of `?:`, `??` and `switch` expressions is checked. Test files
@@ -56,15 +60,22 @@ const _semanticsTypes = {'Semantics', 'SemanticsProperties'};
 class _Visitor(final AnalysisRule rule) extends SimpleAstVisitor<void> {
   @override
   void visitArgumentList(ArgumentList node) {
-    final isSemantics = switch (node.parent) {
+    final creation = switch (node.parent) {
       final Expression creation &&
           (InstanceCreationExpression() ||
               DotShorthandConstructorInvocation()) =>
+        creation,
+      _ => null,
+    };
+    if (creation != null &&
+        isExpressionExactlyType(creation, 'TextSpan', 'flutter')) {
+      return;
+    }
+    final isSemantics =
+        creation != null &&
         _semanticsTypes.any(
           (type) => isExpressionExactlyType(creation, type, 'flutter'),
-        ),
-      _ => false,
-    };
+        );
 
     for (final argument in node.arguments.whereType<NamedArgument>()) {
       final name = argument.name.lexeme;

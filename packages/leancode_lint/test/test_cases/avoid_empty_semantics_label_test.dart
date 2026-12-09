@@ -129,6 +129,12 @@ class Chip {
 final chip = Chip(label: '');
 final semantics = Semantics(hint: '', value: '');
 final button = IconButton(onPressed: () {}, tooltip: '', icon: Icon(Icons.book));
+final span = TextSpan(
+  children: [
+    TextSpan(text: 'Price'),
+    TextSpan(text: ' • ', semanticsLabel: ''),
+  ],
+);
 ''');
   }
 }
