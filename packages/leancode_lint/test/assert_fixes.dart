@@ -24,6 +24,15 @@ extension AssertFixesX on AnalysisRuleTest {
     required String fixed,
   }) async {
     await assertDiagnosticsInRanges(content);
+    expect(await applyFixes(code: code, fixKind: fixKind), fixed);
+  }
+
+  /// Returns the last resolved code with the fix of kind [fixKind] applied
+  /// for each diagnostic with [code].
+  Future<String> applyFixes({
+    required DiagnosticCode code,
+    required FixKind fixKind,
+  }) async {
     final library = await result.session.getResolvedLibrary(
       testFile.path,
     ) as ResolvedLibraryResult;
@@ -46,6 +55,6 @@ extension AssertFixesX on AnalysisRuleTest {
     }
     // Apply later edits first so that earlier offsets stay valid.
     edits.sort((a, b) => b.offset.compareTo(a.offset));
-    expect(SourceEdit.applySequence(result.content, edits), fixed);
+    return SourceEdit.applySequence(result.content, edits);
   }
 }
