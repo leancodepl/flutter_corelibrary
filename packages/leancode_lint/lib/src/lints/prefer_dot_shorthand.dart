@@ -123,7 +123,7 @@ enum MemberKind() {
   unnamedConstructor,
   namedConstructor,
   staticMember,
-  enumValue,
+  enumValue
 }
 
 /// A member accessed through its type name, such as `Alignment.center`,
@@ -144,71 +144,68 @@ class const QualifiedMember({
 /// Returns [node] as a [QualifiedMember], or `null` if it is not a static
 /// member access, an enum value, a static method call, or a constructor call
 /// written with its type name, or with a type alias of it.
-QualifiedMember? qualifiedMemberOf(Expression node) {
-  switch (node) {
-    case PrefixedIdentifier(
-          prefix: final Identifier typeNode,
-          identifier: final member,
-        ) ||
-        PropertyAccess(
-          target: final Identifier typeNode,
-          propertyName: final member,
-        ) ||
-        MethodInvocation(
-          target: final Identifier typeNode,
-          methodName: final member,
-        ):
-      final type = _interfaceNamedBy(typeNode.element);
-      if (type == null) {
-        return null;
-      }
-      return .new(
-        kind: _isEnumValue(member.element) ? .enumValue : .staticMember,
-        type: type,
-        typeName: typeNode.toSource(),
-        member: member.name,
-        typeRange: range.node(typeNode),
-        replacement: '',
-        parameterized: null,
-      );
-    case InstanceCreationExpression(
-      constructorName: ConstructorName(type: final namedType, :final name),
-    ):
-      final type = _interfaceNamedBy(namedType.element);
-      if (type == null) {
-        return null;
-      }
-      return .new(
-        kind: name == null || name.name == 'new'
-            ? .unnamedConstructor
-            : .namedConstructor,
-        type: type,
-        typeName: namedType.toSource(),
-        member: name?.name ?? 'new',
-        typeRange: range.node(namedType),
-        replacement: name == null ? '.new' : '',
-        // A type alias can fix type arguments, like written ones.
-        parameterized:
-            namedType.typeArguments != null ||
-                namedType.element is TypeAliasElement
-            ? switch (namedType.type) {
-                final InterfaceType type => type,
-                _ => null,
-              }
-            : null,
-      );
-    default:
-      return null;
-  }
-}
-
-/// Returns the class, enum, mixin, or extension type that [element] names,
-/// directly or through a type alias.
-InterfaceElement? _interfaceNamedBy(Element? element) => switch (element) {
-  final InterfaceElement interface => interface,
-  TypeAliasElement(aliasedType: InterfaceType(:final element)) => element,
+QualifiedMember? qualifiedMemberOf(Expression node) => switch (node) {
+  PrefixedIdentifier(
+    prefix: Identifier(element: Element(:final namedInterface?)) &&
+        final Identifier typeNode,
+    identifier: final member,
+  ) ||
+  PropertyAccess(
+    target: Identifier(element: Element(:final namedInterface?)) &&
+        final Identifier typeNode,
+    propertyName: final member,
+  ) ||
+  MethodInvocation(
+    target: Identifier(element: Element(:final namedInterface?)) &&
+        final Identifier typeNode,
+    methodName: final member,
+  ) => .new(
+    kind: _isEnumValue(member.element) ? .enumValue : .staticMember,
+    type: namedInterface,
+    typeName: typeNode.toSource(),
+    member: member.name,
+    typeRange: range.node(typeNode),
+    replacement: '',
+    parameterized: null,
+  ),
+  InstanceCreationExpression(
+    constructorName: ConstructorName(
+      type: NamedType(element: Element(:final namedInterface?)) &&
+          final namedType,
+      :final name,
+    ),
+  ) =>
+    .new(
+      kind: name == null || name.name == 'new'
+          ? .unnamedConstructor
+          : .namedConstructor,
+      type: namedInterface,
+      typeName: namedType.toSource(),
+      member: name?.name ?? 'new',
+      typeRange: range.node(namedType),
+      replacement: name == null ? '.new' : '',
+      // A type alias can fix type arguments, like written ones.
+      parameterized:
+          namedType.typeArguments != null ||
+              namedType.element is TypeAliasElement
+          ? switch (namedType.type) {
+              final InterfaceType type => type,
+              _ => null,
+            }
+          : null,
+    ),
   _ => null,
 };
+
+extension on Element {
+  /// The class, enum, mixin, or extension type that this element names,
+  /// directly or through a type alias.
+  InterfaceElement? get namedInterface => switch (this) {
+    final InterfaceElement interface => interface,
+    TypeAliasElement(aliasedType: InterfaceType(:final element)) => element,
+    _ => null,
+  };
+}
 
 bool _isEnumValue(Element? element) => switch (element) {
   GetterElement(variable: FieldElement(isEnumConstant: true)) => true,
