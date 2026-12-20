@@ -123,7 +123,7 @@ enum MemberKind() {
   unnamedConstructor,
   namedConstructor,
   staticMember,
-  enumValue
+  enumValue,
 }
 
 /// A member accessed through its type name, such as `Alignment.center`,
