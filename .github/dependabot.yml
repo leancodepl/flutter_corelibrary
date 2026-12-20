@@ -2,6 +2,10 @@ version: 2
 updates:
   - package-ecosystem: "pub"
     directory: "/packages/cqrs/"
+    labels:
+      - "dependencies"
+      - "dart"
+      - "p: cqrs"
     groups:
       all_dependencies:
         patterns:
@@ -11,7 +15,11 @@ updates:
     versioning-strategy: widen
 
   - package-ecosystem: "pub"
-    directory: "/packages/debug_page/"
+    directory: "/packages/leancode_debug_page/"
+    labels:
+      - "dependencies"
+      - "dart"
+      - "p: leancode_debug_page"
     groups:
       all_dependencies:
         patterns:
@@ -22,6 +30,10 @@ updates:
 
   - package-ecosystem: "pub"
     directory: "/packages/enhanced_gradients/"
+    labels:
+      - "dependencies"
+      - "dart"
+      - "p: enhanced_gradients"
     groups:
       all_dependencies:
         patterns:
@@ -32,6 +44,10 @@ updates:
 
   - package-ecosystem: "pub"
     directory: "/packages/leancode_force_update"
+    labels:
+      - "dependencies"
+      - "dart"
+      - "p: leancode_force_update"
     groups:
       all_dependencies:
         patterns:
@@ -42,6 +58,10 @@ updates:
 
   - package-ecosystem: "pub"
     directory: "/packages/leancode_analytics/"
+    labels:
+      - "dependencies"
+      - "dart"
+      - "p: leancode_analytics"
     groups:
       all_dependencies:
         patterns:
@@ -52,6 +72,10 @@ updates:
 
   - package-ecosystem: "pub"
     directory: "/packages/leancode_flutter_svg_adaptive_loader/"
+    labels:
+      - "dependencies"
+      - "dart"
+      - "p: leancode_flutter_svg_adaptive_loader"
     groups:
       all_dependencies:
         patterns:
@@ -62,6 +86,10 @@ updates:
 
   - package-ecosystem: "pub"
     directory: "/packages/leancode_hooks/"
+    labels:
+      - "dependencies"
+      - "dart"
+      - "p: leancode_hooks"
     groups:
       all_dependencies:
         patterns:
@@ -72,6 +100,10 @@ updates:
 
   - package-ecosystem: "pub"
     directory: "/packages/leancode_lint/"
+    labels:
+      - "dependencies"
+      - "dart"
+      - "p: leancode_lint"
     groups:
       all_dependencies:
         patterns:
@@ -82,6 +114,10 @@ updates:
 
   - package-ecosystem: "pub"
     directory: "/packages/login_client/"
+    labels:
+      - "dependencies"
+      - "dart"
+      - "p: login_client"
     groups:
       all_dependencies:
         patterns:
@@ -92,6 +128,10 @@ updates:
 
   - package-ecosystem: "pub"
     directory: "/packages/login_client_flutter/"
+    labels:
+      - "dependencies"
+      - "dart"
+      - "p: login_client_flutter"
     groups:
       all_dependencies:
         patterns:
@@ -102,6 +142,10 @@ updates:
 
   - package-ecosystem: "pub"
     directory: "/packages/override_api_endpoint/"
+    labels:
+      - "dependencies"
+      - "dart"
+      - "p: override_api_endpoint"
     groups:
       all_dependencies:
         patterns:
@@ -112,6 +156,10 @@ updates:
 
   - package-ecosystem: "pub"
     directory: "/packages/leancode_cyberware_contract_base/"
+    labels:
+      - "dependencies"
+      - "dart"
+      - "p: leancode_cyberware_contract_base"
     groups:
       all_dependencies:
         patterns:
@@ -122,6 +170,10 @@ updates:
 
   - package-ecosystem: "pub"
     directory: "/packages/leancode_markup/"
+    labels:
+      - "dependencies"
+      - "dart"
+      - "p: leancode_markup"
     groups:
       all_dependencies:
         patterns:
@@ -132,6 +184,10 @@ updates:
 
   - package-ecosystem: "pub"
     directory: "/packages/jaspr_class_scope/"
+    labels:
+      - "dependencies"
+      - "dart"
+      - "p: jaspr_class_scope"
     groups:
       all_dependencies:
         patterns:
@@ -142,6 +198,10 @@ updates:
 
   - package-ecosystem: "pub"
     directory: "/packages/jaspr_class_scope_builder/"
+    labels:
+      - "dependencies"
+      - "dart"
+      - "p: jaspr_class_scope_builder"
     groups:
       all_dependencies:
         patterns:
