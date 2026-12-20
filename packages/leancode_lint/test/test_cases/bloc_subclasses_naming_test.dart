@@ -182,6 +182,23 @@ class MyBloc extends Bloc<MyEvent, MyState> {
 ''');
   }
 
+  Future<void> test_implementing_classes() async {
+    await assertDiagnosticsInRanges('''
+import 'package:bloc/bloc.dart';
+
+abstract interface class MyState {}
+class MyStateLoaded implements MyState {}
+class /*[0*/WrongName/*0]*/ implements MyState {}
+class /*[1*/AlsoWrong/*1]*/ extends MyStateLoaded {}
+
+class MyEvent {}
+
+class MyBloc extends Bloc<MyEvent, MyState> {
+  MyBloc() : super(MyStateLoaded());
+}
+''');
+  }
+
   Future<void> test_custom_named_base_classes() async {
     await assertDiagnosticsInRanges('''
 import 'package:bloc/bloc.dart';

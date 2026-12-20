@@ -5,7 +5,6 @@ import 'package:analyzer_plugin/utilities/assist/assist.dart';
 import 'package:analyzer_plugin/utilities/change_builder/change_builder_core.dart';
 import 'package:analyzer_plugin/utilities/range_factory.dart';
 import 'package:leancode_lint/src/helpers/function_bodies.dart';
-import 'package:leancode_lint/src/type_checker.dart';
 
 /// Converts an iterable call to [Iterable.map] with an optional
 /// collect [Iterable.toList]/[Iterable.toSet] to a collection-for idiom.
@@ -48,8 +47,6 @@ class ConvertIterableMapToCollectionFor({required super.context})
     MethodInvocation node,
     ChangeBuilder builder,
   ) async {
-    const iterableChecker = TypeChecker.fromUrl('dart:core#Iterable');
-
     if (node
         case MethodInvocation(
           target: Expression(staticType: final targetType?) && final target,
@@ -64,7 +61,10 @@ class ConvertIterableMapToCollectionFor({required super.context})
             ],
           ),
         )
-        when iterableChecker.isAssignableFromType(targetType)) {
+        when typeSystem.isSubtypeOf(
+          targetType,
+          typeProvider.iterableDynamicType,
+        )) {
       final expression = maybeGetSingleReturnExpression(functionBody);
       if (expression == null) {
         return;
