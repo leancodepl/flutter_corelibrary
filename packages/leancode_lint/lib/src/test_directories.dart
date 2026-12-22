@@ -1,9 +1,3 @@
-/*
- * AI-Provenance:
- *   model: unknown
- *   harness: Claude Code
- */
-
 import 'package:analyzer/analysis_rule/rule_context.dart';
 
 extension TestDirectories on RuleContext {

@@ -1,9 +1,3 @@
-/*
- * AI-Provenance:
- *   model: unknown
- *   harness: Claude Code
- */
-
 import 'package:analysis_server_plugin/edit/dart/correction_producer.dart';
 import 'package:analysis_server_plugin/edit/dart/dart_fix_kind_priority.dart';
 import 'package:analyzer/analysis_rule/analysis_rule.dart';

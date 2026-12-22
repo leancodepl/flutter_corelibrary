@@ -1,9 +1,3 @@
-/*
- * AI-Provenance:
- *   model: unknown
- *   harness: Claude Code
- */
-
 part of '../mock_libraries.dart';
 
 /// Adds `Future.pause`, which the mock SDK of `analyzer_testing` lacks.
