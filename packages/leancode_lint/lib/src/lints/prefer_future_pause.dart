@@ -93,23 +93,19 @@ class ReplaceWithFuturePause({required super.context})
 
   @override
   Future<void> compute(ChangeBuilder builder) async {
-    final call = node;
-    if (call is! Expression) {
-      return;
-    }
-    final duration = durationOfPlainDelay(call);
+    final duration = durationOfPlainDelay(node);
     if (duration == null) {
       return;
     }
 
-    final (nameRange, name, arguments) = switch (call) {
+    final (nameRange, name, arguments) = switch (node) {
       InstanceCreationExpression(
         constructorName: ConstructorName(:final type) && final constructorName,
         :final argumentList,
       ) =>
         (
           // Starts at the call, to also replace the `new` keyword.
-          range.startEnd(call, constructorName),
+          range.startEnd(node, constructorName),
           '${type.importPrefix?.toSource() ?? ''}${type.name.lexeme}.pause',
           argumentList,
         ),
@@ -118,7 +114,7 @@ class ReplaceWithFuturePause({required super.context})
         :final argumentList,
       ) =>
         (range.node(constructorName), 'pause', argumentList),
-      _ => throw StateError('Unexpected delay: ${call.runtimeType}'),
+      _ => throw StateError('Unexpected delay: ${node.runtimeType}'),
     };
 
     await builder.addDartFileEdit(file, (builder) {

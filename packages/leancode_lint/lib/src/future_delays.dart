@@ -3,14 +3,14 @@ import 'package:analyzer/dart/element/element.dart';
 import 'package:analyzer/dart/element/type.dart';
 import 'package:leancode_lint/src/type_checker.dart';
 
-/// Returns the duration passed to [call] when it is a `Future.delayed` that
+/// Returns the duration passed to [node] when it is a `Future.delayed` that
 /// only waits: its computation is omitted or is the `null` literal.
 ///
-/// Returns `null` for any other expression, and for a future whose type
+/// Returns `null` for any other node, and for a future whose type
 /// argument is not a top type, such as `Future<int?>.delayed(duration)`: it
 /// can't be replaced with the `Future<void>` that other ways of waiting return.
-Expression? durationOfPlainDelay(Expression call) {
-  final (constructor, arguments) = switch (call) {
+Expression? durationOfPlainDelay(AstNode node) {
+  final (constructor, arguments) = switch (node) {
     InstanceCreationExpression(:final constructorName, :final argumentList) => (
       constructorName.element,
       argumentList.arguments,
@@ -25,10 +25,12 @@ Expression? durationOfPlainDelay(Expression call) {
   if (constructor?.name != 'delayed') {
     return null;
   }
-  if (call.staticType
-      case InterfaceType(
-        isDartAsyncFuture: true,
-        typeArguments: [final valueType],
+  if (node
+      case Expression(
+        staticType: InterfaceType(
+          isDartAsyncFuture: true,
+          typeArguments: [final valueType],
+        ),
       )
       when _isTopType(valueType)) {
     return switch (arguments) {
