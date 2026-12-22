@@ -1,12 +1,12 @@
 import 'dart:async';
 import 'dart:math';
 
-import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:leancode_debug_page/src/models/request_log_record.dart';
 import 'package:leancode_debug_page/src/ui/logs_inspector/logger/logger_log_tile.dart';
 import 'package:leancode_debug_page/src/ui/logs_inspector/requests/request_log_tile.dart';
 import 'package:logging/logging.dart';
+import 'package:material_ui/material_ui.dart';
 
 void main() {
   // The tiles paint themselves with the debug page's own status colors, so they
