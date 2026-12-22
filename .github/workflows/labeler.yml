@@ -1,16 +1,20 @@
 name: "Pull Request Labeler"
 on:
-- pull_request_target
+- pull_request
 
 jobs:
   labeler:
+    # `pull_request` gives pull requests from forks and Dependabot a read-only
+    # token, which can't add labels. Dependabot labels its own pull requests,
+    # see dependabot.yml; pull requests from forks are labeled by hand.
+    if: >-
+      github.event.pull_request.head.repo.full_name == github.repository &&
+      github.actor != 'dependabot[bot]'
     permissions:
       contents: read
       pull-requests: write
     runs-on: ubuntu-latest
     steps:
-      - name: Checkout repository
-        uses: actions/checkout@v7.0.1
-      
+      # Reads .github/labeler.yml through the API, no checkout needed.
       - name: Label Pull Request
         uses: actions/labeler@v7.0.0

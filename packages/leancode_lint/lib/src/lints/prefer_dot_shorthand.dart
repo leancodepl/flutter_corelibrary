@@ -264,6 +264,8 @@ DartType? contextTypeOf(Expression node) {
     )
         when rightOperand == node =>
       contextTypeOf(parent),
+    BinaryExpression(:final rightOperand) when rightOperand == node =>
+      _parameterType(node.correspondingParameter, parent),
     ParenthesizedExpression() => contextTypeOf(parent),
     ConditionalExpression(:final thenExpression, :final elseExpression)
         when thenExpression == node || elseExpression == node =>

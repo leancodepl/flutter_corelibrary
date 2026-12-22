@@ -41,7 +41,6 @@ workflows:
         - 'dart-lang/setup-dart@v1.8.1'
         - 'leancodepl/mobile-tools@pana-score-v1.3'
     '.github/workflows/labeler.yml':
-        - 'actions/checkout@v7.0.1'
         - 'actions/labeler@v7.0.0'
     '.github/workflows/leancode_analytics-publish.yml':
         - 'actions/checkout@v7.0.1'

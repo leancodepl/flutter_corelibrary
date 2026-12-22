@@ -10,6 +10,7 @@ import 'package:leancode_lint/src/lints/avoid_catch_error.dart';
 import 'package:leancode_lint/src/lints/avoid_conditional_hooks.dart';
 import 'package:leancode_lint/src/lints/avoid_context_read_in_build.dart';
 import 'package:leancode_lint/src/lints/avoid_direct_collection_equality_checks.dart';
+import 'package:leancode_lint/src/lints/avoid_empty_semantics_label.dart';
 import 'package:leancode_lint/src/lints/avoid_shadowed_extension_members.dart';
 import 'package:leancode_lint/src/lints/avoid_single_child_in_multi_child_widget.dart';
 import 'package:leancode_lint/src/lints/bloc_related_class_naming.dart';
@@ -17,7 +18,10 @@ import 'package:leancode_lint/src/lints/bloc_subclasses_naming.dart';
 import 'package:leancode_lint/src/lints/catch_parameter_names.dart';
 import 'package:leancode_lint/src/lints/cognitive_complexity.dart';
 import 'package:leancode_lint/src/lints/constructor_parameters_and_fields_should_have_the_same_order.dart';
+import 'package:leancode_lint/src/lints/hint_overrides_require_hint.dart';
 import 'package:leancode_lint/src/lints/hook_widget_does_not_use_hooks.dart';
+import 'package:leancode_lint/src/lints/icon_only_button_requires_label.dart';
+import 'package:leancode_lint/src/lints/localized_semantics_label.dart';
 import 'package:leancode_lint/src/lints/missing_equatable_props.dart';
 import 'package:leancode_lint/src/lints/never_discard_build_context.dart';
 import 'package:leancode_lint/src/lints/prefer_abstract_final_class.dart';
@@ -73,6 +77,10 @@ final class LeanCodeLintPlugin({
       )
       ..registerLintRule(PreferDotShorthand(config: config.preferDotShorthand))
       ..registerFixForRule(PreferDotShorthand.code, ReplaceWithDotShorthand.new)
+      ..registerLintRule(LocalizedSemanticsLabel())
+      ..registerLintRule(IconOnlyButtonRequiresLabel())
+      ..registerLintRule(HintOverridesRequireHint())
+      ..registerLintRule(AvoidEmptySemanticsLabel())
       ..registerWarningRule(AvoidBuildContextInBlocs())
       ..registerWarningRule(AvoidConditionalHooks())
       ..registerWarningRule(AvoidDirectCollectionEqualityChecks())

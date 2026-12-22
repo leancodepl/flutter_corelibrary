@@ -1345,6 +1345,221 @@ final plugin = LeanCodeLintPlugin(
 
 </details>
 
+<details>
+<summary><code>localized_semantics_label</code></summary>
+
+### `localized_semantics_label`
+
+**DO** use localized strings for text read by screen readers.
+
+A screen reader reads a hardcoded label exactly as it is written, in a single
+language. This rule reports a string literal with text in it that is passed as:
+
+- a `semanticsLabel`, `semanticLabel` or `imageSemanticLabel` argument of any
+  widget or function, which covers `Text`, `Icon`, `Image`, `FadeInImage` and
+  design system widgets
+- `label`, `value`, `increasedValue`, `decreasedValue`, `hint`, `tooltip`,
+  `onTapHint` or `onLongPressHint` of `Semantics`, `SemanticsProperties`,
+  `SemanticsHintOverrides` or `CustomSemanticsAction`
+
+A literal is reported when its own text contains anything other than
+whitespace, so `'${l10n.price}: $amount'` and `'42'` are reported, while
+`'$count'`, `'$title\n$value'` and `''` are fine. Every branch of `?:`, `??`
+and `switch` expressions is checked. Files in a package's test directories (`test`, `integration_test`,
+`test_driver`, `testing`) are not checked, since tests often pass hardcoded
+labels to find widgets by them.
+
+**BAD:**
+
+```dart
+Text('/', semanticsLabel: 'BreadCrumbSeparator');
+Semantics(label: 'Cart', child: cart);
+```
+
+**GOOD:**
+
+```dart
+Text('/', semanticsLabel: l10n.breadcrumbSeparator);
+Semantics(label: l10n.cart, child: cart);
+```
+
+#### Configuration
+
+Disabled by default. Enable it in `analysis_options.yaml`:
+
+```yaml
+plugins:
+  leancode_lint:
+    version: ^28.1.0
+    diagnostics:
+      localized_semantics_label: true
+```
+
+</details>
+
+<details>
+<summary><code>icon_only_button_requires_label</code></summary>
+
+### `icon_only_button_requires_label`
+
+**DO** give icon-only buttons a label for screen readers.
+
+An `Icon` has no semantics of its own unless it has a `semanticLabel`, so a
+button that only contains an icon is announced just as "button", or not at
+all. This rule reports an `Icon` without a `semanticLabel` that is:
+
+- the `icon` or `selectedIcon` of an `IconButton` without a `tooltip`
+- the `child` of a `FloatingActionButton` without a `tooltip`
+- the `child` of an `InkWell`, `InkResponse` or `GestureDetector` that doesn't
+  set `excludeFromSemantics: true`
+
+This includes an icon picked in that slot by a `?:` or `switch` expression. An
+empty string literal passed directly, such as `tooltip: ''`, counts as no
+label.
+
+It isn't reported when the tappable widget is wrapped, in the same widget
+expression, in a `Tooltip` or a `Semantics` with a `label`. Only a wrapper
+reached through `child` arguments counts: one around a `Row` of buttons, or a
+`ListTile` with a button in `leading`, doesn't, since one label can't name
+several buttons.
+
+**BAD:**
+
+```dart
+IconButton(onPressed: close, icon: Icon(Icons.close));
+GestureDetector(onTap: close, child: Icon(Icons.close));
+```
+
+**GOOD:**
+
+```dart
+IconButton(onPressed: close, tooltip: l10n.close, icon: Icon(Icons.close));
+GestureDetector(
+  onTap: close,
+  child: Icon(Icons.close, semanticLabel: l10n.close),
+);
+```
+
+#### Configuration
+
+Disabled by default. Enable it in `analysis_options.yaml`:
+
+```yaml
+plugins:
+  leancode_lint:
+    version: ^28.1.0
+    diagnostics:
+      icon_only_button_requires_label: true
+```
+
+</details>
+
+<details>
+<summary><code>hint_overrides_require_hint</code></summary>
+
+### `hint_overrides_require_hint`
+
+**DO** set `hint` together with `onTapHint` or `onLongPressHint`.
+
+`onTapHint` and `onLongPressHint` (and `SemanticsProperties.hintOverrides`)
+only change the hint Android reads for an action ("double tap to ..."). iOS
+always ignores them, so without a `hint` VoiceOver users get no hint at all.
+This rule reports them on a `Semantics` or `SemanticsProperties` without a
+`hint`.
+
+**BAD:**
+
+```dart
+Semantics(onTapHint: l10n.openCart, onTap: openCart, child: cart);
+```
+
+**GOOD:**
+
+```dart
+Semantics(
+  hint: l10n.opensTheCart,
+  onTapHint: l10n.openCart,
+  onTap: openCart,
+  child: cart,
+);
+```
+
+#### Configuration
+
+Disabled by default. Enable it in `analysis_options.yaml`:
+
+```yaml
+plugins:
+  leancode_lint:
+    version: ^28.1.0
+    diagnostics:
+      hint_overrides_require_hint: true
+```
+
+</details>
+
+<details>
+<summary><code>avoid_empty_semantics_label</code></summary>
+
+### `avoid_empty_semantics_label`
+
+**AVOID** passing an empty string as a label for screen readers.
+
+An empty label is never a clear way to hide something from screen readers:
+
+- on an `Image` or a `FadeInImage`, screen readers still stop on the image,
+  with nothing to announce
+- on a `Text`, it hides the text, which `ExcludeSemantics` says clearly
+- on a `Semantics`, it does nothing: the child is still read
+- on an `Icon`, it does nothing: an icon without a label is already hidden
+
+A `TextSpan` without a `recognizer` isn't checked: there `semanticsLabel: ''`
+hides one piece of rich text, such as a decorative bullet, and a span has no
+other way to do it. A span with a `recognizer` is checked, since screen readers
+stop on it as a link.
+
+This rule reports an empty or whitespace-only string literal passed as a
+`semanticsLabel`, `semanticLabel` or `imageSemanticLabel` argument of any widget
+or function, or as the `label` of `Semantics` or `SemanticsProperties`. Every
+branch of `?:`, `??` and `switch` expressions is checked. Test files are checked
+too.
+
+A `tooltip` isn't checked: `tooltip: ''` leaves a button without a label only
+when nothing else in it has one, and when a custom widget or a variable is
+passed as its `child` or `icon`, the rule can't tell.
+[`icon_only_button_requires_label`](#icon_only_button_requires_label) reports
+`IconButton(icon: Icon(Icons.close), tooltip: '')`.
+
+**BAD:**
+
+```dart
+Image.asset('assets/divider.png', semanticLabel: '');
+Text('•', semanticsLabel: '');
+Icon(Icons.star, semanticLabel: isDecorative ? '' : l10n.favorite);
+```
+
+**GOOD:**
+
+```dart
+Image.asset('assets/divider.png', excludeFromSemantics: true);
+ExcludeSemantics(child: Text('•'));
+Icon(Icons.star, semanticLabel: isDecorative ? null : l10n.favorite);
+```
+
+#### Configuration
+
+Disabled by default. Enable it in `analysis_options.yaml`:
+
+```yaml
+plugins:
+  leancode_lint:
+    version: ^28.1.0
+    diagnostics:
+      avoid_empty_semantics_label: true
+```
+
+</details>
+
 ## Disabling custom lint rules
 
 To disable a particular custom lint rule, set the rule to false in `analysis_options.yaml`. For example, to disable `prefix_widgets_returning_slivers`:
