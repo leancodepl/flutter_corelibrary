@@ -1262,6 +1262,95 @@ None.
 </details>
 
 <details>
+<summary><code>prefer_future_pause</code></summary>
+
+### `prefer_future_pause`
+
+**PREFER** `Future.pause` over `Future.delayed` without a computation.
+
+`Future.delayed` is meant to run a computation after a delay. When there is
+nothing to run, `Future.pause` says that the code only waits, and it doesn't
+need a type argument.
+
+The rule skips:
+
+- futures that `Future.pause` can't replace because it returns a
+  `Future<void>`, such as `Future<int?>.delayed(duration)`
+- libraries with a language version lower than 3.13, where `Future.pause` is not
+  available
+- zero-duration delays in a package's test directories, which
+  [`prefer_pump_event_queue`](#prefer_pump_event_queue) reports instead
+
+The `Replace with 'Future.pause'` quick fix replaces the call.
+
+**BAD:**
+
+```dart
+await Future<void>.delayed(const Duration(seconds: 1));
+```
+
+**GOOD:**
+
+```dart
+await Future.pause(const Duration(seconds: 1));
+await Future.delayed(const Duration(seconds: 1), fetchData);
+```
+
+#### Configuration
+
+None.
+
+</details>
+
+<details>
+<summary><code>prefer_pump_event_queue</code></summary>
+
+### `prefer_pump_event_queue`
+
+**PREFER** `pumpEventQueue()` over a zero-duration wait in tests.
+
+A zero-duration `Future.delayed` or `Future.pause` lets the event loop turn only
+once. A test that uses it to wait for a longer chain of asynchronous work passes
+or fails depending on how many turns that work happens to take.
+`pumpEventQueue()`, available in both `package:test` and `package:flutter_test`,
+turns the event loop 20 times by default.
+
+Only files in a package's test directories (`test`, `integration_test`,
+`test_driver`, `testing`) are checked.
+
+The `Replace with 'pumpEventQueue()'` quick fix replaces the call and adds the
+import when it is missing. Because it waits longer, it can break a test that
+checks an intermediate state.
+
+**BAD:**
+
+```dart
+test('emits the loaded state', () async {
+  cubit.load();
+  await Future<void>.delayed(Duration.zero);
+
+  expect(cubit.state, isA<Loaded>());
+});
+```
+
+**GOOD:**
+
+```dart
+test('emits the loaded state', () async {
+  cubit.load();
+  await pumpEventQueue();
+
+  expect(cubit.state, isA<Loaded>());
+});
+```
+
+#### Configuration
+
+None.
+
+</details>
+
+<details>
 <summary><code>prefer_dot_shorthand</code></summary>
 
 ### `prefer_dot_shorthand`
