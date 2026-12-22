@@ -1278,8 +1278,9 @@ The rule skips:
   `Future<void>`, such as `Future<int?>.delayed(duration)`
 - libraries with a language version lower than 3.13, where `Future.pause` is not
   available
-- zero-duration delays in a package's test directories, which
-  [`prefer_pump_event_queue`](#prefer_pump_event_queue) reports instead
+- zero-duration delays in a package's test directories when
+  [`prefer_pump_event_queue`](#prefer_pump_event_queue) is enabled, since that
+  rule reports them instead
 
 The `Replace with 'Future.pause'` quick fix replaces the call.
 

@@ -5,8 +5,11 @@
  */
 
 import 'package:analysis_server_plugin/src/correction/fix_generators.dart';
+import 'package:analyzer/src/lint/registry.dart';
 import 'package:analyzer_testing/analysis_rule/analysis_rule.dart';
+import 'package:analyzer_testing/utilities/utilities.dart';
 import 'package:leancode_lint/src/lints/prefer_future_pause.dart';
+import 'package:leancode_lint/src/lints/prefer_pump_event_queue.dart';
 import 'package:test_reflective_loader/test_reflective_loader.dart';
 
 import '../assert_fixes.dart';
@@ -35,6 +38,15 @@ class PreferFuturePauseTest() extends AnalysisRuleTest with MockFuturePause {
   Future<void> tearDown() async {
     registeredFixGenerators.lintProducers.remove(PreferFuturePause.code);
     await super.tearDown();
+  }
+
+  void _enablePreferPumpEventQueue() {
+    final other = PreferPumpEventQueue();
+    Registry.ruleRegistry.registerLintRule(other);
+    newAnalysisOptionsYamlFile(
+      testPackageRootPath,
+      analysisOptionsContent(rules: [rule.name, other.name]),
+    );
   }
 
   Future<void> _assertFixes(String content, String fixed) => assertFixes(
@@ -162,12 +174,35 @@ Future<void> f(Duration duration) => Future.delayed(duration);
 ''');
   }
 
-  Future<void> test_zero_duration_in_test_directory_ignored() async {
+  Future<void> test_zero_duration_in_test_directory() async {
     final file = newFile('$testPackageTestPath/a_test.dart', '''
 Future<void> f() => Future.delayed(Duration.zero);
 ''');
 
-    await assertNoDiagnosticsInFile(file.path);
+    await assertDiagnosticsInFile(file.path, [lint(20, 29)]);
+  }
+
+  Future<void>
+  test_zero_duration_in_test_directory_with_prefer_pump_event_queue() async {
+    _enablePreferPumpEventQueue();
+    final file = newFile('$testPackageTestPath/a_test.dart', '''
+Future<void> f() => Future.delayed(Duration.zero);
+''');
+
+    await assertDiagnosticsInFile(file.path, [
+      lint(20, 29, name: PreferPumpEventQueue.code.lowerCaseName),
+    ]);
+  }
+
+  Future<void>
+  test_zero_duration_outside_of_test_directory_with_prefer_pump_event_queue() async {
+    _enablePreferPumpEventQueue();
+    await assertDiagnostics(
+      '''
+Future<void> f() => Future.delayed(Duration.zero);
+''',
+      [lint(20, 29)],
+    );
   }
 
   Future<void> test_other_duration_in_test_directory() async {

@@ -16,6 +16,7 @@ import 'package:analyzer_plugin/utilities/change_builder/change_builder_core.dar
 import 'package:analyzer_plugin/utilities/fixes/fixes.dart';
 import 'package:analyzer_plugin/utilities/range_factory.dart';
 import 'package:leancode_lint/src/future_delays.dart';
+import 'package:leancode_lint/src/lints/prefer_pump_event_queue.dart';
 
 /// Reports `Future.delayed(duration)` without a computation, which
 /// `Future.pause(duration)` says more clearly.
@@ -23,8 +24,8 @@ import 'package:leancode_lint/src/future_delays.dart';
 /// `Future.pause` was added in Dart 3.13, so libraries with a lower language
 /// version are not checked.
 ///
-/// A zero-duration delay in a package's test directories is not reported:
-/// `prefer_pump_event_queue` reports it instead.
+/// A zero-duration delay in a package's test directories is not reported when
+/// `prefer_pump_event_queue` is enabled, since that rule reports it instead.
 class PreferFuturePause() extends AnalysisRule {
   this : super(name: code.lowerCaseName, description: code.problemMessage);
 
@@ -66,7 +67,9 @@ class _Visitor(final AnalysisRule rule, final RuleContext context)
     if (duration == null || !_isFuturePauseAvailable) {
       return;
     }
-    if (context.isInTestDirectory && isZeroDuration(duration)) {
+    if (context.isInTestDirectory &&
+        isZeroDuration(duration) &&
+        PreferPumpEventQueue.isEnabledIn(context)) {
       return;
     }
     rule.reportAtNode(node);

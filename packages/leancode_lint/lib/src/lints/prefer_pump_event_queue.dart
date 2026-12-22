@@ -42,6 +42,16 @@ class PreferPumpEventQueue() extends AnalysisRule {
     severity: .WARNING,
   );
 
+  static final _enabledContexts = Expando<bool>();
+
+  /// Whether this rule is enabled for the library that [context] belongs to.
+  ///
+  /// Every rule enabled for a library is registered with the same
+  /// [RuleContext] before any code is visited, so the answer is only reliable
+  /// while visiting, not in [registerNodeProcessors] of another rule.
+  static bool isEnabledIn(RuleContext context) =>
+      _enabledContexts[context] ?? false;
+
   @override
   LintCode get diagnosticCode => code;
 
@@ -50,6 +60,8 @@ class PreferPumpEventQueue() extends AnalysisRule {
     RuleVisitorRegistry registry,
     RuleContext context,
   ) {
+    _enabledContexts[context] = true;
+
     final visitor = _Visitor(this, context);
     registry
       ..addInstanceCreationExpression(this, visitor)
