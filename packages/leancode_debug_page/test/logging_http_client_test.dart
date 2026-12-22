@@ -38,20 +38,19 @@ void main() {
       mockHttpClient = MockHttpClient();
       loggingHttpClient = LoggingHttpClient(client: mockHttpClient);
 
-      when<Future<StreamedResponse>>(
-        () => mockHttpClient.send(any()),
-      ).thenAnswer(
-        (invocation) async => StreamedResponse(
-          stream,
-          statusCode,
-          contentLength: contentLength,
-          request: request,
-          headers: headers,
-          isRedirect: isRedirect,
-          persistentConnection: persistentConnection,
-          reasonPhrase: reasonPhrase,
-        ),
-      );
+      when<Future<StreamedResponse>>(() => mockHttpClient.send(any()))
+          .thenAnswer(
+            (invocation) async => StreamedResponse(
+              stream,
+              statusCode,
+              contentLength: contentLength,
+              request: request,
+              headers: headers,
+              isRedirect: isRedirect,
+              persistentConnection: persistentConnection,
+              reasonPhrase: reasonPhrase,
+            ),
+          );
     });
 
     test(
@@ -84,20 +83,19 @@ void main() {
         ..encoding = latin1
         ..bodyBytes = [0xE9];
 
-      when<Future<StreamedResponse>>(
-        () => mockHttpClient.send(any()),
-      ).thenAnswer(
-        (invocation) async => StreamedResponse(
-          stream,
-          statusCode,
-          contentLength: contentLength,
-          request: request,
-          headers: headers,
-          isRedirect: isRedirect,
-          persistentConnection: persistentConnection,
-          reasonPhrase: reasonPhrase,
-        ),
-      );
+      when<Future<StreamedResponse>>(() => mockHttpClient.send(any()))
+          .thenAnswer(
+            (invocation) async => StreamedResponse(
+              stream,
+              statusCode,
+              contentLength: contentLength,
+              request: request,
+              headers: headers,
+              isRedirect: isRedirect,
+              persistentConnection: persistentConnection,
+              reasonPhrase: reasonPhrase,
+            ),
+          );
 
       await loggingHttpClient.send(request);
 
@@ -107,20 +105,19 @@ void main() {
     test('logs binary request body when decoding fails', () async {
       final request = Request('post', homeUrl)..bodyBytes = [0xBE, 0xEF, 0x00];
 
-      when<Future<StreamedResponse>>(
-        () => mockHttpClient.send(any()),
-      ).thenAnswer(
-        (invocation) async => StreamedResponse(
-          stream,
-          statusCode,
-          contentLength: contentLength,
-          request: request,
-          headers: headers,
-          isRedirect: isRedirect,
-          persistentConnection: persistentConnection,
-          reasonPhrase: reasonPhrase,
-        ),
-      );
+      when<Future<StreamedResponse>>(() => mockHttpClient.send(any()))
+          .thenAnswer(
+            (invocation) async => StreamedResponse(
+              stream,
+              statusCode,
+              contentLength: contentLength,
+              request: request,
+              headers: headers,
+              isRedirect: isRedirect,
+              persistentConnection: persistentConnection,
+              reasonPhrase: reasonPhrase,
+            ),
+          );
 
       await loggingHttpClient.send(request);
 
@@ -137,20 +134,19 @@ void main() {
           ..encoding = utf8
           ..bodyBytes = [0xBE, 0xEF];
 
-        when<Future<StreamedResponse>>(
-          () => mockHttpClient.send(any()),
-        ).thenAnswer(
-          (invocation) async => StreamedResponse(
-            stream,
-            statusCode,
-            contentLength: contentLength,
-            request: request,
-            headers: headers,
-            isRedirect: isRedirect,
-            persistentConnection: persistentConnection,
-            reasonPhrase: reasonPhrase,
-          ),
-        );
+        when<Future<StreamedResponse>>(() => mockHttpClient.send(any()))
+            .thenAnswer(
+              (invocation) async => StreamedResponse(
+                stream,
+                statusCode,
+                contentLength: contentLength,
+                request: request,
+                headers: headers,
+                isRedirect: isRedirect,
+                persistentConnection: persistentConnection,
+                reasonPhrase: reasonPhrase,
+              ),
+            );
 
         await loggingHttpClient.send(request);
 
@@ -165,20 +161,19 @@ void main() {
       List<int> responseBodyBytes, {
       Map<String, String> responseHeaders = const {},
     }) async {
-      when<Future<StreamedResponse>>(
-        () => mockHttpClient.send(any()),
-      ).thenAnswer(
-        (invocation) async => StreamedResponse(
-          Stream.value(responseBodyBytes),
-          statusCode,
-          contentLength: responseBodyBytes.length,
-          request: request,
-          headers: responseHeaders,
-          isRedirect: isRedirect,
-          persistentConnection: persistentConnection,
-          reasonPhrase: reasonPhrase,
-        ),
-      );
+      when<Future<StreamedResponse>>(() => mockHttpClient.send(any()))
+          .thenAnswer(
+            (invocation) async => StreamedResponse(
+              Stream.value(responseBodyBytes),
+              statusCode,
+              contentLength: responseBodyBytes.length,
+              request: request,
+              headers: responseHeaders,
+              isRedirect: isRedirect,
+              persistentConnection: persistentConnection,
+              reasonPhrase: reasonPhrase,
+            ),
+          );
 
       final response = await loggingHttpClient.send(request);
       await response.stream.drain<void>();

@@ -1,5 +1,5 @@
-import 'package:flutter/material.dart';
 import 'package:logging/logging.dart';
+import 'package:material_ui/material_ui.dart';
 
 extension ColorExtension on Level {
   Color color(BuildContext context) => switch (Theme.of(context).brightness) {

@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:flutter/widgets.dart';
 import 'package:leancode_debug_page/leancode_debug_page.dart';
 import 'package:leancode_debug_page/src/core/filters/logger_filters.dart';
 import 'package:leancode_debug_page/src/ui/logs_inspector/widgets/filtered_search_field.dart';
@@ -9,10 +9,7 @@ import 'package:logging/logging.dart';
 enum LogSearchType { loggerName, logMessage, all }
 
 class LoggerTabFiltersMenu extends StatefulWidget {
-  const LoggerTabFiltersMenu({
-    super.key,
-    required DebugPageController controller,
-  }) : _controller = controller;
+  const LoggerTabFiltersMenu({super.key, required this._controller});
 
   final DebugPageController _controller;
 

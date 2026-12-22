@@ -1,10 +1,10 @@
-import 'package:flutter/material.dart';
 import 'package:leancode_debug_page/leancode_debug_page.dart';
 import 'package:leancode_debug_page/src/ui/debug_page_route.dart';
 import 'package:leancode_debug_page/src/ui/logs_inspector/logger/logs_inspector_logger_tab.dart';
 import 'package:leancode_debug_page/src/ui/logs_inspector/requests/logs_inspector_requests_tab.dart';
 import 'package:leancode_debug_page/src/ui/logs_inspector/widgets/logs_inspector_share_button.dart';
 import 'package:leancode_debug_page/src/ui/typography.dart';
+import 'package:material_ui/material_ui.dart';
 
 enum LogsInspectorTab { requests, logs }
 
@@ -14,8 +14,7 @@ class LogsInspectorRoute extends DebugPageRoute {
 }
 
 class LogsInspector extends StatefulWidget {
-  const LogsInspector({super.key, required DebugPageController controller})
-    : _controller = controller;
+  const LogsInspector({super.key, required this._controller});
 
   final DebugPageController _controller;
 

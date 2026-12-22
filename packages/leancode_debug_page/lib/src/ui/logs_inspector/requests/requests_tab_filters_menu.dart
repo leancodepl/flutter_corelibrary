@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:flutter/widgets.dart';
 import 'package:leancode_debug_page/leancode_debug_page.dart';
 import 'package:leancode_debug_page/src/core/filters/request_filters.dart';
 import 'package:leancode_debug_page/src/models/request_log_record.dart';
@@ -9,10 +9,7 @@ import 'package:leancode_debug_page/src/ui/typography.dart';
 enum RequestSearchType { url, body, all }
 
 class RequestsTabFiltersMenu extends StatefulWidget {
-  const RequestsTabFiltersMenu({
-    super.key,
-    required DebugPageController controller,
-  }) : _controller = controller;
+  const RequestsTabFiltersMenu({super.key, required this._controller});
 
   final DebugPageController _controller;
 
