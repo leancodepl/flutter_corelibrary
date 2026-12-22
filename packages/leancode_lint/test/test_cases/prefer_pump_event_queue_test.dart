@@ -189,6 +189,22 @@ Future<void> f(Player player) async {
 ''');
   }
 
+  Future<void> test_patrol_test_directory() async {
+    final file = newFile('$testPackageRootPath/patrol_test/a_test.dart', '''
+Future<void> f() => Future.delayed(Duration.zero);
+''');
+
+    await assertDiagnosticsInFile(file.path, [lint(20, 29)]);
+  }
+
+  Future<void> test_directory_with_patrol_test_prefix_ignored() async {
+    final file = newFile('$testPackageRootPath/patrol_test_utils/a.dart', '''
+Future<void> f() => Future.delayed(Duration.zero);
+''');
+
+    await assertNoDiagnosticsInFile(file.path);
+  }
+
   Future<void> test_outside_of_test_directory_ignored() async {
     final file = newFile('$testPackageLibPath/a.dart', '''
 Future<void> f() async {

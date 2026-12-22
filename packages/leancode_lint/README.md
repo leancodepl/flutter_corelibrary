@@ -1317,7 +1317,7 @@ or fails depending on how many turns that work happens to take.
 turns the event loop 20 times by default.
 
 Only files in a package's test directories (`test`, `integration_test`,
-`test_driver`, `testing`) are checked.
+`test_driver`, `testing`, `patrol_test`) are checked.
 
 The `Replace with 'pumpEventQueue()'` quick fix replaces the call and adds the
 import when it is missing. Because it waits longer, it can break a test that
@@ -1456,8 +1456,8 @@ A literal is reported when its own text contains anything other than
 whitespace, so `'${l10n.price}: $amount'` and `'42'` are reported, while
 `'$count'`, `'$title\n$value'` and `''` are fine. Every branch of `?:`, `??`
 and `switch` expressions is checked. Files in a package's test directories (`test`, `integration_test`,
-`test_driver`, `testing`) are not checked, since tests often pass hardcoded
-labels to find widgets by them.
+`test_driver`, `testing`, `patrol_test`) are not checked, since tests often pass
+hardcoded labels to find widgets by them.
 
 **BAD:**
 

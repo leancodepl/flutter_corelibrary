@@ -17,6 +17,7 @@ import 'package:analyzer_plugin/utilities/fixes/fixes.dart';
 import 'package:analyzer_plugin/utilities/range_factory.dart';
 import 'package:leancode_lint/src/future_delays.dart';
 import 'package:leancode_lint/src/lints/prefer_pump_event_queue.dart';
+import 'package:leancode_lint/src/test_directories.dart';
 
 /// Reports `Future.delayed(duration)` without a computation, which
 /// `Future.pause(duration)` says more clearly.
@@ -67,7 +68,7 @@ class _Visitor(final AnalysisRule rule, final RuleContext context)
     if (duration == null || !_isFuturePauseAvailable) {
       return;
     }
-    if (context.isInTestDirectory &&
+    if (context.isInAnyTestDirectory &&
         isZeroDuration(duration) &&
         PreferPumpEventQueue.isEnabledIn(context)) {
       return;

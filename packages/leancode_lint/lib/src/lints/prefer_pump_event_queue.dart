@@ -19,6 +19,7 @@ import 'package:analyzer_plugin/utilities/fixes/fixes.dart';
 import 'package:analyzer_plugin/utilities/range_factory.dart';
 import 'package:leancode_lint/src/future_delays.dart';
 import 'package:leancode_lint/src/helpers.dart';
+import 'package:leancode_lint/src/test_directories.dart';
 
 /// Reports a zero-duration wait in a test, such as
 /// `Future<void>.delayed(Duration.zero)` or `Future.pause()`.
@@ -30,8 +31,8 @@ import 'package:leancode_lint/src/helpers.dart';
 /// for.
 ///
 /// Only files in a package's test directories (`test`, `integration_test`,
-/// `test_driver`, `testing`) are checked, since `pumpEventQueue` is not
-/// available elsewhere.
+/// `test_driver`, `testing`, `patrol_test`) are checked, since `pumpEventQueue`
+/// is not available elsewhere.
 class PreferPumpEventQueue() extends AnalysisRule {
   this : super(name: code.lowerCaseName, description: code.problemMessage);
 
@@ -119,7 +120,7 @@ class _Visitor(final AnalysisRule rule, final RuleContext context)
   }
 
   void _report(Expression node) {
-    if (context.isInTestDirectory) {
+    if (context.isInAnyTestDirectory) {
       rule.reportAtNode(node);
     }
   }
