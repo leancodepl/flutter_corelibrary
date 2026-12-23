@@ -209,3 +209,15 @@ updates:
     schedule:
       interval: "weekly"
     versioning-strategy: widen
+
+  - package-ecosystem: "github-actions"
+    directory: "/"
+    labels:
+      - "dependencies"
+      - "ci/cd"
+    groups:
+      all_dependencies:
+        patterns:
+          - "*"
+    schedule:
+      interval: "weekly"

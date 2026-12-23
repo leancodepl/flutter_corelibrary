@@ -17,4 +17,4 @@ jobs:
     steps:
       # Reads .github/labeler.yml through the API, no checkout needed.
       - name: Label Pull Request
-        uses: actions/labeler@v5
+        uses: actions/labeler@v7.0.0
