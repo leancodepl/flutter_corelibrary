@@ -5,174 +5,174 @@ version: 'v0.0.3'
 workflows:
     '.github/workflows/cqrs-publish.yml':
         - 'actions/checkout@v7.0.1'
-        - 'dart-lang/setup-dart@v1.8.1'
+        - 'dart-lang/setup-dart@v1.9.0'
         - 'leancodepl/mobile-tools@pub-release-v1'
     '.github/workflows/cqrs-test.yml':
         - 'actions/cache@v6.1.0'
         - 'actions/checkout@v7.0.1'
         - 'codecov/codecov-action@v7.1.1'
-        - 'dart-lang/setup-dart@v1.8.1'
+        - 'dart-lang/setup-dart@v1.9.0'
         - 'leancodepl/mobile-tools@pana-score-v1.3'
     '.github/workflows/enhanced_gradients-publish.yml':
         - 'actions/checkout@v7.0.1'
-        - 'dart-lang/setup-dart@v1.8.1'
+        - 'dart-lang/setup-dart@v1.9.0'
         - 'leancodepl/mobile-tools@pub-release-v1'
-        - 'subosito/flutter-action@v2.23.0'
+        - 'subosito/flutter-action@v2.24.0'
     '.github/workflows/enhanced_gradients-test.yml':
         - 'actions/checkout@v7.0.1'
         - 'leancodepl/mobile-tools@pana-score-v1.3'
-        - 'subosito/flutter-action@v2.23.0'
+        - 'subosito/flutter-action@v2.24.0'
     '.github/workflows/jaspr_class_scope-publish.yml':
         - 'actions/checkout@v7.0.1'
-        - 'dart-lang/setup-dart@v1.8.1'
+        - 'dart-lang/setup-dart@v1.9.0'
         - 'leancodepl/mobile-tools@pub-release-v1'
     '.github/workflows/jaspr_class_scope-test.yml':
         - 'actions/cache@v6.1.0'
         - 'actions/checkout@v7.0.1'
-        - 'dart-lang/setup-dart@v1.8.1'
+        - 'dart-lang/setup-dart@v1.9.0'
         - 'leancodepl/mobile-tools@pana-score-v1.3'
     '.github/workflows/jaspr_class_scope_builder-publish.yml':
         - 'actions/checkout@v7.0.1'
-        - 'dart-lang/setup-dart@v1.8.1'
+        - 'dart-lang/setup-dart@v1.9.0'
         - 'leancodepl/mobile-tools@pub-release-v1'
     '.github/workflows/jaspr_class_scope_builder-test.yml':
         - 'actions/cache@v6.1.0'
         - 'actions/checkout@v7.0.1'
-        - 'dart-lang/setup-dart@v1.8.1'
+        - 'dart-lang/setup-dart@v1.9.0'
         - 'leancodepl/mobile-tools@pana-score-v1.3'
     '.github/workflows/labeler.yml':
         - 'actions/labeler@v7.0.0'
     '.github/workflows/leancode_analytics-publish.yml':
         - 'actions/checkout@v7.0.1'
-        - 'dart-lang/setup-dart@v1.8.1'
+        - 'dart-lang/setup-dart@v1.9.0'
         - 'leancodepl/mobile-tools@pub-release-v1'
-        - 'subosito/flutter-action@v2.23.0'
+        - 'subosito/flutter-action@v2.24.0'
     '.github/workflows/leancode_analytics-test.yml':
         - 'actions/checkout@v7.0.1'
         - 'leancodepl/mobile-tools@pana-score-v1.3'
-        - 'subosito/flutter-action@v2.23.0'
+        - 'subosito/flutter-action@v2.24.0'
     '.github/workflows/leancode_analytics_base-publish.yml':
         - 'actions/checkout@v7.0.1'
-        - 'dart-lang/setup-dart@v1.8.1'
+        - 'dart-lang/setup-dart@v1.9.0'
         - 'leancodepl/mobile-tools@pub-release-v1'
-        - 'subosito/flutter-action@v2.23.0'
+        - 'subosito/flutter-action@v2.24.0'
     '.github/workflows/leancode_analytics_base-test.yml':
         - 'actions/checkout@v7.0.1'
         - 'leancodepl/mobile-tools@pana-score-v1.3'
-        - 'subosito/flutter-action@v2.23.0'
+        - 'subosito/flutter-action@v2.24.0'
     '.github/workflows/leancode_analytics_firebase-publish.yml':
         - 'actions/checkout@v7.0.1'
-        - 'dart-lang/setup-dart@v1.8.1'
+        - 'dart-lang/setup-dart@v1.9.0'
         - 'leancodepl/mobile-tools@pub-release-v1'
-        - 'subosito/flutter-action@v2.23.0'
+        - 'subosito/flutter-action@v2.24.0'
     '.github/workflows/leancode_analytics_firebase-test.yml':
         - 'actions/checkout@v7.0.1'
         - 'leancodepl/mobile-tools@pana-score-v1.3'
-        - 'subosito/flutter-action@v2.23.0'
+        - 'subosito/flutter-action@v2.24.0'
     '.github/workflows/leancode_analytics_posthog-publish.yml':
         - 'actions/checkout@v7.0.1'
-        - 'dart-lang/setup-dart@v1.8.1'
+        - 'dart-lang/setup-dart@v1.9.0'
         - 'leancodepl/mobile-tools@pub-release-v1'
-        - 'subosito/flutter-action@v2.23.0'
+        - 'subosito/flutter-action@v2.24.0'
     '.github/workflows/leancode_analytics_posthog-test.yml':
         - 'actions/checkout@v7.0.1'
         - 'leancodepl/mobile-tools@pana-score-v1.3'
-        - 'subosito/flutter-action@v2.23.0'
+        - 'subosito/flutter-action@v2.24.0'
     '.github/workflows/leancode_cyberware_contract_base-publish.yml':
         - 'actions/checkout@v7.0.1'
-        - 'dart-lang/setup-dart@v1.8.1'
+        - 'dart-lang/setup-dart@v1.9.0'
         - 'leancodepl/mobile-tools@pub-release-v1'
-        - 'subosito/flutter-action@v2.23.0'
+        - 'subosito/flutter-action@v2.24.0'
     '.github/workflows/leancode_cyberware_contract_base-test.yml':
         - 'actions/cache@v6.1.0'
         - 'actions/checkout@v7.0.1'
         - 'leancodepl/mobile-tools@pana-score-v1.3'
-        - 'subosito/flutter-action@v2.23.0'
+        - 'subosito/flutter-action@v2.24.0'
     '.github/workflows/leancode_debug_page-publish.yml':
         - 'actions/checkout@v7.0.1'
-        - 'dart-lang/setup-dart@v1.8.1'
+        - 'dart-lang/setup-dart@v1.9.0'
         - 'leancodepl/mobile-tools@pub-release-v1'
-        - 'subosito/flutter-action@v2.23.0'
+        - 'subosito/flutter-action@v2.24.0'
     '.github/workflows/leancode_debug_page-test.yml':
         - 'actions/checkout@v7.0.1'
         - 'leancodepl/mobile-tools@pana-score-v1.3'
-        - 'subosito/flutter-action@v2.23.0'
+        - 'subosito/flutter-action@v2.24.0'
     '.github/workflows/leancode_flutter_svg_adaptive_loader-publish.yml':
         - 'actions/checkout@v7.0.1'
-        - 'dart-lang/setup-dart@v1.8.1'
+        - 'dart-lang/setup-dart@v1.9.0'
         - 'leancodepl/mobile-tools@pub-release-v1'
-        - 'subosito/flutter-action@v2.23.0'
+        - 'subosito/flutter-action@v2.24.0'
     '.github/workflows/leancode_flutter_svg_adaptive_loader-test.yml':
         - 'actions/checkout@v7.0.1'
         - 'leancodepl/mobile-tools@pana-score-v1.3'
-        - 'subosito/flutter-action@v2.23.0'
+        - 'subosito/flutter-action@v2.24.0'
     '.github/workflows/leancode_force_update-publish.yml':
         - 'actions/checkout@v7.0.1'
-        - 'dart-lang/setup-dart@v1.8.1'
+        - 'dart-lang/setup-dart@v1.9.0'
         - 'leancodepl/mobile-tools@pub-release-v1'
-        - 'subosito/flutter-action@v2.23.0'
+        - 'subosito/flutter-action@v2.24.0'
     '.github/workflows/leancode_force_update-test.yml':
         - 'actions/checkout@v7.0.1'
         - 'leancodepl/mobile-tools@pana-score-v1.3'
-        - 'subosito/flutter-action@v2.23.0'
+        - 'subosito/flutter-action@v2.24.0'
     '.github/workflows/leancode_hooks-publish.yml':
         - 'actions/checkout@v7.0.1'
-        - 'dart-lang/setup-dart@v1.8.1'
+        - 'dart-lang/setup-dart@v1.9.0'
         - 'leancodepl/mobile-tools@pub-release-v1'
-        - 'subosito/flutter-action@v2.23.0'
+        - 'subosito/flutter-action@v2.24.0'
     '.github/workflows/leancode_hooks-test.yml':
         - 'actions/checkout@v7.0.1'
         - 'codecov/codecov-action@v7.1.1'
         - 'leancodepl/mobile-tools@pana-score-v1.3'
-        - 'subosito/flutter-action@v2.23.0'
+        - 'subosito/flutter-action@v2.24.0'
     '.github/workflows/leancode_lint-publish.yml':
         - 'actions/checkout@v7.0.1'
-        - 'dart-lang/setup-dart@v1.8.1'
+        - 'dart-lang/setup-dart@v1.9.0'
         - 'leancodepl/mobile-tools@pub-release-v1'
     '.github/workflows/leancode_lint-test.yml':
         - 'actions/checkout@v7.0.1'
         - 'codecov/codecov-action@v7.1.1'
         - 'leancodepl/mobile-tools@pana-score-v1.3'
-        - 'subosito/flutter-action@v2.23.0'
+        - 'subosito/flutter-action@v2.24.0'
     '.github/workflows/leancode_markup-publish.yml':
         - 'actions/checkout@v7.0.1'
-        - 'dart-lang/setup-dart@v1.8.1'
+        - 'dart-lang/setup-dart@v1.9.0'
         - 'leancodepl/mobile-tools@pub-release-v1'
-        - 'subosito/flutter-action@v2.23.0'
+        - 'subosito/flutter-action@v2.24.0'
     '.github/workflows/leancode_markup-test.yml':
         - 'actions/checkout@v7.0.1'
         - 'leancodepl/mobile-tools@pana-score-v1.3'
-        - 'subosito/flutter-action@v2.23.0'
+        - 'subosito/flutter-action@v2.24.0'
     '.github/workflows/lockfile.yml':
         - 'actions/checkout@v7.0.1'
     '.github/workflows/login_client-publish.yml':
         - 'actions/checkout@v7.0.1'
-        - 'dart-lang/setup-dart@v1.8.1'
+        - 'dart-lang/setup-dart@v1.9.0'
         - 'leancodepl/mobile-tools@pub-release-v1'
     '.github/workflows/login_client-test.yml':
         - 'actions/cache@v6.1.0'
         - 'actions/checkout@v7.0.1'
         - 'codecov/codecov-action@v7.1.1'
-        - 'dart-lang/setup-dart@v1.8.1'
+        - 'dart-lang/setup-dart@v1.9.0'
         - 'leancodepl/mobile-tools@pana-score-v1.3'
     '.github/workflows/login_client_flutter-publish.yml':
         - 'actions/checkout@v7.0.1'
-        - 'dart-lang/setup-dart@v1.8.1'
+        - 'dart-lang/setup-dart@v1.9.0'
         - 'leancodepl/mobile-tools@pub-release-v1'
-        - 'subosito/flutter-action@v2.23.0'
+        - 'subosito/flutter-action@v2.24.0'
     '.github/workflows/login_client_flutter-test.yml':
         - 'actions/checkout@v7.0.1'
         - 'leancodepl/mobile-tools@pana-score-v1.3'
-        - 'subosito/flutter-action@v2.23.0'
+        - 'subosito/flutter-action@v2.24.0'
     '.github/workflows/override_api_endpoint-publish.yml':
         - 'actions/checkout@v7.0.1'
-        - 'dart-lang/setup-dart@v1.8.1'
+        - 'dart-lang/setup-dart@v1.9.0'
         - 'leancodepl/mobile-tools@pub-release-v1'
-        - 'subosito/flutter-action@v2.23.0'
+        - 'subosito/flutter-action@v2.24.0'
     '.github/workflows/override_api_endpoint-test.yml':
         - 'actions/checkout@v7.0.1'
         - 'leancodepl/mobile-tools@pana-score-v1.3'
-        - 'subosito/flutter-action@v2.23.0'
+        - 'subosito/flutter-action@v2.24.0'
 dependencies:
     'actions/cache@v5':
         ref: 'v5'
@@ -216,9 +216,9 @@ dependencies:
         commit: 'sha1-65eb853c7ba17dde3be364c3d2858773e7144260'
         owner_id: 1609975
         repo_id: 320563763
-    'dart-lang/setup-dart@v1.8.1':
-        ref: 'v1.8.1'
-        commit: 'sha1-6afc89df92d6eb3834022f73cd65adc8cdfcb92d'
+    'dart-lang/setup-dart@v1.9.0':
+        ref: 'v1.9.0'
+        commit: 'sha1-cee4e449d4fea02e63936d7de06aebedcd436e91'
         owner_id: 1609975
         repo_id: 320563763
     'leancodepl/mobile-tools@pana-score-v1.3':
@@ -255,9 +255,9 @@ dependencies:
         repo_id: 202116560
         uses:
             - 'actions/cache@v5'
-    'subosito/flutter-action@v2.23.0':
-        ref: 'v2.23.0'
-        commit: 'sha1-1a449444c387b1966244ae4d4f8c696479add0b2'
+    'subosito/flutter-action@v2.24.0':
+        ref: 'v2.24.0'
+        commit: 'sha1-65e5822761c45b7f5db6a348c78e39e77e3ff2dc'
         owner_id: 73028
         repo_id: 202116560
         uses:
