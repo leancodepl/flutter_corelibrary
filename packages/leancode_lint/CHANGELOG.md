@@ -5,7 +5,13 @@
   - [`icon_only_button_requires_label`](https://github.com/leancodepl/flutter_corelibrary/tree/master/packages/leancode_lint#icon_only_button_requires_label), which reports an `Icon` without a `semanticLabel` that is the only content of an `IconButton` or `FloatingActionButton` without a `tooltip`, or of an `InkWell`, `InkResponse` or `GestureDetector`.
   - [`hint_overrides_require_hint`](https://github.com/leancodepl/flutter_corelibrary/tree/master/packages/leancode_lint#hint_overrides_require_hint), which reports `onTapHint` or `onLongPressHint` on `Semantics`, and `hintOverrides` on `SemanticsProperties`, without a `hint`. iOS ignores hint overrides, so VoiceOver users would get no hint.
   - [`avoid_empty_semantics_label`](https://github.com/leancodepl/flutter_corelibrary/tree/master/packages/leancode_lint#avoid_empty_semantics_label), which reports an empty string passed as a label for screen readers (`semanticsLabel`, `semanticLabel`, `imageSemanticLabel`, and the `label` of `Semantics`). On an `Image` it leaves an empty stop for screen readers, elsewhere it hides text unclearly or does nothing.
-- Fix [`prefer_dot_shorthand`](https://github.com/leancodepl/flutter_corelibrary/tree/master/packages/leancode_lint#prefer_dot_shorthand) not reporting the right operand of an operator other than `==`, `!=` and `??`, such as `Version.parse(s)` in `version < Version.parse(s)`.
+- Fix [`prefer_dot_shorthand`](https://github.com/leancodepl/flutter_corelibrary/tree/master/packages/leancode_lint#prefer_dot_shorthand):
+  - not reporting the right operand of an operator other than `==`, `!=` and `??`, such as `Version.parse(s)` in `version < Version.parse(s)`.
+  - missing many places where a dot shorthand can be used, such as `super(...)` arguments, patterns, `await`, collections, records and selector chains (`Duration.zero.abs()`).
+  - reporting expressions nested in annotation arguments.
+  - reporting expressions nested in the right operand of `==` and `!=`, such as `(Style.plain)`.
+  - reporting the default value of an untyped primary constructor parameter.
+  - treating `Key.new(1)` as a named constructor.
 
 # 28.0.0
 
