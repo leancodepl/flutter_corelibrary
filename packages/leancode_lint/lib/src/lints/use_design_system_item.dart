@@ -24,9 +24,6 @@ final class UseDesignSystemItem._({
   @override
   TypeChecker getChecker(RuleContext context) => .any([
     for (final forbiddenItem in forbiddenItems)
-      if (forbiddenItem.packageName.startsWith('dart:'))
-        .fromUrl('${forbiddenItem.packageName}#${forbiddenItem.name}')
-      else
-        .fromName(forbiddenItem.name, packageName: forbiddenItem.packageName),
+      .fromName(forbiddenItem.name, packageName: forbiddenItem.packageName),
   ]);
 }

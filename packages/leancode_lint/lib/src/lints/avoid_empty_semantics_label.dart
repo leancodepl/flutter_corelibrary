@@ -4,7 +4,8 @@ import 'package:analyzer/analysis_rule/rule_visitor_registry.dart';
 import 'package:analyzer/dart/ast/ast.dart';
 import 'package:analyzer/dart/ast/visitor.dart';
 import 'package:analyzer/error/error.dart';
-import 'package:leancode_lint/src/helpers.dart';
+import 'package:leancode_lint/src/helpers/arguments.dart';
+import 'package:leancode_lint/src/helpers/expressions.dart';
 
 /// Reports an empty string literal, such as `''` or `' '`, passed as a label
 /// for screen readers, for example `Image.asset(path, semanticLabel: '')`.

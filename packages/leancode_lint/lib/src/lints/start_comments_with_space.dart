@@ -9,7 +9,6 @@ import 'package:analyzer/dart/ast/visitor.dart';
 import 'package:analyzer/error/error.dart';
 import 'package:analyzer_plugin/utilities/change_builder/change_builder_core.dart';
 import 'package:analyzer_plugin/utilities/fixes/fixes.dart';
-import 'package:leancode_lint/src/helpers.dart';
 
 /// Forces comments/docs to start with a space.
 class StartCommentsWithSpace() extends AnalysisRule {
@@ -30,7 +29,10 @@ class StartCommentsWithSpace() extends AnalysisRule {
     RuleContext context,
   ) {
     registry
-      ..addRegularComment(this, (token) => _visitCommentToken(token, .comment))
+      ..addCompilationUnit(
+        this,
+        _RegularCommentVisitor((token) => _visitCommentToken(token, .comment)),
+      )
       ..addComment(this, _Visitor(this, context));
   }
 
@@ -41,6 +43,36 @@ class StartCommentsWithSpace() extends AnalysisRule {
         0,
         arguments: [type.pluralName],
       );
+    }
+  }
+}
+
+/// Calls [listener] with every `//` comment, but not `///` doc comments.
+class _RegularCommentVisitor(final void Function(Token comment) listener)
+    extends SimpleAstVisitor<void> {
+  @override
+  void visitCompilationUnit(CompilationUnit node) {
+    bool isRegularComment(Token commentToken) {
+      final token = commentToken.toString();
+
+      return !token.startsWith('///') && token.startsWith('//');
+    }
+
+    Token? token = node.root.beginToken;
+    while (token != null) {
+      Token? commentToken = token.precedingComments;
+      while (commentToken != null) {
+        if (isRegularComment(commentToken)) {
+          listener(commentToken);
+        }
+        commentToken = commentToken.next;
+      }
+
+      if (token == token.next) {
+        break;
+      }
+
+      token = token.next;
     }
   }
 }

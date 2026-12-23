@@ -5,7 +5,8 @@ import 'package:analyzer/dart/ast/ast.dart';
 import 'package:analyzer/dart/ast/token.dart';
 import 'package:analyzer/dart/ast/visitor.dart';
 import 'package:analyzer/error/error.dart';
-import 'package:leancode_lint/src/helpers.dart';
+import 'package:leancode_lint/src/helpers/arguments.dart';
+import 'package:leancode_lint/src/helpers/expressions.dart';
 import 'package:leancode_lint/src/utils.dart';
 
 /// Reports an `Icon` without a `semanticLabel` that is the only content of a
