@@ -6,7 +6,7 @@ void main() {
 
 Future<void> fetchData() async {
   try {
-    await Future<void>.delayed(const Duration(seconds: 1));
+    await Future.pause(const Duration(seconds: 1));
   } catch (err, st) {
     debugPrint('$err\n$st');
   }

@@ -27,6 +27,8 @@ import 'package:leancode_lint/src/lints/never_discard_build_context.dart';
 import 'package:leancode_lint/src/lints/prefer_abstract_final_class.dart';
 import 'package:leancode_lint/src/lints/prefer_dot_shorthand.dart';
 import 'package:leancode_lint/src/lints/prefer_equatable_mixin.dart';
+import 'package:leancode_lint/src/lints/prefer_future_pause.dart';
+import 'package:leancode_lint/src/lints/prefer_pump_event_queue.dart';
 import 'package:leancode_lint/src/lints/prefix_widgets_returning_slivers.dart';
 import 'package:leancode_lint/src/lints/start_comments_with_space.dart';
 import 'package:leancode_lint/src/lints/use_align.dart';
@@ -137,6 +139,13 @@ final class LeanCodeLintPlugin({
       ..registerFixForRule(
         MissingEquatableProps.code,
         AddToEquatablePropsFix.new,
+      )
+      ..registerWarningRule(PreferFuturePause())
+      ..registerFixForRule(PreferFuturePause.code, ReplaceWithFuturePause.new)
+      ..registerWarningRule(PreferPumpEventQueue())
+      ..registerFixForRule(
+        PreferPumpEventQueue.code,
+        ReplaceWithPumpEventQueue.new,
       )
       // TODO: uncomment when `prefer_center_over_align` is migrated
       // ..registerWarningRule(PreferCenterOverAlign())

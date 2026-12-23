@@ -1,5 +1,8 @@
 # Unreleased
 
+- Add new custom lints:
+  - [`prefer_future_pause`](https://github.com/leancodepl/flutter_corelibrary/tree/master/packages/leancode_lint#prefer_future_pause), which reports `Future.delayed` without a computation whose result isn't used and offers a quick fix that replaces it with `Future.pause`.
+  - [`prefer_pump_event_queue`](https://github.com/leancodepl/flutter_corelibrary/tree/master/packages/leancode_lint#prefer_pump_event_queue), which reports a zero-duration `Future.delayed` or `Future.pause` directly inside a test callback and offers a quick fix that replaces it with `pumpEventQueue()`.
 - Add new opt-in accessibility lints. They are disabled by default.
   - [`localized_semantics_label`](https://github.com/leancodepl/flutter_corelibrary/tree/master/packages/leancode_lint#localized_semantics_label), which reports a string literal with hardcoded text passed as screen reader text (`semanticsLabel`, `semanticLabel`, `imageSemanticLabel`, and the text arguments of `Semantics`).
   - [`icon_only_button_requires_label`](https://github.com/leancodepl/flutter_corelibrary/tree/master/packages/leancode_lint#icon_only_button_requires_label), which reports an `Icon` without a `semanticLabel` that is the only content of an `IconButton` or `FloatingActionButton` without a `tooltip`, or of an `InkWell`, `InkResponse` or `GestureDetector`.
