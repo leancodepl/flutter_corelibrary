@@ -295,6 +295,24 @@ class Impl extends Base {
 ''');
   }
 
+  Future<void> test_fieldNamedLikeAMemberItDoesNotOverride() async {
+    newFile('$testPackageLibPath/base.dart', '''
+${_style}class Base {
+  static Style get shared => .plain;
+  Style get _private => .plain;
+}
+''');
+    await assertNoShorthands('''
+import 'base.dart';
+
+class Impl extends Base {
+  final shared = Style.bold;
+  final _private = Style.bold;
+  Style get both => _private;
+}
+''');
+  }
+
   Future<void> test_constructorFieldInitializer() async {
     await assertShorthands('''
 ${_style}class Holder {
@@ -319,6 +337,16 @@ class Sub extends Base {
   @override
   void method({style = /*[5*/Style.plain/*5]*/}) {}
 }
+class Primary({final Style style = /*[6*/Style.bold/*6]*/});
+''');
+  }
+
+  Future<void> test_untypedPrimaryConstructorParameters() async {
+    // Not assertNoShorthands: resolving `final style = .plain` there crashes
+    // analyzer 14.8.0.
+    await assertNoDiagnostics('''
+${_style}class Final({final style = Style.plain});
+class Var({var style = Style.bold});
 ''');
   }
 
@@ -539,6 +567,27 @@ ${_style}bool f(Style style) => style == /*[0*/Style.plain/*0]*/ || style != /*[
 bool g(Style? style) => style == /*[2*/Style.plain/*2]*/;
 bool h(Object o) => o is Style && o == /*[3*/Style.bold/*3]*/;
 bool i(Style style) => Style.plain == style;
+''');
+  }
+
+  Future<void> test_equalityOperandNestedInTheRightOperand() async {
+    await assertNoShorthands('''
+${_types}Future<List<bool>> f(
+  Style style,
+  Key key,
+  (Style, Style) record,
+  List<Style> styles,
+) async => [
+  record == (Style.plain, Style.bold),
+  style == (Style.plain),
+  style != await Style.load(),
+  key == (Key.zero..abs()),
+  styles == [Style.plain],
+];
+bool g(List<Style> styles) => switch (styles) {
+  == const [Style.plain] => true,
+  _ => false,
+};
 ''');
   }
 

@@ -28,7 +28,27 @@ import 'package:analyzer/src/dart/element/type_schema.dart'
 /// invocation. A collection literal's elements get a context type from
 /// `FutureOr<T>`, a record or function literal's do not. Without a context
 /// type, the right operand of `??` gets the type of the left one.
-DartType? contextTypeOf(Expression node) {
+DartType? contextTypeOf(Expression node) => switch (node.parent) {
+  // A dot shorthand that is the right operand of `==` or `!=` is looked up in
+  // the type of the left operand. The language does this only for the
+  // operand itself, so an expression nested in it, such as a record field or
+  // a parenthesized or awaited expression, gets no context type from it.
+  BinaryExpression(
+    :final leftOperand,
+    :final rightOperand,
+    operator: Token(type: .EQ_EQ || .BANG_EQ),
+  )
+      when rightOperand == node =>
+    leftOperand.staticType,
+  RelationalPattern(operator: Token(type: .EQ_EQ || .BANG_EQ)) && final pattern
+      when pattern.operand == node =>
+    pattern.matchedValueType,
+  _ => _contextTypeOf(node),
+};
+
+/// Returns the context type of [node] as the language infers it, without the
+/// special case of [contextTypeOf] for the operand of `==` and `!=`.
+DartType? _contextTypeOf(Expression node) {
   final parent = node.parent;
   return switch (parent) {
     // Arguments of invocations, `super(...)`, `this(...)`, and enum values.
@@ -69,12 +89,19 @@ DartType? contextTypeOf(Expression node) {
     )
         when expression == node =>
       type,
+    // An untyped parameter of a primary constructor, other than `this.x` or
+    // `super.x`, gets its type from its default value, so the default value
+    // has no context type.
     FormalParameterDefaultClause(
       :final value,
       parent: final FormalParameter parameter,
     )
         when value == node =>
-      parameter.declaredFragment?.element.type,
+      parameter is RegularFormalParameter &&
+              !parameter.isExplicitlyTyped &&
+              parameter.parent?.parent is PrimaryConstructorDeclaration
+          ? null
+          : parameter.declaredFragment?.element.type,
     PatternVariableDeclarationImpl(:final expression, :final patternTypeSchema)
         when expression == node =>
       _known(patternTypeSchema),
@@ -117,22 +144,15 @@ DartType? contextTypeOf(Expression node) {
       },
 
     // Operators.
-    BinaryExpression(
-      :final leftOperand,
-      :final rightOperand,
-      operator: Token(type: .EQ_EQ || .BANG_EQ),
-    )
-        when rightOperand == node =>
-      leftOperand.staticType,
     // Without a context type, the right operand of `??` gets the type of the
-    // left one, but `contextTypeOf` also returns `null` for a context type it
+    // left one, but `_contextTypeOf` also returns `null` for a context type it
     // cannot determine, so this is only done where there is surely none.
     BinaryExpression(
       :final leftOperand,
       :final rightOperand,
       operator: Token(type: .QUESTION_QUESTION),
     ) =>
-      contextTypeOf(parent) ??
+      _contextTypeOf(parent) ??
           (rightOperand == node && _hasNoContext(parent)
               ? leftOperand.staticType
               : null),
@@ -156,31 +176,28 @@ DartType? contextTypeOf(Expression node) {
     // Patterns.
     ConstantPattern(:final expression) when expression == node =>
       parent.matchedValueType,
-    RelationalPattern(:final operand, operator: Token(type: .EQ_EQ || .BANG_EQ))
-        when operand == node =>
-      parent.matchedValueType,
     RelationalPattern(:final operand, :final element?) when operand == node =>
       element.formalParameters.firstOrNull?.type,
 
     // Expressions that pass their own context type on.
-    final ParenthesizedExpression wrapper => contextTypeOf(wrapper),
+    final ParenthesizedExpression wrapper => _contextTypeOf(wrapper),
     // `await e` in a context of type `K` gives `e` the context `FutureOr<K>`.
-    final AwaitExpression await_ => switch (contextTypeOf(await_)) {
+    final AwaitExpression await_ => switch (_contextTypeOf(await_)) {
       final context? => _typeProviderOf(node)?.futureOrType(context),
       null => null,
     },
-    CascadeExpression(:final target) when target == node => contextTypeOf(
+    CascadeExpression(:final target) when target == node => _contextTypeOf(
       parent,
     ),
     ConditionalExpression(:final thenExpression, :final elseExpression)
         when thenExpression == node || elseExpression == node =>
-      contextTypeOf(parent),
+      _contextTypeOf(parent),
     SwitchExpressionCase(
       :final expression,
       parent: final SwitchExpression switch_,
     )
         when expression == node =>
-      contextTypeOf(switch_),
+      _contextTypeOf(switch_),
 
     // Records.
     RecordLiteral() => _recordFieldType(parent, node),
@@ -278,7 +295,7 @@ DartType? _parameterType(
   if (byContext.isEmpty) {
     return parameter.type;
   }
-  final context = contextTypeOf(invocation);
+  final context = _contextTypeOf(invocation);
   final staticType = invocation.staticType;
   if (returnType == null || context == null || staticType == null) {
     return null;
@@ -393,9 +410,16 @@ DartType? _overriddenFieldType(VariableDeclaration declaration) {
   if (name == null || owner is! InterfaceElement) {
     return null;
   }
+  // Static members are not inherited, and neither are private members of
+  // another library.
+  bool isInherited(ExecutableElement? member) =>
+      member != null &&
+      !member.isStatic &&
+      (!member.isPrivate || member.library == owner.library);
   final overrides = owner.allSupertypes.any(
     (supertype) =>
-        supertype.getGetter(name) != null || supertype.getSetter(name) != null,
+        isInherited(supertype.getGetter(name)) ||
+        isInherited(supertype.getSetter(name)),
   );
   return overrides ? field.type : null;
 }
@@ -444,7 +468,7 @@ bool _hasNoContext(Expression expression) => switch (expression.parent) {
 DartType? _recordFieldType(RecordLiteral record, RecordLiteralField field) {
   // Unlike a collection literal, a record literal gets no context from
   // `FutureOr<R>`.
-  final context = switch (contextTypeOf(record)) {
+  final context = switch (_contextTypeOf(record)) {
     final type? => _nonNull(type),
     null => null,
   };
@@ -591,7 +615,7 @@ DartType? _elementTypeOf(TypedLiteral literal, int index) {
   if (literal.typeArguments case final arguments?) {
     return arguments.arguments.elementAtOrNull(index)?.type;
   }
-  final context = _unwrapped(contextTypeOf(literal));
+  final context = _unwrapped(_contextTypeOf(literal));
   if (context is! InterfaceType) {
     return null;
   }

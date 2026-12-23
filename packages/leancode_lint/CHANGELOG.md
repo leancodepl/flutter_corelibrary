@@ -9,6 +9,8 @@
   - not reporting the right operand of an operator other than `==`, `!=` and `??`, such as `Version.parse(s)` in `version < Version.parse(s)`.
   - missing many places where a dot shorthand can be used, such as `super(...)` arguments, patterns, `await`, collections, records and selector chains (`Duration.zero.abs()`).
   - reporting expressions nested in annotation arguments.
+  - reporting expressions nested in the right operand of `==` and `!=`, such as `(Style.plain)`.
+  - reporting the default value of an untyped primary constructor parameter.
   - treating `Key.new(1)` as a named constructor.
 
 # 28.0.0
