@@ -15,14 +15,14 @@ dependencies:
   http: ^1.4.0
   logging: ^1.2.0
   rxdart: ^0.28.0
-  sensors_plus: ^6.0.0
+  sensors_plus: ">=6.0.0 <8.0.0"
   share_plus: ^13.2.0
 
 dev_dependencies:
-  custom_lint: ^0.7.0
+  custom_lint: ">=0.7.0 <0.9.0"
   flutter_test:
     sdk: flutter
-  leancode_lint: ^15.0.0
+  leancode_lint: ">=15.0.0 <20.0.0"
   mocktail: ^1.0.3
 
 flutter:
