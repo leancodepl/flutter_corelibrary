@@ -11,7 +11,6 @@ import 'package:analyzer_plugin/utilities/fixes/fixes.dart';
 import 'package:analyzer_plugin/utilities/range_factory.dart';
 import 'package:leancode_lint/src/future_delays.dart';
 import 'package:leancode_lint/src/lints/prefer_pump_event_queue.dart';
-import 'package:leancode_lint/src/test_directories.dart';
 
 /// Reports `Future.delayed(duration)` without a computation, which
 /// `Future.pause(duration)` says more clearly.
@@ -19,8 +18,11 @@ import 'package:leancode_lint/src/test_directories.dart';
 /// `Future.pause` was added in Dart 3.13, so libraries with a lower language
 /// version are not checked.
 ///
-/// A zero-duration delay in a package's test directories is not reported when
-/// `prefer_pump_event_queue` is enabled, since that rule reports it instead.
+/// The result of `Future.pause` is `void`, so a delay is only reported when its
+/// own result is `void` too, or is discarded.
+///
+/// A zero-duration delay that `prefer_pump_event_queue` reports is not reported
+/// here.
 class PreferFuturePause() extends AnalysisRule {
   this : super(name: code.lowerCaseName, description: code.problemMessage);
 
@@ -58,16 +60,12 @@ class _Visitor(final AnalysisRule rule, final RuleContext context)
   ) => _check(node);
 
   void _check(Expression node) {
-    final duration = durationOfPlainDelay(node);
-    if (duration == null || !_isFuturePauseAvailable) {
-      return;
+    if (durationOfPlainDelay(node) != null &&
+        isFutureResultUnused(node) &&
+        _isFuturePauseAvailable &&
+        !PreferPumpEventQueue.reports(node, context)) {
+      rule.reportAtNode(node);
     }
-    if (context.isInAnyTestDirectory &&
-        isZeroDuration(duration) &&
-        PreferPumpEventQueue.isEnabledIn(context)) {
-      return;
-    }
-    rule.reportAtNode(node);
   }
 
   bool get _isFuturePauseAvailable {

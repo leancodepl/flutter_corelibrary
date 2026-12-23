@@ -7,8 +7,9 @@ import 'package:leancode_lint/src/type_checker.dart';
 /// only waits: its computation is omitted or is the `null` literal.
 ///
 /// Returns `null` for any other node, and for a future whose type
-/// argument is not a top type, such as `Future<int?>.delayed(duration)`: it
-/// can't be replaced with the `Future<void>` that other ways of waiting return.
+/// argument is not a top type, such as `Future<int?>.delayed(duration)`: other
+/// ways of waiting return a `Future<void>` or a `Future<dynamic>`, which are not
+/// assignable to it.
 Expression? durationOfPlainDelay(AstNode node) {
   final (constructor, arguments) = switch (node) {
     InstanceCreationExpression(:final constructorName, :final argumentList) => (
@@ -46,6 +47,21 @@ bool _isTopType(DartType type) =>
     type is VoidType ||
     type is DynamicType ||
     (type.isDartCoreObject && type.nullabilitySuffix == .question);
+
+/// Whether the result of [future] can't be used: its type is `Future<void>`, or
+/// it's awaited or called in a statement of its own.
+///
+/// Only then can it be replaced with a `Future<void>`. Elsewhere, a
+/// `Future<dynamic>` or `Future<Object?>` may have its result used, for example
+/// as an element of the list passed to `Future.wait`.
+bool isFutureResultUnused(Expression future) {
+  if (future.staticType case InterfaceType(typeArguments: [VoidType()])) {
+    return true;
+  }
+  final parent = future.parent;
+  return parent is ExpressionStatement ||
+      (parent is AwaitExpression && parent.parent is ExpressionStatement);
+}
 
 const _duration = TypeChecker.fromUrl('dart:core#Duration');
 

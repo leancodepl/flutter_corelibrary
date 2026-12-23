@@ -148,6 +148,45 @@ final future = Future<Null>.delayed(const Duration(seconds: 1));
 ''');
   }
 
+  // `Future.pause` completes with `void`, which can't be used.
+  Future<void> test_result_that_may_be_used_ignored() async {
+    await assertNoDiagnostics('''
+Future<int> load() async => 1;
+
+Future<Object?> f(Duration duration) async {
+  final results = await Future.wait([load(), Future.delayed(duration)]);
+  print(results[0]);
+  print(await Future.delayed(duration));
+  return await Future<Object?>.delayed(duration);
+}
+''');
+  }
+
+  Future<void> test_void_result_and_discarded_result() async {
+    await _assertFixes(
+      '''
+Future<void> load() async {}
+
+void f(Duration duration) async {
+  /*[0*/Future.delayed(duration)/*0]*/;
+  await Future.wait([load(), /*[1*/Future<void>.delayed(duration)/*1]*/]);
+  final future = /*[2*/Future<void>.delayed(duration)/*2]*/;
+  await future;
+}
+''',
+      '''
+Future<void> load() async {}
+
+void f(Duration duration) async {
+  Future.pause(duration);
+  await Future.wait([load(), Future.pause(duration)]);
+  final future = Future.pause(duration);
+  await future;
+}
+''',
+    );
+  }
+
   Future<void> test_other_delayed_and_pause_ignored() async {
     await assertNoDiagnostics('''
 class Job<T> {
@@ -179,12 +218,24 @@ Future<void> f() => Future.delayed(Duration.zero);
   Future<void>
   test_zero_duration_in_test_directory_with_prefer_pump_event_queue() async {
     _enablePreferPumpEventQueue();
-    final file = newFile('$testPackageTestPath/a_test.dart', '''
-Future<void> f() => Future.delayed(Duration.zero);
-''');
+    const content = '''
+void test(Object? description, dynamic Function() body) {}
+
+void main() {
+  test('', () => Future<void>.delayed(Duration.zero));
+}
+
+Future<void> fakeLoad() => Future.delayed(Duration.zero);
+''';
+    final file = newFile('$testPackageTestPath/a_test.dart', content);
 
     await assertDiagnosticsInFile(file.path, [
-      lint(20, 29, name: PreferPumpEventQueue.code.lowerCaseName),
+      lint(
+        content.indexOf('Future<void>.delayed'),
+        35,
+        name: PreferPumpEventQueue.code.lowerCaseName,
+      ),
+      lint(content.indexOf('Future.delayed'), 29),
     ]);
   }
 

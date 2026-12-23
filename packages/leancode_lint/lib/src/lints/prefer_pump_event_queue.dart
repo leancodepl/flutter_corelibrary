@@ -24,9 +24,13 @@ import 'package:leancode_lint/src/test_directories.dart';
 /// `package:flutter_test` turns it many times, and says what the test waits
 /// for.
 ///
+/// Only waits directly inside the callbacks of `test`, `testWidgets`, `setUp`
+/// and similar functions are reported. Elsewhere in a test file, for example in
+/// a fake, the wait may simulate asynchronous work instead, and waiting longer
+/// there can break the tests that use it.
+///
 /// Only files in a package's test directories (`test`, `integration_test`,
-/// `test_driver`, `testing`, `patrol_test`) are checked, since `pumpEventQueue`
-/// is not available elsewhere.
+/// `test_driver`, `testing`, `patrol_test`) are checked.
 class PreferPumpEventQueue() extends AnalysisRule {
   this : super(name: code.lowerCaseName, description: code.problemMessage);
 
@@ -39,13 +43,17 @@ class PreferPumpEventQueue() extends AnalysisRule {
 
   static final _enabledContexts = Expando<bool>();
 
-  /// Whether this rule is enabled for the library that [context] belongs to.
+  /// Whether this rule is enabled for the library that [context] belongs to and
+  /// reports [node].
   ///
   /// Every rule enabled for a library is registered with the same
   /// [RuleContext] before any code is visited, so the answer is only reliable
   /// while visiting, not in [registerNodeProcessors] of another rule.
-  static bool isEnabledIn(RuleContext context) =>
-      _enabledContexts[context] ?? false;
+  static bool reports(Expression node, RuleContext context) =>
+      (_enabledContexts[context] ?? false) &&
+      context.isInAnyTestDirectory &&
+      _isZeroDurationWait(node) &&
+      _isDirectlyInTestCallback(node);
 
   @override
   LintCode get diagnosticCode => code;
@@ -70,54 +78,106 @@ class _Visitor(final AnalysisRule rule, final RuleContext context)
     extends SimpleAstVisitor<void> {
   @override
   void visitInstanceCreationExpression(InstanceCreationExpression node) =>
-      _checkDelay(node);
+      _check(node);
 
   @override
   void visitDotShorthandConstructorInvocation(
     DotShorthandConstructorInvocation node,
-  ) => _checkDelay(node);
+  ) => _check(node);
 
   @override
-  void visitMethodInvocation(MethodInvocation node) =>
-      _checkPause(node, node.methodName);
+  void visitMethodInvocation(MethodInvocation node) => _check(node);
 
   @override
-  void visitDotShorthandInvocation(DotShorthandInvocation node) =>
-      _checkPause(node, node.memberName);
+  void visitDotShorthandInvocation(DotShorthandInvocation node) => _check(node);
 
-  void _checkDelay(Expression node) {
-    final duration = durationOfPlainDelay(node);
-    if (duration != null && isZeroDuration(duration)) {
-      _report(node);
-    }
-  }
-
-  void _checkPause(InvocationExpression node, SimpleIdentifier name) {
-    if (name case SimpleIdentifier(
-      name: 'pause',
-      element: MethodElement(
-        isStatic: true,
-        enclosingElement: InterfaceElement(
-          thisType: InterfaceType(isDartAsyncFuture: true),
-        ),
-      ),
-    )) {
-      final isZero = switch (node.argumentList.arguments) {
-        [] => true,
-        [final Expression duration] => isZeroDuration(duration),
-        _ => false,
-      };
-      if (isZero) {
-        _report(node);
-      }
-    }
-  }
-
-  void _report(Expression node) {
-    if (context.isInAnyTestDirectory) {
+  void _check(Expression node) {
+    if (PreferPumpEventQueue.reports(node, context)) {
       rule.reportAtNode(node);
     }
   }
+}
+
+bool _isZeroDurationWait(Expression node) => switch (node) {
+  MethodInvocation(:final methodName, :final argumentList) => _isZeroPause(
+    methodName,
+    argumentList,
+  ),
+  DotShorthandInvocation(:final memberName, :final argumentList) =>
+    _isZeroPause(memberName, argumentList),
+  _ => switch (durationOfPlainDelay(node)) {
+    final duration? => isZeroDuration(duration),
+    null => false,
+  },
+};
+
+bool _isZeroPause(SimpleIdentifier name, ArgumentList arguments) =>
+    switch (name) {
+      SimpleIdentifier(
+        name: 'pause',
+        element: MethodElement(
+          isStatic: true,
+          enclosingElement: InterfaceElement(
+            thisType: InterfaceType(isDartAsyncFuture: true),
+          ),
+        ),
+      ) =>
+        switch (arguments.arguments) {
+          [] => true,
+          [final Expression duration] => isZeroDuration(duration),
+          _ => false,
+        },
+      _ => false,
+    };
+
+/// Functions that run the callbacks passed to them as a part of a test.
+const _testFunctions = {
+  // package:test and package:flutter_test
+  'test',
+  'testWidgets',
+  'setUp',
+  'setUpAll',
+  'tearDown',
+  'tearDownAll',
+  'addTearDown',
+  // package:patrol and package:patrol_finders
+  'patrolTest',
+  'patrolWidgetTest',
+  'patrolSetUp',
+  'patrolTearDown',
+  // package:bloc_test
+  'blocTest',
+};
+
+/// Whether the innermost function around [node] is a callback passed to one of
+/// [_testFunctions], or to `WidgetTester.runAsync`.
+///
+/// Any other function in a test file, such as a method of a fake or a stubbed
+/// answer, may use the wait to simulate asynchronous work.
+bool _isDirectlyInTestCallback(AstNode node) {
+  final function = node.thisOrAncestorOfType<FunctionBody>()?.parent;
+  if (function is! FunctionExpression) {
+    return false;
+  }
+  final call = switch (function.parent) {
+    ArgumentList(:final parent) ||
+    NamedArgument(parent: ArgumentList(:final parent)) => parent,
+    _ => null,
+  };
+  return switch (call) {
+    MethodInvocation(
+      methodName: SimpleIdentifier(
+        :final name,
+        element: TopLevelFunctionElement(),
+      ),
+    ) =>
+      _testFunctions.contains(name),
+    MethodInvocation(
+      methodName: SimpleIdentifier(name: 'runAsync', element: MethodElement()),
+    ) =>
+      true,
+    _ => false,
+  };
 }
 
 const _pumpEventQueue = 'pumpEventQueue';
@@ -140,11 +200,17 @@ class ReplaceWithPumpEventQueue({required super.context})
 
   @override
   Future<void> compute(ChangeBuilder builder) async {
-    final String? library;
-    if (unitResult.libraryFragment.scope.lookup(_pumpEventQueue).getter !=
-        null) {
-      library = null;
-    } else if (dependsOnPackage('flutter_test')) {
+    if (_existingReference case final reference?) {
+      await builder.addDartFileEdit(
+        file,
+        (builder) =>
+            builder.addSimpleReplacement(range.node(node), '$reference()'),
+      );
+      return;
+    }
+
+    final String library;
+    if (dependsOnPackage('flutter_test')) {
       library = 'package:flutter_test/flutter_test.dart';
     } else if (dependsOnPackage('test')) {
       library = 'package:test/test.dart';
@@ -153,13 +219,24 @@ class ReplaceWithPumpEventQueue({required super.context})
     }
 
     await builder.addDartFileEdit(file, (builder) {
-      if (library != null) {
-        builder.importLibraryElement(
-          .parse(library),
-          showName: _pumpEventQueue,
-        );
-      }
-      builder.addSimpleReplacement(range.node(node), '$_pumpEventQueue()');
+      builder
+        ..importLibraryElement(.parse(library), showName: _pumpEventQueue)
+        ..addSimpleReplacement(range.node(node), '$_pumpEventQueue()');
     });
+  }
+
+  /// How the file can already refer to `pumpEventQueue`, including the import
+  /// prefix if it needs one.
+  String? get _existingReference {
+    final fragment = unitResult.libraryFragment;
+    if (fragment.scope.lookup(_pumpEventQueue).getter != null) {
+      return _pumpEventQueue;
+    }
+    for (final prefix in fragment.prefixes) {
+      if (prefix.scope.lookup(_pumpEventQueue).getter != null) {
+        return '${prefix.name}.$_pumpEventQueue';
+      }
+    }
+    return null;
   }
 }

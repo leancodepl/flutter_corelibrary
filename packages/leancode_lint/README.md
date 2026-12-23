@@ -1274,13 +1274,16 @@ need a type argument.
 
 The rule skips:
 
-- futures that `Future.pause` can't replace because it returns a
-  `Future<void>`, such as `Future<int?>.delayed(duration)`
+- delays whose result may be used, because the result of `Future.pause` is
+  `void`. A `Future<void>` is always reported, but a `Future<dynamic>` or
+  `Future<Object?>` only when its result is discarded, as in
+  `await Future.delayed(duration);`. Other types, such as
+  `Future<int?>.delayed(duration)`, are never reported.
 - libraries with a language version lower than 3.13, where `Future.pause` is not
   available
-- zero-duration delays in a package's test directories when
-  [`prefer_pump_event_queue`](#prefer_pump_event_queue) is enabled, since that
-  rule reports them instead
+- zero-duration delays that
+  [`prefer_pump_event_queue`](#prefer_pump_event_queue) reports, when that rule
+  is enabled
 
 The `Replace with 'Future.pause'` quick fix replaces the call.
 
@@ -1315,6 +1318,12 @@ once. A test that uses it to wait for a longer chain of asynchronous work passes
 or fails depending on how many turns that work happens to take.
 `pumpEventQueue()`, available in both `package:test` and `package:flutter_test`,
 turns the event loop 20 times by default.
+
+Only waits directly inside the callbacks of `test`, `testWidgets`, `setUp`,
+`tearDown`, `patrolTest`, `blocTest` and similar functions, or of
+`tester.runAsync`, are reported. Elsewhere in a test file, for example in a fake
+or a stubbed answer, the wait may simulate asynchronous work. Waiting longer
+there can break the tests that use it, so prefer `Future.pause()` in such code.
 
 Only files in a package's test directories (`test`, `integration_test`,
 `test_driver`, `testing`, `patrol_test`) are checked.
