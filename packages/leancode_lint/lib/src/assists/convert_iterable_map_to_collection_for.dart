@@ -1,6 +1,7 @@
 import 'package:analysis_server_plugin/edit/dart/correction_producer.dart';
 import 'package:analysis_server_plugin/edit/dart/dart_fix_kind_priority.dart';
 import 'package:analyzer/dart/ast/ast.dart';
+import 'package:analyzer/dart/ast/token.dart';
 import 'package:analyzer_plugin/utilities/assist/assist.dart';
 import 'package:analyzer_plugin/utilities/change_builder/change_builder_core.dart';
 import 'package:analyzer_plugin/utilities/range_factory.dart';
@@ -62,9 +63,10 @@ class ConvertIterableMapToCollectionFor({required super.context})
           ),
         )
         when typeSystem.isSubtypeOf(
-          targetType,
-          typeProvider.iterableDynamicType,
-        )) {
+              targetType,
+              typeProvider.iterableDynamicType,
+            ) &&
+            !_isNullShorted(target)) {
       final expression = maybeGetSingleReturnExpression(functionBody);
       if (expression == null) {
         return;
@@ -119,3 +121,19 @@ enum _IterableCollect() {
     set => '}',
   };
 }
+
+/// Whether [expression] continues a null-shorting chain, as `a?.xs` does: its
+/// static type is non-nullable, but the chain evaluates to `null` when `a` is
+/// `null`, so it can't be moved out of the chain into a `for`.
+bool _isNullShorted(Expression expression) => switch (expression) {
+  PropertyAccess(isNullAware: true) ||
+  MethodInvocation(isNullAware: true) ||
+  IndexExpression(isNullAware: true) => true,
+  PropertyAccess(:final target?) ||
+  MethodInvocation(:final target?) ||
+  IndexExpression(:final target?) => _isNullShorted(target),
+  FunctionExpressionInvocation(:final function) => _isNullShorted(function),
+  PostfixExpression(operator: Token(type: .BANG), :final operand) =>
+    _isNullShorted(operand),
+  _ => false,
+};

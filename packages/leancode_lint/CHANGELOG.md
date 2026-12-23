@@ -6,8 +6,8 @@
   - [`hint_overrides_require_hint`](https://github.com/leancodepl/flutter_corelibrary/tree/master/packages/leancode_lint#hint_overrides_require_hint), which reports `onTapHint` or `onLongPressHint` on `Semantics`, and `hintOverrides` on `SemanticsProperties`, without a `hint`. iOS ignores hint overrides, so VoiceOver users would get no hint.
   - [`avoid_empty_semantics_label`](https://github.com/leancodepl/flutter_corelibrary/tree/master/packages/leancode_lint#avoid_empty_semantics_label), which reports an empty string passed as a label for screen readers (`semanticsLabel`, `semanticLabel`, `imageSemanticLabel`, and the `label` of `Semantics`). On an `Image` it leaves an empty stop for screen readers, elsewhere it hides text unclearly or does nothing.
 - Fix [`prefer_dot_shorthand`](https://github.com/leancodepl/flutter_corelibrary/tree/master/packages/leancode_lint#prefer_dot_shorthand) not reporting the right operand of an operator other than `==`, `!=` and `??`, such as `Version.parse(s)` in `version < Version.parse(s)`.
-- Don't offer the "convert iterable map to collection-for" assist on a nullable iterable, where the result didn't compile.
-- [`bloc_subclasses_naming`](https://github.com/leancodepl/flutter_corelibrary/tree/master/packages/leancode_lint#bloc_subclasses_naming) also reports classes that implement or mix in a state, event or presentation event, not only those that extend it.
+- Don't offer the "convert iterable map to collection-for" assist on a nullable iterable or after a `?.` earlier in the chain, where the result didn't compile.
+- [`bloc_subclasses_naming`](https://github.com/leancodepl/flutter_corelibrary/tree/master/packages/leancode_lint#bloc_subclasses_naming) also reports classes that implement or mix in a state, event or presentation event, not only those that extend it, and no longer treats SDK types such as `Object` as one.
 - Remove the `path`, `source_span` and `yaml` dependencies.
 
 # 28.0.0
