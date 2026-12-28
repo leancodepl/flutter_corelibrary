@@ -136,7 +136,7 @@ class _ForceUpdateGuardState extends State<ForceUpdateGuard>
       if (widget._actuallyUseAndroidSystemUI) {
         await InAppUpdate.checkForUpdate();
         await InAppUpdate.startFlexibleUpdate();
-        return InAppUpdate.completeFlexibleUpdate();
+        await InAppUpdate.completeFlexibleUpdate();
       } else {
         widget.controller._suggest.value = true;
       }
@@ -154,7 +154,7 @@ class _ForceUpdateGuardState extends State<ForceUpdateGuard>
           (recentResult?.conclusion ==
                   VersionSupportResultDTO.updateSuggested &&
               widget.showSuggestUpdateDialogImmediately)) {
-        return _applyResult(result: recentResult);
+        await _applyResult(result: recentResult);
       }
     } catch (err, st) {
       _logger.warning('Failed to check for updates', err, st);

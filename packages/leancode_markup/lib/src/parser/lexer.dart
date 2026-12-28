@@ -73,4 +73,4 @@ class MarkupDefinition extends GrammarDefinition<Tokens> {
 }
 
 /// A lossy lexer. Produces a tokens stream with stripped information.
-final lexer = MarkupDefinition().build<Tokens>();
+final Parser<Tokens> lexer = MarkupDefinition().build();

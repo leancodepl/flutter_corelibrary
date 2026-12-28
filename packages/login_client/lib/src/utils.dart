@@ -13,10 +13,9 @@
 // limitations under the License.
 
 import 'package:http/http.dart' as http;
+import 'package:login_client/src/oauth_settings.dart';
 import 'package:oauth2/oauth2.dart' as oauth2;
 import 'package:oauth2/oauth2.dart';
-
-import 'oauth_settings.dart';
 
 /// Creates a new client from [oauth2.Credentials] and [OAuthSettings].
 ///

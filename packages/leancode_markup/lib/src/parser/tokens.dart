@@ -10,7 +10,7 @@ sealed class Token {
   String get token;
 }
 
-class TagOpenToken extends Token with EquatableMixin {
+class TagOpenToken extends Token with Equatable {
   const TagOpenToken(this.name, [this.parameter]);
 
   final String name;
@@ -29,7 +29,7 @@ class TagOpenToken extends Token with EquatableMixin {
   }
 }
 
-class TagCloseToken extends Token with EquatableMixin {
+class TagCloseToken extends Token with Equatable {
   const TagCloseToken(this.name);
 
   final String name;
@@ -41,7 +41,7 @@ class TagCloseToken extends Token with EquatableMixin {
   String get token => '[/$name]';
 }
 
-class TextToken extends Token with EquatableMixin {
+class TextToken extends Token with Equatable {
   const TextToken(this.content);
 
   final String content;

@@ -2,7 +2,7 @@ import 'package:equatable/equatable.dart';
 import 'package:meta/meta.dart';
 
 /// Raw text together with applied active tags.
-class TaggedText with EquatableMixin {
+class TaggedText with Equatable {
   TaggedText(
     this.text, {
     this.tags = const [],
@@ -20,7 +20,7 @@ class TaggedText with EquatableMixin {
 
 /// A markup tag which decorates some piece of text.
 @immutable
-class MarkupTag with EquatableMixin {
+class MarkupTag with Equatable {
   const MarkupTag(this.name, [this.parameter]);
 
   final String name;
