@@ -12,11 +12,25 @@ import 'package:leancode_debug_page/src/ui/logs_inspector/logs_inspector.dart';
 import 'package:logging/logging.dart';
 import 'package:rxdart/rxdart.dart';
 
+/// Collects HTTP requests and [Logger] logs, and opens and closes the debug page
+/// that shows them.
+///
+/// Pass [navigatorObserver] to the app widget and the controller to a
+/// `DebugPageOverlay`. Call [dispose] when the controller is no longer needed.
 class DebugPageController({
+  /// Whether to show a draggable button that opens the debug page.
   final bool showEntryButton = false,
+
+  /// Whether shaking the device opens the debug page.
   final bool showOnShake = true,
+
+  /// The base path to leave out of the URLs on the requests list.
   final String? ignoredBasePath,
+
+  /// The client whose requests are shown on the debug page.
   required final LoggingHttpClient loggingHttpClient,
+
+  /// The key of the navigator that the debug page is pushed to.
   required final GlobalKey<NavigatorState> navigatorKey,
 }) {
   this {
@@ -44,9 +58,13 @@ class DebugPageController({
     }
   }
 
+  /// Tracks whether the debug page is open. It must be passed to the app widget's
+  /// `navigatorObservers`.
   late final NavigatorObserver navigatorObserver = _Observer(_isOpen);
 
   final _isOpen = ValueNotifier(false);
+
+  /// Whether the debug page is currently open.
   ValueListenable<bool> get isOpen => _isOpen;
 
   final loggerListener = LoggerListener();
@@ -77,6 +95,7 @@ class DebugPageController({
     _loggerLogController.add(filtered);
   }
 
+  /// Opens the debug page. Does nothing if it is already open.
   void open() {
     if (_isOpen.value) {
       return;
@@ -85,17 +104,23 @@ class DebugPageController({
     navigatorKey.currentState!.push(LogsInspectorRoute(this));
   }
 
+  /// Closes the debug page along with any of its details screens.
   void close() =>
       navigatorKey.currentState!.popUntil((route) => route is! DebugPageRoute);
 
+  /// Removes all collected requests.
   void clearRequestsLogs() {
     loggingHttpClient.clear();
   }
 
+  /// Removes all collected [Logger] logs.
   void clearLoggerLogs() {
     loggerListener.clear();
   }
 
+  /// Stops collecting [Logger] logs and listening for shakes.
+  ///
+  /// [loggingHttpClient] is not closed.
   void dispose() {
     loggerListener.dispose();
 
