@@ -2,29 +2,25 @@ import 'dart:async';
 import 'dart:math';
 
 import 'package:example/util.dart';
-import 'package:flutter/material.dart';
 import 'package:http/http.dart' as http;
 import 'package:leancode_debug_page/leancode_debug_page.dart';
 import 'package:logging/logging.dart';
+import 'package:material_ui/material_ui.dart';
 
 void main() {
   final loggingHttpClient = LoggingHttpClient();
 
   Logger.root.level = Level.ALL;
   FlutterError.onError = (details) {
-    Logger(
-      'FlutterError',
-    ).warning(details.summary, details.exception, details.stack);
+    Logger('FlutterError')
+        .warning(details.summary, details.exception, details.stack);
   };
 
   runApp(MyApp(loggingHttpClient: loggingHttpClient));
 }
 
 class MyApp extends StatefulWidget {
-  const MyApp({
-    super.key,
-    required LoggingHttpClient loggingHttpClient,
-  }) : _loggingHttpClient = loggingHttpClient;
+  const MyApp({super.key, required this._loggingHttpClient});
 
   final LoggingHttpClient _loggingHttpClient;
 
@@ -100,9 +96,7 @@ class _MyHomePageState extends State<MyHomePage> {
     http.Request('GET', Uri.parse('https://leancode.co/api/job-titles')),
     http.Request(
       'GET',
-      Uri.parse(
-        'https://leancodelanding2.cdn.prismic.io/api/v2',
-      ),
+      Uri.parse('https://leancodelanding2.cdn.prismic.io/api/v2'),
     ),
     http.Request('GET', Uri.parse('https://leancode.co')),
     http.Request('POST', Uri.parse('https://leancode.co'))
@@ -144,7 +138,9 @@ class _MyHomePageState extends State<MyHomePage> {
 
     // Log with error but no stack trace
     _logger.severe(
-        'Database connection failed', StateError('Connection timeout'));
+      'Database connection failed',
+      StateError('Connection timeout'),
+    );
 
     // Log with both error and stack trace
     try {

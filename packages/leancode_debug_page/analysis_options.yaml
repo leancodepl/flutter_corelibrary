@@ -1,5 +1,8 @@
 include: package:leancode_lint/analysis_options.yaml
 
 analyzer:
+  errors:
+    # custom_lint is a legacy plugin until leancode_lint is upgraded to >=20.0.0.
+    analysis_options_deprecated_plugins: ignore
   plugins:
     - custom_lint

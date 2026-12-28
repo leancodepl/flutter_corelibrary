@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:flutter/widgets.dart';
 import 'package:leancode_debug_page/src/ui/typography.dart';
 
 class MapView extends StatelessWidget {

@@ -1,17 +1,14 @@
-import 'package:flutter/material.dart';
 import 'package:leancode_debug_page/leancode_debug_page.dart';
 import 'package:leancode_debug_page/src/core/logs_summarizers/logger_logs_summarizer.dart';
 import 'package:leancode_debug_page/src/core/logs_summarizers/request_logs_summarizer.dart';
 import 'package:leancode_debug_page/src/ui/logs_inspector/logs_inspector.dart';
 import 'package:leancode_debug_page/src/ui/logs_inspector/requests/request_details_screen/show_share_request_log_dialog.dart';
 import 'package:leancode_debug_page/src/ui/logs_inspector/widgets/share_button.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:share_plus/share_plus.dart';
 
 class LogsInspectorShareButton extends StatelessWidget {
-  const LogsInspectorShareButton({
-    super.key,
-    required DebugPageController controller,
-  }) : _controller = controller;
+  const LogsInspectorShareButton({super.key, required this._controller});
 
   final DebugPageController _controller;
 

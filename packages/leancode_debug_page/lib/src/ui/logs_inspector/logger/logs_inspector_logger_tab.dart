@@ -1,17 +1,16 @@
-import 'package:flutter/material.dart';
 import 'package:leancode_debug_page/leancode_debug_page.dart';
 import 'package:leancode_debug_page/src/ui/logs_inspector/logger/logger_log_tile.dart';
 import 'package:leancode_debug_page/src/ui/logs_inspector/logger/logger_tab_filters_menu.dart';
 import 'package:leancode_debug_page/src/ui/typography.dart';
 import 'package:logging/logging.dart';
+import 'package:material_ui/material_ui.dart';
 
 class LogsInspectorLoggerTab extends StatelessWidget {
   const LogsInspectorLoggerTab({
     super.key,
-    required DebugPageController controller,
-    required bool showFilters,
-  }) : _controller = controller,
-       _showFilters = showFilters;
+    required this._controller,
+    required this._showFilters,
+  });
 
   final DebugPageController _controller;
   final bool _showFilters;
@@ -30,9 +29,7 @@ class LogsInspectorLoggerTab extends StatelessWidget {
 }
 
 class _LogsInspectorLoggerTabContent extends StatelessWidget {
-  const _LogsInspectorLoggerTabContent({
-    required DebugPageController controller,
-  }) : _controller = controller;
+  const _LogsInspectorLoggerTabContent({required this._controller});
 
   final DebugPageController _controller;
 
