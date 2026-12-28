@@ -1,28 +1,21 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 typedef DropdownOption<T> = ({T? value, String label});
 
-class LabeledDropdown<T> extends StatefulWidget {
-  const LabeledDropdown({
-    super.key,
-    required this.title,
-    required this.options,
-    required this.onChanged,
-    this.initialValue,
-  });
-
-  final Widget title;
-  final List<DropdownOption<T>> options;
-  final ValueChanged<T?> onChanged;
-  final T? initialValue;
-
+class const LabeledDropdown<T>({
+  super.key,
+  required final Widget title,
+  required final List<DropdownOption<T>> options,
+  required final ValueChanged<T?> onChanged,
+  final T? initialValue,
+}) extends StatefulWidget {
   @override
   State<StatefulWidget> createState() {
     return _LabeledDropdownState<T>();
   }
 }
 
-class _LabeledDropdownState<T> extends State<LabeledDropdown<T>> {
+class _LabeledDropdownState<T>() extends State<LabeledDropdown<T>> {
   T? _selectedValue;
 
   @override

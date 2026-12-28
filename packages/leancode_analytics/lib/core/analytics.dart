@@ -1,4 +1,4 @@
-import 'event.dart';
+import 'package:leancode_analytics/core/event.dart';
 
 /// Main abstraction for LeanCode Analytics
 abstract interface class LeanAnalytics {

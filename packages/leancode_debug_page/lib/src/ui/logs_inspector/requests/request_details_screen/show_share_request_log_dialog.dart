@@ -1,10 +1,6 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
-class RequestSharingConfiguration {
-  const RequestSharingConfiguration({required this.includeResponse});
-
-  final bool includeResponse;
-}
+class const RequestSharingConfiguration({required final bool includeResponse});
 
 Future<RequestSharingConfiguration?> showShareRequestLogDialog(
   BuildContext context,
@@ -15,18 +11,14 @@ Future<RequestSharingConfiguration?> showShareRequestLogDialog(
   );
 }
 
-class _ShareRequestLogDialog extends StatefulWidget {
-  const _ShareRequestLogDialog();
-
+class const _ShareRequestLogDialog() extends StatefulWidget {
   @override
   State<StatefulWidget> createState() {
     return _ShareRequestLogDialogState();
   }
 }
 
-class _ShareRequestLogDialogState extends State<_ShareRequestLogDialog> {
-  _ShareRequestLogDialogState();
-
+class _ShareRequestLogDialogState() extends State<_ShareRequestLogDialog> {
   bool includeResponse = false;
 
   @override
@@ -47,7 +39,7 @@ class _ShareRequestLogDialogState extends State<_ShareRequestLogDialog> {
             SizedBox(
               width: double.infinity,
               child: ElevatedButton(
-                onPressed: () async {
+                onPressed: () {
                   Navigator.pop(
                     context,
                     RequestSharingConfiguration(

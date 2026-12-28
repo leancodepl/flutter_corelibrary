@@ -3,7 +3,6 @@ name: leancode_debug_page test
 on:
   push:
     branches: [master]
-    tags-ignore: ['leancode_debug_page-v*']
     paths:
       - 'packages/leancode_debug_page/**'
       - '.github/workflows/leancode_debug_page-test.yml'
@@ -15,7 +14,7 @@ on:
 
 jobs:
   test:
-    name: Flutter ${{ matrix.channel }}${{ matrix.version }}
+    name: Flutter ${{ matrix.version }}
 
     runs-on: ubuntu-latest
 
@@ -23,8 +22,8 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - version: '3.38.x'
-          - channel: 'stable'
+          - version: '3.47.x'
+          - version: '3.50.x'
 
     defaults:
       run:
@@ -32,12 +31,11 @@ jobs:
 
     steps:
       - name: Checkout
-        uses: actions/checkout@v3
+        uses: actions/checkout@v7.0.1
 
       - name: Set up Flutter
-        uses: subosito/flutter-action@v2
+        uses: subosito/flutter-action@v2.24.0
         with:
-          channel: ${{ matrix.channel }}
           flutter-version: ${{ matrix.version }}
           cache: true
 
@@ -46,6 +44,14 @@ jobs:
 
       - name: Run analyzer
         run: flutter analyze
+
+      - name: Run leancode_lint rules
+        # `flutter analyze` finishes before the leancode_lint plugin reports, and so does `dart analyze`
+        # when it covers more than one analysis context (https://github.com/dart-lang/sdk/issues/63787).
+        # On Flutter 3.47 the plugin's results are still missed, so only the 3.50 job enforces them.
+        run: |
+          dart analyze --fatal-infos lib
+          dart analyze --fatal-infos test
 
       - name: Run tests
         run: flutter test
@@ -64,10 +70,10 @@ jobs:
 
     steps:
       - name: Clone repository
-        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        uses: actions/checkout@v7.0.1
 
       - name: Score with pana
         continue-on-error: true
-        uses: leancodepl/mobile-tools/.github/actions/pana-score@e9f138c252f8e2254c88273367958fcc6bb39cad # pana-score-v1.3
+        uses: leancodepl/mobile-tools/.github/actions/pana-score@pana-score-v1.3
         with:
           path: packages/leancode_debug_page

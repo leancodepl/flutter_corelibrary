@@ -1,3 +1,7 @@
+## Unreleased
+
+- Log errors from Android's in-app update during a version check instead of leaving them uncaught
+
 ## 1.0.5-alpha
 
 - Upgrade `in_app_update` to `^5.0.0`

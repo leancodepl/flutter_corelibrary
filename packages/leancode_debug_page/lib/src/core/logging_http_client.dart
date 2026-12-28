@@ -5,20 +5,22 @@ import 'package:leancode_debug_page/src/models/log_gatherer.dart';
 import 'package:leancode_debug_page/src/models/request_log_record.dart';
 import 'package:rxdart/rxdart.dart';
 
-class LoggingHttpClient extends http.BaseClient
+/// An HTTP client that records the requests it sends and their responses, so that
+/// the debug page can show them.
+///
+/// Requests are sent with `client`, or with a new [http.Client] if it is omitted.
+class LoggingHttpClient({http.Client? client})
+    extends http.BaseClient
     implements LogGatherer<RequestLogRecord> {
-  LoggingHttpClient({http.Client? client})
-    : _httpClient = client ?? http.Client(),
-      _logsController = BehaviorSubject.seeded([]);
-
-  final http.Client _httpClient;
-  final BehaviorSubject<List<RequestLogRecord>> _logsController;
+  final http.Client _httpClient = client ?? http.Client();
+  final _logsController = BehaviorSubject<List<RequestLogRecord>>.seeded([]);
 
   @override
   Stream<List<RequestLogRecord>> get logStream => _logsController.stream;
   @override
   List<RequestLogRecord> get logs => _logsController.value;
 
+  /// Removes all recorded requests.
   void clear() {
     _logsController.add([]);
   }

@@ -1,11 +1,8 @@
-import 'package:flutter/material.dart';
+import 'package:flutter/widgets.dart';
 import 'package:leancode_debug_page/src/ui/typography.dart';
 
-class MapView extends StatelessWidget {
-  const MapView({super.key, required this.map});
-
-  final Map<Object, Object> map;
-
+class const MapView({super.key, required final Map<Object, Object> map})
+    extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return DefaultTextStyle.merge(

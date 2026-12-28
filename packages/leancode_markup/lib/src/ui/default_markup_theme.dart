@@ -83,8 +83,8 @@ class DefaultMarkupTheme extends InheritedTheme {
 
   @override
   bool updateShouldNotify(DefaultMarkupTheme oldWidget) {
-    return tagStyles != oldWidget.tagStyles ||
-        tagFactories != oldWidget.tagFactories;
+    return !listEquals(tagStyles, oldWidget.tagStyles) ||
+        !mapEquals(tagFactories, oldWidget.tagFactories);
   }
 
   @override

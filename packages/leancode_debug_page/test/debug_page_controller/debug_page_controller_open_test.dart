@@ -1,8 +1,8 @@
-import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:leancode_debug_page/src/core/debug_page_controller.dart';
 import 'package:leancode_debug_page/src/core/logging_http_client.dart';
 import 'package:leancode_debug_page/src/ui/logs_inspector/logs_inspector.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../util/mock_http_client.dart';
 

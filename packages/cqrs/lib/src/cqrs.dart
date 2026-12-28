@@ -16,15 +16,14 @@ import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 
+import 'package:cqrs/src/command_response.dart';
+import 'package:cqrs/src/cqrs_error.dart';
+import 'package:cqrs/src/cqrs_middleware.dart';
+import 'package:cqrs/src/cqrs_result.dart';
+import 'package:cqrs/src/transport_types.dart';
+import 'package:cqrs/src/validation_error.dart';
 import 'package:http/http.dart' as http;
 import 'package:logging/logging.dart';
-
-import 'command_response.dart';
-import 'cqrs_error.dart';
-import 'cqrs_middleware.dart';
-import 'cqrs_result.dart';
-import 'transport_types.dart';
-import 'validation_error.dart';
 
 enum _ResultType {
   success,
@@ -111,12 +110,12 @@ class Cqrs {
     Query<T> query, {
     Map<String, String> headers = const {},
   }) async {
-    final result = await _get(query, headers: headers);
+    var result = await _get(query, headers: headers);
+    for (final middleware in _middlewares) {
+      result = await middleware.handleQueryResult(result);
+    }
 
-    return _middlewares.fold(
-      result,
-      (result, middleware) async => middleware.handleQueryResult(await result),
-    );
+    return result;
   }
 
   /// Send a command to the backend and get the results of running it, that is
@@ -134,13 +133,12 @@ class Cqrs {
     Command command, {
     Map<String, String> headers = const {},
   }) async {
-    final result = await _run(command, headers: headers);
+    var result = await _run(command, headers: headers);
+    for (final middleware in _middlewares) {
+      result = await middleware.handleCommandResult(result);
+    }
 
-    return _middlewares.fold(
-      result,
-      (result, middleware) async =>
-          middleware.handleCommandResult(await result),
-    );
+    return result;
   }
 
   /// Send a operation to the backend and expect a result of the type `T`.
@@ -156,13 +154,12 @@ class Cqrs {
     Operation<T> operation, {
     Map<String, String> headers = const {},
   }) async {
-    final result = await _perform(operation, headers: headers);
+    var result = await _perform(operation, headers: headers);
+    for (final middleware in _middlewares) {
+      result = await middleware.handleOperationResult(result);
+    }
 
-    return _middlewares.fold(
-      result,
-      (result, middleware) async =>
-          middleware.handleOperationResult(await result),
-    );
+    return result;
   }
 
   Future<QueryResult<T>> _get<T>(
@@ -300,7 +297,7 @@ class Cqrs {
     CqrsMethod cqrsMethod, {
     required String pathPrefix,
     Map<String, String> headers = const {},
-  }) async {
+  }) {
     return _client.post(
       _apiUri.resolve('$pathPrefix/${cqrsMethod.getFullName()}'),
       body: jsonEncode(cqrsMethod),

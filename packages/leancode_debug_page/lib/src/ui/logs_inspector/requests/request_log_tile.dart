@@ -1,8 +1,8 @@
-import 'package:flutter/material.dart';
 import 'package:leancode_debug_page/src/models/request_log_record.dart';
 import 'package:leancode_debug_page/src/ui/logs_inspector/requests/request_details_screen/request_details_screen.dart';
 import 'package:leancode_debug_page/src/ui/status_color_extension.dart';
 import 'package:leancode_debug_page/src/ui/typography.dart';
+import 'package:material_ui/material_ui.dart';
 
 extension _ColorExtension on RequestStatus {
   Color color(BuildContext context) => switch (Theme.of(context).brightness) {
@@ -23,16 +23,11 @@ extension _ColorExtension on RequestStatus {
   };
 }
 
-class RequestLogTile extends StatelessWidget {
-  const RequestLogTile({
-    super.key,
-    required this.log,
-    required this.ignoredBasePath,
-  });
-
-  final RequestLogRecord log;
-  final String? ignoredBasePath;
-
+class const RequestLogTile({
+  super.key,
+  required final RequestLogRecord log,
+  required final String? ignoredBasePath,
+}) extends StatelessWidget {
   String _formatTime(DateTime time) =>
       '${time.hour}:${time.minute}:${time.second}.${time.millisecond}';
 

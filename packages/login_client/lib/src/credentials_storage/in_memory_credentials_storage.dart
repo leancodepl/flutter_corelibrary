@@ -12,9 +12,8 @@
 // See the License for the specific language governing permissions and
 // limitations under the License.
 
+import 'package:login_client/src/credentials_storage/credentials_storage.dart';
 import 'package:oauth2/oauth2.dart' as oauth2;
-
-import 'credentials_storage.dart';
 
 /// A [CredentialsStorage] implementation storing credentials in the memory.
 class InMemoryCredentialsStorage implements CredentialsStorage {
