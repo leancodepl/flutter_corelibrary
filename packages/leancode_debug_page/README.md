@@ -39,7 +39,7 @@ A debug page that gathers HTTP requests and logger logs. Features:
 
 ## Usage
 
-Wrap your `MaterialApp` with a `DebugPageOverlay` and provide a `DebugPageController`.
+Wrap your `MaterialApp` (from [`material_ui`](https://pub.dev/packages/material_ui)) with a `DebugPageOverlay` and provide a `DebugPageController`.
 `DebugPageController` requires:
 
 - a `LoggingHttpClient`, which is a wrapper over `Client` from Dart's `http` package.

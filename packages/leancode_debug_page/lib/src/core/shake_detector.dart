@@ -10,31 +10,25 @@ import 'dart:math';
 import 'package:flutter/foundation.dart';
 import 'package:sensors_plus/sensors_plus.dart';
 
-class ShakeDetector {
-  /// This constructor automatically calls [startListening] and starts detection and callbacks.
-  ShakeDetector.autoStart({
-    required this.onPhoneShake,
-    this.shakeThresholdGravity = 2.7,
-    this.shakeSlopTimeMS = 500,
-    this.shakeCountResetTime = 3000,
-    this.minimumShakeCount = 1,
-  }) {
-    startListening();
-  }
-
-  final VoidCallback onPhoneShake;
+class ShakeDetector.autoStart({
+  required final VoidCallback onPhoneShake,
 
   /// Shake detection threshold
-  final double shakeThresholdGravity;
+  final double shakeThresholdGravity = 2.7,
 
   /// Minimum time between shake
-  final int shakeSlopTimeMS;
+  final int shakeSlopTimeMS = 500,
 
   /// Time before shake count resets
-  final int shakeCountResetTime;
+  final int shakeCountResetTime = 3000,
 
   /// Number of shakes required before shake is triggered
-  final int minimumShakeCount;
+  final int minimumShakeCount = 1,
+}) {
+  /// This constructor automatically calls [startListening] and starts detection and callbacks.
+  this {
+    startListening();
+  }
 
   int mShakeTimestamp = DateTime.now().millisecondsSinceEpoch;
   int mShakeCount = 0;

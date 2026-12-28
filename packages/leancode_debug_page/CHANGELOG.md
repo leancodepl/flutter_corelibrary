@@ -1,3 +1,10 @@
+## 4.0.0
+
+- **Breaking:** Migrate from the SDK's Material library to [`material_ui`](https://pub.dev/packages/material_ui). Apps that still use `MaterialApp` from `package:flutter/material.dart` no longer pass their theme and localizations to the debug page
+- **Breaking:** Upgrade `sensors_plus` dependency to `^7.0.0`. Android apps now need Android Gradle Plugin 8.12.1 or newer
+- **Breaking:** Bump minimum Flutter version to 3.47.0
+- **Breaking:** Bump minimum Dart version to 3.13.0
+
 ## 3.1.5
 
 - Fix opening a second debug page when one is already open

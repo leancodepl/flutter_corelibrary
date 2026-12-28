@@ -12,6 +12,7 @@
 // See the License for the specific language governing permissions and
 // limitations under the License.
 
+// `oauth2` doesn't export the helpers used here.
 // ignore_for_file: implementation_imports
 
 import 'package:http/http.dart' as http;

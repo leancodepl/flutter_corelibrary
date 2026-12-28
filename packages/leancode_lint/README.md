@@ -1262,6 +1262,105 @@ None.
 </details>
 
 <details>
+<summary><code>prefer_future_pause</code></summary>
+
+### `prefer_future_pause`
+
+**PREFER** `Future.pause` over `Future.delayed` without a computation.
+
+`Future.delayed` is meant to run a computation after a delay. When there is
+nothing to run, `Future.pause` says that the code only waits, and it doesn't
+need a type argument.
+
+The rule skips:
+
+- delays whose result may be used, because the result of `Future.pause` is
+  `void`. A `Future<void>` is always reported, but a `Future<dynamic>` or
+  `Future<Object?>` only when its result is discarded, as in
+  `await Future.delayed(duration);`. Other types, such as
+  `Future<int?>.delayed(duration)`, are never reported.
+- libraries with a language version lower than 3.13, where `Future.pause` is not
+  available
+- zero-duration delays that
+  [`prefer_pump_event_queue`](#prefer_pump_event_queue) reports, when that rule
+  is enabled
+
+The `Replace with 'Future.pause'` quick fix replaces the call.
+
+**BAD:**
+
+```dart
+await Future<void>.delayed(const Duration(seconds: 1));
+```
+
+**GOOD:**
+
+```dart
+await Future.pause(const Duration(seconds: 1));
+await Future.delayed(const Duration(seconds: 1), fetchData);
+```
+
+#### Configuration
+
+None.
+
+</details>
+
+<details>
+<summary><code>prefer_pump_event_queue</code></summary>
+
+### `prefer_pump_event_queue`
+
+**PREFER** `pumpEventQueue()` over a zero-duration wait in tests.
+
+A zero-duration `Future.delayed` or `Future.pause` lets the event loop turn only
+once. A test that uses it to wait for a longer chain of asynchronous work passes
+or fails depending on how many turns that work happens to take.
+`pumpEventQueue()`, available in both `package:test` and `package:flutter_test`,
+turns the event loop 20 times by default.
+
+Only waits directly inside the callbacks of `test`, `testWidgets`, `setUp`,
+`tearDown`, `patrolTest`, `blocTest` and similar functions, or of
+`tester.runAsync`, are reported. Elsewhere in a test file, for example in a fake
+or a stubbed answer, the wait may simulate asynchronous work. Waiting longer
+there can break the tests that use it, so prefer `Future.pause()` in such code.
+
+Only files in a package's test directories (`test`, `integration_test`,
+`test_driver`, `testing`, `patrol_test`) are checked.
+
+The `Replace with 'pumpEventQueue()'` quick fix replaces the call and adds the
+import when it is missing. Because it waits longer, it can break a test that
+checks an intermediate state.
+
+**BAD:**
+
+```dart
+test('emits the loaded state', () async {
+  cubit.load();
+  await Future<void>.delayed(Duration.zero);
+
+  expect(cubit.state, isA<Loaded>());
+});
+```
+
+**GOOD:**
+
+```dart
+test('emits the loaded state', () async {
+  cubit.load();
+  await pumpEventQueue();
+
+  expect(cubit.state, isA<Loaded>());
+});
+```
+
+#### Configuration
+
+None.
+
+</details>
+
+<details>
 <summary><code>prefer_dot_shorthand</code></summary>
 
 ### `prefer_dot_shorthand`
@@ -1277,19 +1376,38 @@ even though the context type is the same type, so the type name is redundant.
 
 The rule determines the context type from where the expression appears:
 
-- an argument, using the parameter's type
-- a variable initializer, a default value, or an assignment
-- a `return` statement or `=>` body, using the declared return type
-- the right operand of `==` or `!=`
-- a constant pattern
-- a branch of `??`, `?:`, or a switch expression
+- an argument of an invocation, `super(...)`, `this(...)`, an enum value, or
+  an extension override, and an index (`map[Key.a]`); when the parameter's
+  type comes from a type argument that is inferred, only if the context type
+  determines it (`Style s = await Future.value(Style.plain)`)
+- a variable initializer (including an overriding field without a type), a
+  field initializer in a constructor, a default value, and the right-hand side
+  of an assignment, a compound assignment (`+=`), or a pattern declaration
+- a `return` statement, `=>` body, `yield` or `yield*`, using the declared
+  return type, or for a function literal, the return type of its context type;
+  in an `async` function, `T` of a `Future<T>` or `FutureOr<T>` return type,
+  and in a generator, `T` of an `Iterable<T>` or `Stream<T>` return type
+- the right operand of an operator, both operands of `??`, and the operands of
+  `!`, `&&` and `||`
+- a condition (`if`, `while`, `do`, `for`, `assert`, `?:`, `when`, and
+  collection `if`)
+- a constant pattern and a relational pattern
+- a branch of `?:` or a switch expression, a parenthesized expression, an
+  `await` operand, and the target of a cascade
+- a field of a record literal with a record context type (but not
+  `FutureOr` of a record type, such as an `async` function returning
+  `Future<(Style, int)>`)
 - an element of a list, set, or map literal with explicit type arguments or a
-  context type
+  context type, including inside `if`, `for`, `?` and spreads, and the
+  iterable of a `for`-`in` or `await for` loop with a typed loop variable
+- the start of a selector chain, using the context type of the whole chain
+  (`Duration.zero.abs()`)
 
 Explicit type arguments are only removed when they are the same as the context
-type's. Arguments of annotations are not reported, because some tools (for
-example `package:test`) parse annotations themselves and do not support dot
-shorthands.
+type's, and never at the start of a selector chain, which is inferred without
+the context type. Nothing inside annotations is reported, because some tools
+(for example `package:test`) parse annotations themselves and do not support
+dot shorthands.
 
 The `Replace with a dot shorthand` quick fix removes the type name, or replaces
 it with `.new` for an unnamed constructor.
@@ -1366,8 +1484,8 @@ A literal is reported when its own text contains anything other than
 whitespace, so `'${l10n.price}: $amount'` and `'42'` are reported, while
 `'$count'`, `'$title\n$value'` and `''` are fine. Every branch of `?:`, `??`
 and `switch` expressions is checked. Files in a package's test directories (`test`, `integration_test`,
-`test_driver`, `testing`) are not checked, since tests often pass hardcoded
-labels to find widgets by them.
+`test_driver`, `testing`, `patrol_test`) are not checked, since tests often pass
+hardcoded labels to find widgets by them.
 
 **BAD:**
 

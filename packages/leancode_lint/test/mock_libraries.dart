@@ -6,6 +6,7 @@ part 'mock_libraries/equatable.dart';
 part 'mock_libraries/flutter.dart';
 part 'mock_libraries/flutter_bloc.dart';
 part 'mock_libraries/flutter_hooks.dart';
+part 'mock_libraries/future_pause.dart';
 part 'mock_libraries/hooks_riverpod.dart';
 part 'mock_libraries/sliver_tools.dart';
 

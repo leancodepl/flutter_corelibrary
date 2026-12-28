@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:flutter/widgets.dart';
 import 'package:leancode_debug_page/leancode_debug_page.dart';
 import 'package:leancode_debug_page/src/core/filters/request_filters.dart';
 import 'package:leancode_debug_page/src/models/request_log_record.dart';
@@ -6,23 +6,23 @@ import 'package:leancode_debug_page/src/ui/logs_inspector/widgets/filtered_searc
 import 'package:leancode_debug_page/src/ui/logs_inspector/widgets/labeled_dropdown.dart';
 import 'package:leancode_debug_page/src/ui/typography.dart';
 
-enum RequestSearchType { url, body, all }
+enum RequestSearchType() {
+  url,
+  body,
+  all,
+}
 
-class RequestsTabFiltersMenu extends StatefulWidget {
-  const RequestsTabFiltersMenu({
-    super.key,
-    required DebugPageController controller,
-  }) : _controller = controller;
-
-  final DebugPageController _controller;
-
+class const RequestsTabFiltersMenu({
+  super.key,
+  required final DebugPageController _controller,
+}) extends StatefulWidget {
   @override
   State<StatefulWidget> createState() {
     return _RequestsTabFiltersMenuState();
   }
 }
 
-class _RequestsTabFiltersMenuState extends State<RequestsTabFiltersMenu> {
+class _RequestsTabFiltersMenuState() extends State<RequestsTabFiltersMenu> {
   RequestStatus? requestStatus;
   RequestSearchType searchType = RequestSearchType.url;
   String searchPhrase = '';

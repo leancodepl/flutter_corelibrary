@@ -12,7 +12,7 @@
 // See the License for the specific language governing permissions and
 // limitations under the License.
 
-import 'cqrs_result.dart';
+import 'package:cqrs/src/cqrs_result.dart';
 
 /// Abstract class for CQRS result handlers. Can be used to specify certain
 /// behaviors that will be triggered for given errors i.e. showing snackbar

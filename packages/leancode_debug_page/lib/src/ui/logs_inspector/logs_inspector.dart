@@ -1,31 +1,32 @@
-import 'package:flutter/material.dart';
 import 'package:leancode_debug_page/leancode_debug_page.dart';
 import 'package:leancode_debug_page/src/ui/debug_page_route.dart';
 import 'package:leancode_debug_page/src/ui/logs_inspector/logger/logs_inspector_logger_tab.dart';
 import 'package:leancode_debug_page/src/ui/logs_inspector/requests/logs_inspector_requests_tab.dart';
 import 'package:leancode_debug_page/src/ui/logs_inspector/widgets/logs_inspector_share_button.dart';
 import 'package:leancode_debug_page/src/ui/typography.dart';
+import 'package:material_ui/material_ui.dart';
 
-enum LogsInspectorTab { requests, logs }
-
-class LogsInspectorRoute extends DebugPageRoute {
-  LogsInspectorRoute(DebugPageController controller)
-    : super(builder: (context) => LogsInspector(controller: controller));
+enum LogsInspectorTab() {
+  requests,
+  logs,
 }
 
-class LogsInspector extends StatefulWidget {
-  const LogsInspector({super.key, required DebugPageController controller})
-    : _controller = controller;
+class LogsInspectorRoute(DebugPageController controller)
+    extends DebugPageRoute {
+  this : super(builder: (context) => LogsInspector(controller: controller));
+}
 
-  final DebugPageController _controller;
-
+class const LogsInspector({
+  super.key,
+  required final DebugPageController _controller,
+}) extends StatefulWidget {
   @override
   State<StatefulWidget> createState() {
     return _LogsInspectorState();
   }
 }
 
-class _LogsInspectorState extends State<LogsInspector> {
+class _LogsInspectorState() extends State<LogsInspector> {
   bool showFilters = false;
 
   @override
