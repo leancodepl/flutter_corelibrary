@@ -2,16 +2,11 @@ import 'package:flutter/widgets.dart';
 import 'package:leancode_debug_page/leancode_debug_page.dart';
 import 'package:leancode_debug_page/src/ui/debug_page_button.dart';
 
-class DebugPageOverlay extends StatelessWidget {
-  const DebugPageOverlay({
-    super.key,
-    required this._controller,
-    required this.child,
-  });
-
-  final DebugPageController _controller;
-  final Widget child;
-
+class const DebugPageOverlay({
+  super.key,
+  required final DebugPageController _controller,
+  required final Widget child,
+}) extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Stack(

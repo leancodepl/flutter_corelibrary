@@ -6,25 +6,27 @@ import 'package:leancode_debug_page/src/ui/logs_inspector/widgets/logs_inspector
 import 'package:leancode_debug_page/src/ui/typography.dart';
 import 'package:material_ui/material_ui.dart';
 
-enum LogsInspectorTab { requests, logs }
-
-class LogsInspectorRoute extends DebugPageRoute {
-  LogsInspectorRoute(DebugPageController controller)
-    : super(builder: (context) => LogsInspector(controller: controller));
+enum LogsInspectorTab() {
+  requests,
+  logs,
 }
 
-class LogsInspector extends StatefulWidget {
-  const LogsInspector({super.key, required this._controller});
+class LogsInspectorRoute(DebugPageController controller)
+    extends DebugPageRoute {
+  this : super(builder: (context) => LogsInspector(controller: controller));
+}
 
-  final DebugPageController _controller;
-
+class const LogsInspector({
+  super.key,
+  required final DebugPageController _controller,
+}) extends StatefulWidget {
   @override
   State<StatefulWidget> createState() {
     return _LogsInspectorState();
   }
 }
 
-class _LogsInspectorState extends State<LogsInspector> {
+class _LogsInspectorState() extends State<LogsInspector> {
   bool showFilters = false;
 
   @override

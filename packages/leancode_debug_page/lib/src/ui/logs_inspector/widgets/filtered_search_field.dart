@@ -2,22 +2,14 @@ import 'package:flutter/widgets.dart';
 import 'package:leancode_debug_page/src/ui/logs_inspector/widgets/labeled_dropdown.dart';
 import 'package:leancode_debug_page/src/ui/logs_inspector/widgets/search_field.dart';
 
-class FilteredSearchField<T> extends StatelessWidget {
-  const FilteredSearchField({
-    super.key,
-    required this.initialPhrase,
-    required this.onPhraseChanged,
-    required this.initialFilterValue,
-    required this.filterOptions,
-    required this.onFilterChanged,
-  });
-
-  final String initialPhrase;
-  final ValueChanged<String> onPhraseChanged;
-  final T initialFilterValue;
-  final List<DropdownOption<T>> filterOptions;
-  final ValueChanged<T?> onFilterChanged;
-
+class const FilteredSearchField<T>({
+  super.key,
+  required final String initialPhrase,
+  required final ValueChanged<String> onPhraseChanged,
+  required final T initialFilterValue,
+  required final List<DropdownOption<T>> filterOptions,
+  required final ValueChanged<T?> onFilterChanged,
+}) extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Row(

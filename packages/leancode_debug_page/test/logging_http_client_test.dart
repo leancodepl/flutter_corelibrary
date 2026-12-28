@@ -178,7 +178,7 @@ void main() {
       final response = await loggingHttpClient.send(request);
       await response.stream.drain<void>();
 
-      return loggingHttpClient.logs.single.responseBodyCompleter.future;
+      return await loggingHttpClient.logs.single.responseBodyCompleter.future;
     }
 
     test('decodes a charset-less json response body as utf8', () async {

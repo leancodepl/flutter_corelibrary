@@ -8,16 +8,15 @@ import 'package:leancode_debug_page/src/ui/logs_inspector/widgets/share_button.d
 import 'package:material_ui/material_ui.dart';
 import 'package:share_plus/share_plus.dart';
 
-class RequestDetailsRoute extends DebugPageRoute {
-  RequestDetailsRoute(RequestLogRecord requestLog)
+class RequestDetailsRoute(RequestLogRecord requestLog) extends DebugPageRoute {
+  this
     : super(builder: (context) => RequestDetailsScreen(requestLog: requestLog));
 }
 
-class RequestDetailsScreen extends StatelessWidget {
-  const RequestDetailsScreen({super.key, required this.requestLog});
-
-  final RequestLogRecord requestLog;
-
+class const RequestDetailsScreen({
+  super.key,
+  required final RequestLogRecord requestLog,
+}) extends StatelessWidget {
   Future<void> _shareRequest({required Rect sharePositionOrigin}) async {
     final summary = await requestLog.toSummary(
       const RequestSharingConfiguration(includeResponse: true),

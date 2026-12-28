@@ -6,11 +6,8 @@ import 'package:leancode_debug_page/src/ui/typography.dart';
 import 'package:logging/logging.dart';
 import 'package:material_ui/material_ui.dart';
 
-class LoggerLogTile extends StatelessWidget {
-  const LoggerLogTile({super.key, required this.log});
-
-  final LogRecord log;
-
+class const LoggerLogTile({super.key, required final LogRecord log})
+    extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final color = log.level.color(context);

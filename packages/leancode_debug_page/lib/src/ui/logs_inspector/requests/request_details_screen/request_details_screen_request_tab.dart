@@ -3,11 +3,10 @@ import 'package:leancode_debug_page/src/models/request_log_record.dart';
 import 'package:leancode_debug_page/src/ui/logs_inspector/map_view.dart';
 import 'package:leancode_debug_page/src/ui/typography.dart';
 
-class RequestDetailsScreenRequestTab extends StatelessWidget {
-  const RequestDetailsScreenRequestTab({super.key, required this.requestLog});
-
-  final RequestLogRecord requestLog;
-
+class const RequestDetailsScreenRequestTab({
+  super.key,
+  required final RequestLogRecord requestLog,
+}) extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final headers = requestLog.requestHeaders;

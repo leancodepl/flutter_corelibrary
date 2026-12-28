@@ -5,11 +5,10 @@ import 'package:leancode_debug_page/src/models/request_log_record.dart';
 import 'package:leancode_debug_page/src/ui/logs_inspector/map_view.dart';
 import 'package:leancode_debug_page/src/ui/typography.dart';
 
-class RequestDetailsScreenResponseTab extends StatelessWidget {
-  const RequestDetailsScreenResponseTab({super.key, required this.requestLog});
-
-  final RequestLogRecord requestLog;
-
+class const RequestDetailsScreenResponseTab({
+  super.key,
+  required final RequestLogRecord requestLog,
+}) extends StatelessWidget {
   String _prettifyJson(String json) {
     const encoder = JsonEncoder.withIndent('    ');
     return encoder.convert(jsonDecode(json));

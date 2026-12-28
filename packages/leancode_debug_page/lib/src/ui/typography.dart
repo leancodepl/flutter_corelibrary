@@ -1,6 +1,6 @@
 import 'package:flutter/widgets.dart';
 
-class DebugPageTypography {
+class DebugPageTypography() {
   static TextStyle _getTextStyle(double fontSize) =>
       TextStyle(fontSize: fontSize);
 

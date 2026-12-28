@@ -2,31 +2,25 @@ import 'dart:async';
 
 import 'package:leancode_debug_page/src/ui/logs_inspector/requests/request_details_screen/show_share_request_log_dialog.dart';
 
-enum RequestStatus { success, redirect, clientError, serverError, unknown }
+enum RequestStatus() {
+  success,
+  redirect,
+  clientError,
+  serverError,
+  unknown,
+}
 
-class RequestLogRecord {
-  const RequestLogRecord({
-    required this.method,
-    required this.url,
-    required this.startTime,
-    required this.endTime,
-    required this.statusCode,
-    required this.requestHeaders,
-    required this.requestBody,
-    required this.responseHeaders,
-    required this.responseBodyCompleter,
-  });
-
-  final String method;
-  final Uri url;
-  final DateTime startTime;
-  final DateTime endTime;
-  final int statusCode;
-  final Map<String, String> requestHeaders;
-  final String? requestBody;
-  final Map<String, String> responseHeaders;
-  final Completer<String> responseBodyCompleter;
-
+class const RequestLogRecord({
+  required final String method,
+  required final Uri url,
+  required final DateTime startTime,
+  required final DateTime endTime,
+  required final int statusCode,
+  required final Map<String, String> requestHeaders,
+  required final String? requestBody,
+  required final Map<String, String> responseHeaders,
+  required final Completer<String> responseBodyCompleter,
+}) {
   Duration get duration => endTime.difference(startTime);
 
   bool get isResponseJson =>

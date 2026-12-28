@@ -10,16 +10,16 @@ import 'package:logging/logging.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:share_plus/share_plus.dart';
 
-class LoggerLogDetailsRoute extends DebugPageRoute {
-  LoggerLogDetailsRoute({required LogRecord logRecord})
+class LoggerLogDetailsRoute({required LogRecord logRecord})
+    extends DebugPageRoute {
+  this
     : super(builder: (context) => LoggerLogDetailsScreen(logRecord: logRecord));
 }
 
-class LoggerLogDetailsScreen extends StatelessWidget {
-  const LoggerLogDetailsScreen({super.key, required this.logRecord});
-
-  final LogRecord logRecord;
-
+class const LoggerLogDetailsScreen({
+  super.key,
+  required final LogRecord logRecord,
+}) extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
