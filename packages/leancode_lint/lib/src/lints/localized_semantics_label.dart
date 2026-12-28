@@ -5,6 +5,7 @@ import 'package:analyzer/dart/ast/ast.dart';
 import 'package:analyzer/dart/ast/visitor.dart';
 import 'package:analyzer/error/error.dart';
 import 'package:leancode_lint/src/helpers.dart';
+import 'package:leancode_lint/src/test_directories.dart';
 
 /// Reports a string literal with hardcoded text that is passed as text for
 /// screen readers, for example `Icon(Icons.close, semanticLabel: 'Close')`.
@@ -26,8 +27,8 @@ import 'package:leancode_lint/src/helpers.dart';
 /// `??` and `switch` expressions is checked.
 ///
 /// Files in a package's test directories (`test`, `integration_test`,
-/// `test_driver`, `testing`) are not checked, since tests often pass hardcoded
-/// labels to find widgets by them.
+/// `test_driver`, `testing`, `patrol_test`) are not checked, since tests often
+/// pass hardcoded labels to find widgets by them.
 class LocalizedSemanticsLabel() extends AnalysisRule {
   this : super(name: code.lowerCaseName, description: code.problemMessage);
 
@@ -80,7 +81,7 @@ class _Visitor(final AnalysisRule rule, final RuleContext context)
     extends SimpleAstVisitor<void> {
   @override
   void visitArgumentList(ArgumentList node) {
-    if (context.isInTestDirectory) {
+    if (context.isInAnyTestDirectory) {
       return;
     }
 
