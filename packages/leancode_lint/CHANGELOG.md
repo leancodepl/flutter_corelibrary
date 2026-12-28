@@ -15,6 +15,7 @@
   - reporting expressions nested in the right operand of `==` and `!=`, such as `(Style.plain)`.
   - reporting the default value of an untyped primary constructor parameter.
   - treating `Key.new(1)` as a named constructor.
+- Add a quick fix for [`catch_parameter_names`](https://github.com/leancodepl/flutter_corelibrary/tree/master/packages/leancode_lint#catch_parameter_names) that renames the parameter and its usages.
 - Don't offer the "convert iterable map to collection-for" assist on a nullable iterable or after a `?.` earlier in the chain, where the result didn't compile.
 - [`bloc_subclasses_naming`](https://github.com/leancodepl/flutter_corelibrary/tree/master/packages/leancode_lint#bloc_subclasses_naming) also reports classes that implement or mix in a state, event or presentation event, not only those that extend it, and no longer treats SDK types such as `Object` as one.
 - Remove the `path`, `source_span` and `yaml` dependencies.

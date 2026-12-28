@@ -623,6 +623,10 @@ void f() {
 }
 ```
 
+The `Rename to '<name>'` quick fix renames the parameter and its usages. It isn't
+offered when the preferred name is already used for something else in the `catch`
+clause, or when a usage would end up shadowed by a nested `catch`.
+
 #### Configuration
 
 Configured via `LeanCodeLintConfig.catchParameterNames`:
