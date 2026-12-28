@@ -1,3 +1,7 @@
+# 0.1.3
+
+- Make the `keys` parameter of `usePostFrameEffect` nullable. Pass `null` to run the effect after every build.
+
 # 0.1.2
 
 - Bump `custom_lint` dev dependency to `0.8.1`.
