@@ -1,10 +1,9 @@
 import 'package:material_ui/material_ui.dart';
 
-class ShareButton extends StatelessWidget {
-  const ShareButton({super.key, required this.onPressed});
-
-  final void Function(Rect sharePositionOrigin) onPressed;
-
+class const ShareButton({
+  super.key,
+  required final void Function(Rect sharePositionOrigin) onPressed,
+}) extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return FloatingActionButton(

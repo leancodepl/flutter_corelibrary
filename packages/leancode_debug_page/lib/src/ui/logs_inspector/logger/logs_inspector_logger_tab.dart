@@ -5,16 +5,11 @@ import 'package:leancode_debug_page/src/ui/typography.dart';
 import 'package:logging/logging.dart';
 import 'package:material_ui/material_ui.dart';
 
-class LogsInspectorLoggerTab extends StatelessWidget {
-  const LogsInspectorLoggerTab({
-    super.key,
-    required this._controller,
-    required this._showFilters,
-  });
-
-  final DebugPageController _controller;
-  final bool _showFilters;
-
+class const LogsInspectorLoggerTab({
+  super.key,
+  required final DebugPageController _controller,
+  required final bool _showFilters,
+}) extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Column(
@@ -28,11 +23,9 @@ class LogsInspectorLoggerTab extends StatelessWidget {
   }
 }
 
-class _LogsInspectorLoggerTabContent extends StatelessWidget {
-  const _LogsInspectorLoggerTabContent({required this._controller});
-
-  final DebugPageController _controller;
-
+class const _LogsInspectorLoggerTabContent({
+  required final DebugPageController _controller,
+}) extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return StreamBuilder<List<LogRecord>>(
@@ -56,9 +49,7 @@ class _LogsInspectorLoggerTabContent extends StatelessWidget {
   }
 }
 
-class _EmptyPlaceholder extends StatelessWidget {
-  const _EmptyPlaceholder();
-
+class const _EmptyPlaceholder() extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Center(

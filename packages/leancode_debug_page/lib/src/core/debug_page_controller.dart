@@ -12,14 +12,14 @@ import 'package:leancode_debug_page/src/ui/logs_inspector/logs_inspector.dart';
 import 'package:logging/logging.dart';
 import 'package:rxdart/rxdart.dart';
 
-class DebugPageController {
-  DebugPageController({
-    this.showEntryButton = false,
-    this.showOnShake = true,
-    this.ignoredBasePath,
-    required this.loggingHttpClient,
-    required this.navigatorKey,
-  }) : loggerListener = LoggerListener() {
+class DebugPageController({
+  final bool showEntryButton = false,
+  final bool showOnShake = true,
+  final String? ignoredBasePath,
+  required final LoggingHttpClient loggingHttpClient,
+  required final GlobalKey<NavigatorState> navigatorKey,
+}) {
+  this : loggerListener = LoggerListener() {
     requestsFilters = ValueNotifier([]);
     _sourceRequestsStreamSubscription = loggingHttpClient.logStream.listen(
       _updateRequestsStream,
@@ -49,15 +49,7 @@ class DebugPageController {
   final _isOpen = ValueNotifier(false);
   ValueListenable<bool> get isOpen => _isOpen;
 
-  final bool showEntryButton;
-  final bool showOnShake;
-
-  final String? ignoredBasePath;
-
-  final LoggingHttpClient loggingHttpClient;
   final LoggerListener loggerListener;
-  final GlobalKey<NavigatorState> navigatorKey;
-
   ShakeDetector? _shakeDetector;
 
   late ValueNotifier<List<Filter<RequestLogRecord>>> requestsFilters;
@@ -117,11 +109,7 @@ class DebugPageController {
   }
 }
 
-class _Observer extends NavigatorObserver {
-  _Observer(this.notifier);
-
-  final ValueNotifier<bool> notifier;
-
+class _Observer(final ValueNotifier<bool> notifier) extends NavigatorObserver {
   final _debugPageRoutes = <DebugPageRoute>[];
 
   void _updateNotifier() {

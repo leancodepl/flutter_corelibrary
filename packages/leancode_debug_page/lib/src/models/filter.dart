@@ -18,6 +18,6 @@ extension ApplyExtension<T> on List<Filter<T>> {
   }
 }
 
-abstract class Filter<T> {
+abstract class Filter<T>() {
   Future<bool> filter(T requestLogRecord);
 }

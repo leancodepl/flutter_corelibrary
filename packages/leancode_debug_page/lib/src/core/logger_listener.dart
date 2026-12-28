@@ -4,8 +4,8 @@ import 'package:leancode_debug_page/src/models/log_gatherer.dart';
 import 'package:logging/logging.dart';
 import 'package:rxdart/rxdart.dart';
 
-class LoggerListener implements LogGatherer<LogRecord> {
-  LoggerListener() {
+class LoggerListener() implements LogGatherer<LogRecord> {
+  this {
     _subscription = Logger.root.onRecord.listen((record) {
       _logsController.add(logs..add(record));
     });

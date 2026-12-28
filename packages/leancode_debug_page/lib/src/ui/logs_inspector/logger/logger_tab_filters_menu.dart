@@ -6,18 +6,21 @@ import 'package:leancode_debug_page/src/ui/logs_inspector/widgets/labeled_dropdo
 import 'package:leancode_debug_page/src/ui/typography.dart';
 import 'package:logging/logging.dart';
 
-enum LogSearchType { loggerName, logMessage, all }
+enum LogSearchType() {
+  loggerName,
+  logMessage,
+  all,
+}
 
-class LoggerTabFiltersMenu extends StatefulWidget {
-  const LoggerTabFiltersMenu({super.key, required this._controller});
-
-  final DebugPageController _controller;
-
+class const LoggerTabFiltersMenu({
+  super.key,
+  required final DebugPageController _controller,
+}) extends StatefulWidget {
   @override
   State<LoggerTabFiltersMenu> createState() => _LoggerTabFiltersMenuState();
 }
 
-class _LoggerTabFiltersMenuState extends State<LoggerTabFiltersMenu> {
+class _LoggerTabFiltersMenuState() extends State<LoggerTabFiltersMenu> {
   Level? logLevel;
   LogSearchType searchType = LogSearchType.all;
   String searchPhrase = '';

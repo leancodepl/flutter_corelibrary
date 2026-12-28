@@ -7,11 +7,10 @@ import 'package:leancode_debug_page/src/ui/logs_inspector/widgets/share_button.d
 import 'package:material_ui/material_ui.dart';
 import 'package:share_plus/share_plus.dart';
 
-class LogsInspectorShareButton extends StatelessWidget {
-  const LogsInspectorShareButton({super.key, required this._controller});
-
-  final DebugPageController _controller;
-
+class const LogsInspectorShareButton({
+  super.key,
+  required final DebugPageController _controller,
+}) extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return ShareButton(

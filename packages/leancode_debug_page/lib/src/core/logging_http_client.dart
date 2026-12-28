@@ -5,13 +5,12 @@ import 'package:leancode_debug_page/src/models/log_gatherer.dart';
 import 'package:leancode_debug_page/src/models/request_log_record.dart';
 import 'package:rxdart/rxdart.dart';
 
-class LoggingHttpClient extends http.BaseClient
+class LoggingHttpClient({http.Client? client})
+    extends http.BaseClient
     implements LogGatherer<RequestLogRecord> {
-  LoggingHttpClient({http.Client? client})
-    : _httpClient = client ?? http.Client(),
-      _logsController = BehaviorSubject.seeded([]);
+  this : _logsController = BehaviorSubject.seeded([]);
 
-  final http.Client _httpClient;
+  final http.Client _httpClient = client ?? http.Client();
   final BehaviorSubject<List<RequestLogRecord>> _logsController;
 
   @override
