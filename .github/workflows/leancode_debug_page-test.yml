@@ -14,7 +14,7 @@ on:
 
 jobs:
   test:
-    name: Flutter ${{ matrix.channel }}${{ matrix.version }}
+    name: Flutter ${{ matrix.version }}
 
     runs-on: ubuntu-latest
 
@@ -23,7 +23,7 @@ jobs:
       matrix:
         include:
           - version: '3.47.x'
-          - channel: 'stable'
+          - version: '3.50.x'
 
     defaults:
       run:
@@ -36,7 +36,6 @@ jobs:
       - name: Set up Flutter
         uses: subosito/flutter-action@v2.24.0
         with:
-          channel: ${{ matrix.channel }}
           flutter-version: ${{ matrix.version }}
           cache: true
 
@@ -49,7 +48,7 @@ jobs:
       - name: Run leancode_lint rules
         # `flutter analyze` finishes before the leancode_lint plugin reports, and so does `dart analyze`
         # when it covers more than one analysis context (https://github.com/dart-lang/sdk/issues/63787).
-        # On Flutter 3.47 the plugin's results are still missed, so only the stable job enforces them.
+        # On Flutter 3.47 the plugin's results are still missed, so only the 3.50 job enforces them.
         run: |
           dart analyze --fatal-infos lib
           dart analyze --fatal-infos test

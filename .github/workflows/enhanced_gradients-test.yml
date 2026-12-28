@@ -17,7 +17,7 @@ on:
 
 jobs:
   test:
-    name: Flutter ${{ matrix.channel }}${{ matrix.version }}
+    name: Flutter ${{ matrix.version }}
 
     runs-on: ubuntu-latest
 
@@ -26,7 +26,6 @@ jobs:
       matrix:
         include:
           - version: "3.27.x"
-          - channel: "stable"
 
     defaults:
       run:
@@ -39,7 +38,6 @@ jobs:
       - name: Set up Flutter
         uses: subosito/flutter-action@v2.24.0
         with:
-          channel: ${{ matrix.channel }}
           flutter-version: ${{ matrix.version }}
           cache: true
 
