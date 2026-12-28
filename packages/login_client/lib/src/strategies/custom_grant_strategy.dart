@@ -13,11 +13,10 @@
 // limitations under the License.
 
 import 'package:http/http.dart' as http;
+import 'package:login_client/src/oauth2/custom_grant.dart';
+import 'package:login_client/src/oauth_settings.dart';
+import 'package:login_client/src/strategies/authorization_strategy.dart';
 import 'package:oauth2/oauth2.dart' as oauth2;
-
-import '../oauth2/custom_grant.dart';
-import '../oauth_settings.dart';
-import 'authorization_strategy.dart';
 
 /// An [AuthorizationStrategy] that authorizes using a custom grant with
 /// a customized token field.

@@ -1,17 +1,16 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
-class ShareButton extends StatelessWidget {
-  const ShareButton({
-    super.key,
-    required this.onPressed,
-  });
-
-  final VoidCallback onPressed;
-
+class const ShareButton({
+  super.key,
+  required final void Function(Rect sharePositionOrigin) onPressed,
+}) extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return FloatingActionButton(
-      onPressed: onPressed,
+      onPressed: () {
+        final box = context.findRenderObject()! as RenderBox;
+        onPressed(box.localToGlobal(Offset.zero) & box.size);
+      },
       child: const Icon(Icons.share),
     );
   }

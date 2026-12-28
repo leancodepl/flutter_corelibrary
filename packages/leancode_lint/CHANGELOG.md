@@ -1,3 +1,127 @@
+# Unreleased
+
+- Add new opt-in accessibility lints. They are disabled by default.
+  - [`localized_semantics_label`](https://github.com/leancodepl/flutter_corelibrary/tree/master/packages/leancode_lint#localized_semantics_label), which reports a string literal with hardcoded text passed as screen reader text (`semanticsLabel`, `semanticLabel`, `imageSemanticLabel`, and the text arguments of `Semantics`).
+  - [`icon_only_button_requires_label`](https://github.com/leancodepl/flutter_corelibrary/tree/master/packages/leancode_lint#icon_only_button_requires_label), which reports an `Icon` without a `semanticLabel` that is the only content of an `IconButton` or `FloatingActionButton` without a `tooltip`, or of an `InkWell`, `InkResponse` or `GestureDetector`.
+  - [`hint_overrides_require_hint`](https://github.com/leancodepl/flutter_corelibrary/tree/master/packages/leancode_lint#hint_overrides_require_hint), which reports `onTapHint` or `onLongPressHint` on `Semantics`, and `hintOverrides` on `SemanticsProperties`, without a `hint`. iOS ignores hint overrides, so VoiceOver users would get no hint.
+  - [`avoid_empty_semantics_label`](https://github.com/leancodepl/flutter_corelibrary/tree/master/packages/leancode_lint#avoid_empty_semantics_label), which reports an empty string passed as a label for screen readers (`semanticsLabel`, `semanticLabel`, `imageSemanticLabel`, and the `label` of `Semantics`). On an `Image` it leaves an empty stop for screen readers, elsewhere it hides text unclearly or does nothing.
+- Fix [`prefer_dot_shorthand`](https://github.com/leancodepl/flutter_corelibrary/tree/master/packages/leancode_lint#prefer_dot_shorthand) not reporting the right operand of an operator other than `==`, `!=` and `??`, such as `Version.parse(s)` in `version < Version.parse(s)`.
+
+# 28.0.0
+
+- Add new custom lints:
+  - [`avoid_shadowed_extension_members`](https://github.com/leancodepl/flutter_corelibrary/tree/master/packages/leancode_lint#avoid_shadowed_extension_members), which reports an extension member that an instance member of the extension's `on` type shadows: the instance member always wins, so the extension member is only reachable through an explicit extension override.
+  - [`prefer_dot_shorthand`](https://github.com/leancodepl/flutter_corelibrary/tree/master/packages/leancode_lint#prefer_dot_shorthand), which reports a static member, enum value or constructor written with its type name when the context type already determines it, and offers a quick fix. It is disabled by default. The kinds of members it reports can be configured via `LeanCodeLintConfig.preferDotShorthand`.
+  - [`cognitive_complexity`](https://github.com/leancodepl/flutter_corelibrary/tree/master/packages/leancode_lint#cognitive_complexity), which reports functions whose cognitive complexity is over a configurable maximum (15 by default). It is disabled by default.
+- The "convert record into nominal type" assist now shapes the generated class after the lints enabled for the file, so that the result doesn't trip [`use_primary_constructors`](https://dart.dev/tools/linter-rules/use_primary_constructors), [`use_declaring_parameters`](https://dart.dev/tools/linter-rules/use_declaring_parameters), [`empty_container_bodies`](https://dart.dev/tools/linter-rules/empty_container_bodies) or [`unnecessary_type_name_in_constructor`](https://dart.dev/tools/linter-rules/unnecessary_type_name_in_constructor).
+- Require `analyzer: '>=13.1.0 <15.0.0'`
+- Fix [`use_design_system_item`](https://github.com/leancodepl/flutter_corelibrary/tree/master/packages/leancode_lint#use_design_system_item) not reporting forbidden items used via dot shorthands (e.g. `.new()`, `.fromARGB()`, `.staticMember`).
+- Fix [`use_design_system_item`](https://github.com/leancodepl/flutter_corelibrary/tree/master/packages/leancode_lint#use_design_system_item) reporting forbidden items twice when accessed through an import prefix (e.g. `m.Colors.red`).
+
+# 27.0.0
+
+- Support Dart 3.13
+- Enable the following lints:
+  - [`async_return_with_no_await`](https://dart.dev/tools/linter-rules/async_return_with_no_await)
+  - [`empty_container_bodies`](https://dart.dev/tools/linter-rules/empty_container_bodies)
+  - [`initialize_in_field_declaration`](https://dart.dev/tools/linter-rules/initialize_in_field_declaration)
+  - [`unnecessary_const_in_enum_constructor`](https://dart.dev/tools/linter-rules/unnecessary_const_in_enum_constructor)
+  - [`unnecessary_primary_constructor_body`](https://dart.dev/tools/linter-rules/unnecessary_primary_constructor_body)
+  - [`unnecessary_type_name_in_constructor`](https://dart.dev/tools/linter-rules/unnecessary_type_name_in_constructor)
+  - [`use_declaring_parameters`](https://dart.dev/tools/linter-rules/use_declaring_parameters)
+  - [`use_primary_constructors`](https://dart.dev/tools/linter-rules/use_primary_constructors)
+- Remove deprecated lints:
+  - [`avoid_private_typedef_functions`](https://dart.dev/tools/linter-rules/avoid_private_typedef_functions)
+  - [`one_member_abstracts`](https://dart.dev/tools/linter-rules/one_member_abstracts)
+  - [`unnecessary_await_in_return`](https://dart.dev/tools/linter-rules/unnecessary_await_in_return)
+
+# 26.3.0
+
+- Update [`avoid_context_read_in_build`](https://github.com/leancodepl/flutter_corelibrary/tree/master/packages/leancode_lint#avoid_context_read_in_build) to exempt `BuildContext`-taking closures that don't return a `Widget` (e.g. a provider's `create`), since they run once rather than on every rebuild.
+- Support Dart 3.13 primary constructors:
+  - [`missing_equatable_props`](https://github.com/leancodepl/flutter_corelibrary/tree/master/packages/leancode_lint#missing_equatable_props) now requires fields declared by a primary constructor's declaring parameters to be listed in `props`, and recognizes `super.props` as needed when the superclass declares its fields in a primary constructor.
+  - [`constructor_parameters_and_fields_should_have_the_same_order`](https://github.com/leancodepl/flutter_corelibrary/tree/master/packages/leancode_lint#constructor_parameters_and_fields_should_have_the_same_order) now treats fields declared by a primary constructor as coming before the fields declared in the class body.
+  - [`avoid_build_context_in_blocs`](https://github.com/leancodepl/flutter_corelibrary/tree/master/packages/leancode_lint#avoid_build_context_in_blocs) now reports `BuildContext` parameters declared in a Bloc/Cubit's primary constructor.
+  - [`prefer_abstract_final_class`](https://github.com/leancodepl/flutter_corelibrary/tree/master/packages/leancode_lint#prefer_abstract_final_class) now recognizes a private `._()` primary constructor as an instantiation guard, and its fix removes it from the class header.
+  - The "convert to a named formal parameter" assist now preserves the parameter's own declaration (e.g. a primary constructor's declaring `final int x` or a `super.x` parameter) instead of always producing `this.`-prefixed parameters.
+
+# 26.2.0
+
+- Update [`prefer_equatable_mixin`](https://github.com/leancodepl/flutter_corelibrary/tree/master/packages/leancode_lint#prefer_equatable_mixin) to suggest mixing in `Equatable` directly when the linted package depends on `equatable` 2.1.0 or higher, where `EquatableMixin` is deprecated.
+- Update [`missing_equatable_props`](https://github.com/leancodepl/flutter_corelibrary/tree/master/packages/leancode_lint#missing_equatable_props) to not report a missing `super.props` when the superclass chain declares no fields, and so its `props` is empty.
+
+# 26.1.0
+
+- Require `analyzer: '>=13.0.0 <15.0.0'`
+
+# 26.0.0
+
+- Add new custom lints:
+  - [`avoid_direct_collection_equality_checks`](https://github.com/leancodepl/flutter_corelibrary/tree/master/packages/leancode_lint#avoid_direct_collection_equality_checks)
+  - [`avoid_context_read_in_build`](https://github.com/leancodepl/flutter_corelibrary/tree/master/packages/leancode_lint#avoid_context_read_in_build)
+  - [`avoid_build_context_in_blocs`](https://github.com/leancodepl/flutter_corelibrary/tree/master/packages/leancode_lint#avoid_build_context_in_blocs)
+
+# 25.0.0
+
+- Add new custom lint [`prefer_abstract_final_class`](https://github.com/leancodepl/flutter_corelibrary/tree/master/packages/leancode_lint#prefer_abstract_final_class)
+
+# 24.0.0
+
+- Add new custom lints:
+  - [`avoid_catch_error`](https://github.com/leancodepl/flutter_corelibrary/tree/master/packages/leancode_lint#avoid_catch_error)
+  - [`missing_equatable_props`](https://github.com/leancodepl/flutter_corelibrary/tree/master/packages/leancode_lint#missing_equatable_props)
+  - [`never_discard_build_context`](https://github.com/leancodepl/flutter_corelibrary/tree/master/packages/leancode_lint#never_discard_build_context)
+- Replace usages of members deprecated in the analyzer.
+
+# 23.0.0
+
+- **Breaking:** Require `analyzer` ^13.0.0.
+
+# 22.0.1
+
+- Fix false positive in `bloc_related_class_naming` when using generics.
+
+# 22.0.0
+
+- Add new custom lints:
+  - [`prefer_equatable_mixin`](https://github.com/leancodepl/flutter_corelibrary/tree/master/packages/leancode_lint#prefer_equatable_mixin)
+  - [`bloc_related_class_naming`](https://github.com/leancodepl/flutter_corelibrary/tree/master/packages/leancode_lint#bloc_related_class_naming)
+  - [`bloc_subclasses_naming`](https://github.com/leancodepl/flutter_corelibrary/tree/master/packages/leancode_lint#bloc_subclasses_naming)
+- Enable the following lints:
+  - [`always_use_package_imports`](https://dart.dev/tools/linter-rules/always_use_package_imports)
+
+# 21.0.0
+
+- Support Flutter 3.41 and Dart 3.11
+- Enable the following lints:
+  - [`simplify_variable_pattern`](https://dart.dev/tools/linter-rules/simplify_variable_pattern)
+  - [`no_literal_bool_comparisons`](https://dart.dev/tools/linter-rules/no_literal_bool_comparisons)
+- Remove deprecated lints:
+  - [`avoid_null_checks_in_equality_operators`](https://dart.dev/tools/linter-rules/avoid_null_checks_in_equality_operators)
+  - [`prefer_final_parameters`](https://dart.dev/tools/linter-rules/prefer_final_parameters)
+  - [`use_if_null_to_convert_nulls_to_bools`](https://dart.dev/tools/linter-rules/use_if_null_to_convert_nulls_to_bools)
+
+# 20.0.2
+
+- Fix: Support entries with spaces in `use_design_system_item`.
+
+# 20.0.1
+
+- Add the `example/` directory with default and custom configuration examples.
+
+# 20.0.0
+
+- **Breaking:** Migrate from custom_lint to the analysis server plugin.
+  See the [README](https://github.com/leancodepl/flutter_corelibrary/tree/master/packages/leancode_lint) for instructions on how to use the plugin.
+- **Breaking:** Require `analyzer` ^10.0.0.
+- **Breaking:** Require Dart 3.10.
+- Add configurable names for the `catch_parameter_names` rule. Defaults remain `err` and `st`.
+- Move implementation files into the `src` directory.
+
+# 19.0.1
+
+- fix: Make `prefer_center_over_align` not crash in non-Flutter packages.
+
 # 19.0.0
 
 - Support `analyzer` 8.1.0
@@ -36,7 +160,7 @@
 - Remove the following lints which have been removed from Dart:
   - [`package_api_docs`](https://dart.dev/tools/linter-rules/package_api_docs)
   - [`unsafe_html`](https://dart.dev/tools/linter-rules/unsafe_html)
-- Disable the [`require_trailing_commas`](https://dart.dev/tools/linter-rules/require_trailing_commas) lint as it conflicts with Dart 3.7 formatter (https://github.com/dart-lang/sdk/issues/60119).
+- Disable the [`require_trailing_commas`](https://dart.dev/tools/linter-rules/require_trailing_commas) lint as it conflicts with Dart 3.7 formatter (<https://github.com/dart-lang/sdk/issues/60119>).
 
 # 15.1.0
 

@@ -2,7 +2,6 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:cqrs/cqrs.dart';
-
 import 'package:http/http.dart';
 import 'package:logging/logging.dart';
 import 'package:mocktail/mocktail.dart';
@@ -23,9 +22,11 @@ void main() {
 
     setUpAll(() {
       registerFallbackValue(Uri());
-      registerFallbackValue(const QuerySuccess<bool?>(true));
       registerFallbackValue(
-        Future.value(const QuerySuccess<bool?>(true)),
+        const QuerySuccess<bool?>(true, rawBody: 'true'),
+      );
+      registerFallbackValue(
+        Future.value(const QuerySuccess<bool?>(true, rawBody: 'true')),
       );
       registerFallbackValue(const CommandSuccess());
       registerFallbackValue(
@@ -101,7 +102,7 @@ void main() {
           headers: {'X-Test': 'foobar'},
         );
 
-        expect(result, const QuerySuccess<bool?>(true));
+        expect(result, const QuerySuccess<bool?>(true, rawBody: 'true'));
 
         verify(
           () => client.post(
@@ -130,7 +131,7 @@ void main() {
 
         final result = await cqrs.get(ExampleQuery());
 
-        expect(result, const QuerySuccess<bool?>(null));
+        expect(result, const QuerySuccess<bool?>(null, rawBody: 'null'));
       });
 
       test(
@@ -731,7 +732,7 @@ void mockCqrsMiddlewareQueryResult(
   when(
     () => middleware.handleQueryResult(result),
   ).thenAnswer(
-    (_) async => Future.value(result),
+    (_) async => result,
   );
 }
 
@@ -742,7 +743,7 @@ void mockCqrsMiddlewareCommandResult(
   when(
     () => middleware.handleCommandResult(result),
   ).thenAnswer(
-    (_) async => Future.value(result),
+    (_) async => result,
   );
 }
 
@@ -753,7 +754,7 @@ void mockCqrsMiddlewareOperationResult(
   when(
     () => middleware.handleOperationResult(result),
   ).thenAnswer(
-    (_) async => Future.value(result),
+    (_) async => result,
   );
 }
 

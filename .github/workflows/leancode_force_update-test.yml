@@ -3,36 +3,37 @@ name: leancode_force_update test
 on:
   push:
     branches: [master]
-    tags-ignore: ['leancode_force_update-v*']
     paths:
       - 'packages/leancode_force_update/**'
+      - '.github/workflows/leancode_force_update-test.yml'
   pull_request:
     branches: [master]
     paths:
       - 'packages/leancode_force_update/**'
+      - '.github/workflows/leancode_force_update-test.yml'
 
 jobs:
   test:
-    name: Flutter ${{ matrix.channel }}${{ matrix.version }}
+    name: Flutter ${{ matrix.version }}
 
     runs-on: ubuntu-latest
+
     strategy:
       fail-fast: false
       matrix:
         include:
-          - version: 3.32.x
+          - version: 3.44.x
     defaults:
       run:
         working-directory: packages/leancode_force_update
 
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7.0.1
 
       - name: Setup Flutter
-        uses: subosito/flutter-action@v2
+        uses: subosito/flutter-action@v2.24.0
         with:
-          channel: ${{ matrix.channel }}
           flutter-version: ${{ matrix.version }}
           cache: true
 
@@ -45,9 +46,33 @@ jobs:
       - name: Run analyzer
         run: flutter analyze
 
+      - name: Run leancode_lint rules
+        # Our own rules are only sure to report on Dart 3.14 / Flutter 3.50 or newer, see leancode_debug_page-test.yml.
+        run: |
+          dart analyze --fatal-infos lib
+          dart analyze --fatal-infos test
+
       - name: Run tests
         run: flutter test
 
       - name: Dry run pub publish
         # We don't want it to fail the CI, it's just to see how would `pub publish` behave.
         run: flutter pub publish --dry-run || true
+
+  pana-score:
+    name: pana score
+    runs-on: ubuntu-latest
+
+    permissions:
+      contents: read
+      statuses: write
+
+    steps:
+      - name: Clone repository
+        uses: actions/checkout@v7.0.1
+
+      - name: Score with pana
+        continue-on-error: true
+        uses: leancodepl/mobile-tools/.github/actions/pana-score@pana-score-v1.3
+        with:
+          path: packages/leancode_force_update

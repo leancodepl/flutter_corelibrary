@@ -12,14 +12,13 @@
 // See the License for the specific language governing permissions and
 // limitations under the License.
 
+import 'package:cqrs/src/cqrs_error.dart';
+import 'package:cqrs/src/validation_error.dart';
 import 'package:equatable/equatable.dart';
-
-import 'cqrs_error.dart';
-import 'validation_error.dart';
 
 /// Generic result for CQRS query result. Can be either [QuerySuccess]
 /// or [QueryFailure].
-sealed class QueryResult<T> extends Equatable {
+sealed class QueryResult<T> with Equatable {
   /// Creates a [QueryResult] class.
   const QueryResult();
 
@@ -33,13 +32,16 @@ sealed class QueryResult<T> extends Equatable {
 /// Generic class which represents a result of succesful query execution.
 final class QuerySuccess<T> extends QueryResult<T> {
   /// Creates a [QuerySuccess] class.
-  const QuerySuccess(this.data);
+  const QuerySuccess(this.data, {this.rawBody});
 
   /// Data of type [T] returned from query execution.
   final T data;
 
+  /// Raw body received in query response.
+  final String? rawBody;
+
   @override
-  List<Object?> get props => [data];
+  List<Object?> get props => [data, rawBody];
 }
 
 /// Generic class which represents a result of unsuccesful query execution.
@@ -56,7 +58,7 @@ final class QueryFailure<T> extends QueryResult<T> {
 
 /// Result class for CQRS command result. Can be either [CommandSuccess]
 /// or [CommandFailure].
-sealed class CommandResult extends Equatable {
+sealed class CommandResult with Equatable {
   /// Creates a [CommandResult] class.
   const CommandResult();
 
@@ -114,7 +116,7 @@ final class CommandFailure extends CommandResult {
 
 /// Generic result for CQRS operation result. Can be either [OperationSuccess]
 /// or [OperationFailure].
-sealed class OperationResult<T> extends Equatable {
+sealed class OperationResult<T> with Equatable {
   /// Creates a [OperationResult] class.
   const OperationResult();
 

@@ -4,8 +4,8 @@ import 'package:leancode_force_update/leancode_force_update.dart';
 class ForceUpdateScreen extends StatelessWidget {
   const ForceUpdateScreen({
     super.key,
-    required ForceUpdateController forceUpdateController,
-  }) : _forceUpdateController = forceUpdateController;
+    required this._forceUpdateController,
+  });
 
   final ForceUpdateController _forceUpdateController;
 
@@ -16,10 +16,7 @@ class ForceUpdateScreen extends StatelessWidget {
         body: SafeArea(
           child: DefaultTextStyle(
             textAlign: TextAlign.center,
-            style: const TextStyle(
-              fontSize: 16,
-              color: Colors.black,
-            ),
+            style: const TextStyle(fontSize: 16, color: Colors.black),
             child: Center(
               child: SingleChildScrollView(
                 padding: const EdgeInsets.all(24),

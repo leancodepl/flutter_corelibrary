@@ -19,21 +19,17 @@ class UsePostFrameEffectTestWidget extends HookWidget {
   }
 }
 
-class UsePostFrameEffectWithNullKeysTestWidget extends HookWidget {
-  const UsePostFrameEffectWithNullKeysTestWidget({super.key});
+class CountingTestWidget extends HookWidget {
+  const CountingTestWidget({super.key, required this.effect, this.keys});
+
+  final VoidCallback effect;
+  final List<Object?>? keys;
 
   @override
   Widget build(BuildContext context) {
-    final called = useState(false);
+    usePostFrameEffect(effect, keys: keys);
 
-    usePostFrameEffect(
-      () => called.value = true,
-      keys: null,
-    );
-
-    return MaterialApp(
-      home: Text(called.value.toString()),
-    );
+    return const SizedBox();
   }
 }
 
@@ -48,14 +44,27 @@ void main() {
     expect(find.text('true'), findsOneWidget);
   });
 
-  testWidgets('accepts null keys parameter', (tester) async {
-    await tester.pumpWidget(const UsePostFrameEffectWithNullKeysTestWidget());
+  testWidgets('effect gets called after every build when keys are null',
+      (tester) async {
+    var calls = 0;
 
-    expect(find.text('true'), findsNothing);
+    for (var build = 1; build <= 3; build++) {
+      // A new widget instance, so that each pump rebuilds it.
+      await tester.pumpWidget(CountingTestWidget(effect: () => calls++));
+      expect(calls, build);
+    }
+  });
 
-    tester.binding.scheduleWarmUpFrame();
+  testWidgets('effect gets called once when keys do not change',
+      (tester) async {
+    var calls = 0;
 
-    expect(find.text('true'), findsOneWidget);
+    for (var build = 1; build <= 3; build++) {
+      await tester.pumpWidget(
+        CountingTestWidget(effect: () => calls++, keys: const []),
+      );
+    }
+
+    expect(calls, 1);
   });
 }
-

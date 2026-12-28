@@ -1,6 +1,14 @@
+# 0.1.3
+
+- Make the `keys` parameter of `usePostFrameEffect` nullable. Pass `null` to run the effect after every build.
+
 # 0.1.2
 
-- Make `usePostFrameEffect` `keys` parameter nullable to allow effect to run on every build.
+- Bump `custom_lint` dev dependency to `0.8.1`.
+- Bump `flutter_hooks` dependency to `0.21.3`.
+- Bump `leancode_lint` dev dependency to `>=19.0.0`.
+- Bump minimum Dart version to 3.9.
+- Bump minimum Flutter version to 3.35.0.
 
 # 0.1.1
 

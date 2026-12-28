@@ -1,14 +1,10 @@
-import 'package:flutter/material.dart';
 import 'package:leancode_debug_page/leancode_debug_page.dart';
+import 'package:material_ui/material_ui.dart';
 
-class DebugPageButton extends StatelessWidget {
-  const DebugPageButton({
-    super.key,
-    required DebugPageController controller,
-  }) : _controller = controller;
-
-  final DebugPageController _controller;
-
+class const DebugPageButton({
+  super.key,
+  required final DebugPageController _controller,
+}) extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Directionality(
@@ -31,20 +27,14 @@ class DebugPageButton extends StatelessWidget {
   }
 }
 
-class _DraggableFloatingButton extends StatefulWidget {
-  const _DraggableFloatingButton({
-    required DebugPageController controller,
-  }) : _controller = controller;
-
-  final DebugPageController _controller;
-
+class const _DraggableFloatingButton({
+  required final DebugPageController _controller,
+}) extends StatefulWidget {
   @override
   State<StatefulWidget> createState() => _DraggableFloatingButtonState();
 }
 
-class _DraggableFloatingButtonState extends State<_DraggableFloatingButton> {
-  _DraggableFloatingButtonState();
-
+class _DraggableFloatingButtonState() extends State<_DraggableFloatingButton> {
   Alignment _alignment = Alignment.bottomRight;
 
   @override
@@ -52,16 +42,17 @@ class _DraggableFloatingButtonState extends State<_DraggableFloatingButton> {
     final Size(:height, :width) = MediaQuery.sizeOf(context);
     final horizontalCenter = width / 2;
     final verticalCenter = height / 2;
+    final colorScheme = Theme.of(context).colorScheme;
 
     final floatingActionButton = GestureDetector(
       onTap: () => widget._controller.open(),
       child: Container(
         padding: const EdgeInsets.all(16),
         decoration: BoxDecoration(
-          color: Theme.of(context).colorScheme.primaryContainer,
+          color: colorScheme.primaryContainer,
           borderRadius: BorderRadius.circular(16),
         ),
-        child: const Icon(Icons.bug_report),
+        child: Icon(Icons.bug_report, color: colorScheme.onPrimaryContainer),
       ),
     );
 

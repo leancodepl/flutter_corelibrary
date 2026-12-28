@@ -1,15 +1,10 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
-class SearchField extends StatelessWidget {
-  const SearchField({
-    super.key,
-    required this.initialPhrase,
-    required this.onChanged,
-  });
-
-  final String initialPhrase;
-  final ValueChanged<String> onChanged;
-
+class const SearchField({
+  super.key,
+  required final String initialPhrase,
+  required final ValueChanged<String> onChanged,
+}) extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return TextFormField(
