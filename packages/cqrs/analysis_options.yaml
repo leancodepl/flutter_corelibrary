@@ -1,8 +1,9 @@
 include: package:leancode_lint/analysis_options_package.yaml
 
 analyzer:
-  plugins:
-    - custom_lint
   exclude:
     - test/.test_coverage.dart
     - test/*.mocks.dart
+
+plugins:
+  leancode_lint: ^26.0.0

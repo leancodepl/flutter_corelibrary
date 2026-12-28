@@ -12,8 +12,8 @@
 // See the License for the specific language governing permissions and
 // limitations under the License.
 
-import 'transport_types.dart';
-import 'validation_error.dart';
+import 'package:cqrs/src/transport_types.dart';
+import 'package:cqrs/src/validation_error.dart';
 
 /// The result of running a [Command].
 class CommandResponse {

@@ -732,7 +732,7 @@ void mockCqrsMiddlewareQueryResult(
   when(
     () => middleware.handleQueryResult(result),
   ).thenAnswer(
-    (_) async => Future.value(result),
+    (_) async => result,
   );
 }
 
@@ -743,7 +743,7 @@ void mockCqrsMiddlewareCommandResult(
   when(
     () => middleware.handleCommandResult(result),
   ).thenAnswer(
-    (_) async => Future.value(result),
+    (_) async => result,
   );
 }
 
@@ -754,7 +754,7 @@ void mockCqrsMiddlewareOperationResult(
   when(
     () => middleware.handleOperationResult(result),
   ).thenAnswer(
-    (_) async => Future.value(result),
+    (_) async => result,
   );
 }
 
