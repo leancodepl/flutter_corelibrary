@@ -33,7 +33,7 @@ class DebugPageController({
   /// The key of the navigator that the debug page is pushed to.
   required final GlobalKey<NavigatorState> navigatorKey,
 }) {
-  this : loggerListener = LoggerListener() {
+  this {
     requestsFilters = ValueNotifier([]);
     _sourceRequestsStreamSubscription = loggingHttpClient.logStream.listen(
       _updateRequestsStream,
@@ -67,7 +67,7 @@ class DebugPageController({
   /// Whether the debug page is currently open.
   ValueListenable<bool> get isOpen => _isOpen;
 
-  final LoggerListener loggerListener;
+  final loggerListener = LoggerListener();
   ShakeDetector? _shakeDetector;
 
   late ValueNotifier<List<Filter<RequestLogRecord>>> requestsFilters;
