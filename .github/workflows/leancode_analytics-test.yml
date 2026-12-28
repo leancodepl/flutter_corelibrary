@@ -47,7 +47,7 @@ jobs:
         run: flutter analyze
 
       - name: Run leancode_lint rules
-        # Our own rules only report on Dart 3.14 / Flutter 3.50 or newer, see leancode_debug_page-test.yml.
+        # Our own rules are only sure to report on Dart 3.14 / Flutter 3.50 or newer, see leancode_debug_page-test.yml.
         run: |
           dart analyze --fatal-infos lib
           dart analyze --fatal-infos test
