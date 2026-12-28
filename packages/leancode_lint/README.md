@@ -1277,19 +1277,38 @@ even though the context type is the same type, so the type name is redundant.
 
 The rule determines the context type from where the expression appears:
 
-- an argument, using the parameter's type
-- a variable initializer, a default value, or an assignment
-- a `return` statement or `=>` body, using the declared return type
-- the right operand of `==` or `!=`
-- a constant pattern
-- a branch of `??`, `?:`, or a switch expression
+- an argument of an invocation, `super(...)`, `this(...)`, an enum value, or
+  an extension override, and an index (`map[Key.a]`); when the parameter's
+  type comes from a type argument that is inferred, only if the context type
+  determines it (`Style s = await Future.value(Style.plain)`)
+- a variable initializer (including an overriding field without a type), a
+  field initializer in a constructor, a default value, and the right-hand side
+  of an assignment, a compound assignment (`+=`), or a pattern declaration
+- a `return` statement, `=>` body, `yield` or `yield*`, using the declared
+  return type, or for a function literal, the return type of its context type;
+  in an `async` function, `T` of a `Future<T>` or `FutureOr<T>` return type,
+  and in a generator, `T` of an `Iterable<T>` or `Stream<T>` return type
+- the right operand of an operator, both operands of `??`, and the operands of
+  `!`, `&&` and `||`
+- a condition (`if`, `while`, `do`, `for`, `assert`, `?:`, `when`, and
+  collection `if`)
+- a constant pattern and a relational pattern
+- a branch of `?:` or a switch expression, a parenthesized expression, an
+  `await` operand, and the target of a cascade
+- a field of a record literal with a record context type (but not
+  `FutureOr` of a record type, such as an `async` function returning
+  `Future<(Style, int)>`)
 - an element of a list, set, or map literal with explicit type arguments or a
-  context type
+  context type, including inside `if`, `for`, `?` and spreads, and the
+  iterable of a `for`-`in` or `await for` loop with a typed loop variable
+- the start of a selector chain, using the context type of the whole chain
+  (`Duration.zero.abs()`)
 
 Explicit type arguments are only removed when they are the same as the context
-type's. Arguments of annotations are not reported, because some tools (for
-example `package:test`) parse annotations themselves and do not support dot
-shorthands.
+type's, and never at the start of a selector chain, which is inferred without
+the context type. Nothing inside annotations is reported, because some tools
+(for example `package:test`) parse annotations themselves and do not support
+dot shorthands.
 
 The `Replace with a dot shorthand` quick fix removes the type name, or replaces
 it with `.new` for an unnamed constructor.
