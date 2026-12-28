@@ -19,7 +19,7 @@ class DebugPageController({
   required final LoggingHttpClient loggingHttpClient,
   required final GlobalKey<NavigatorState> navigatorKey,
 }) {
-  this : loggerListener = LoggerListener() {
+  this {
     requestsFilters = ValueNotifier([]);
     _sourceRequestsStreamSubscription = loggingHttpClient.logStream.listen(
       _updateRequestsStream,
@@ -49,7 +49,7 @@ class DebugPageController({
   final _isOpen = ValueNotifier(false);
   ValueListenable<bool> get isOpen => _isOpen;
 
-  final LoggerListener loggerListener;
+  final loggerListener = LoggerListener();
   ShakeDetector? _shakeDetector;
 
   late ValueNotifier<List<Filter<RequestLogRecord>>> requestsFilters;

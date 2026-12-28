@@ -8,10 +8,8 @@ import 'package:rxdart/rxdart.dart';
 class LoggingHttpClient({http.Client? client})
     extends http.BaseClient
     implements LogGatherer<RequestLogRecord> {
-  this : _logsController = BehaviorSubject.seeded([]);
-
   final http.Client _httpClient = client ?? http.Client();
-  final BehaviorSubject<List<RequestLogRecord>> _logsController;
+  final _logsController = BehaviorSubject<List<RequestLogRecord>>.seeded([]);
 
   @override
   Stream<List<RequestLogRecord>> get logStream => _logsController.stream;
