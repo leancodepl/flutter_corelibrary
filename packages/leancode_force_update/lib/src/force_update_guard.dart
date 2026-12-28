@@ -136,7 +136,7 @@ class _ForceUpdateGuardState extends State<ForceUpdateGuard>
       if (widget._actuallyUseAndroidSystemUI) {
         await InAppUpdate.checkForUpdate();
         await InAppUpdate.startFlexibleUpdate();
-        return InAppUpdate.completeFlexibleUpdate();
+        await InAppUpdate.completeFlexibleUpdate();
       } else {
         widget.controller._suggest.value = true;
       }

@@ -11,7 +11,7 @@ environment:
   flutter: ">=3.13.0"
 
 dependencies:
-  equatable: ">=2.0.5 <4.0.0"
+  equatable: ">=2.1.0 <4.0.0"
   flutter:
     sdk: flutter
   logging: ^1.2.0
