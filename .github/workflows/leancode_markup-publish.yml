@@ -25,12 +25,12 @@ jobs:
       - name: Setup Dart
         uses: dart-lang/setup-dart@v1.9.0
         with:
-          sdk: 3.3
+          sdk: '3.12'
 
       - name: Setup Flutter
         uses: subosito/flutter-action@v2.24.0
         with:
-          flutter-version: '3.19.x'
+          flutter-version: '3.44.x'
           cache: true
 
       - name: Publish and release

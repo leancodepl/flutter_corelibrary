@@ -25,7 +25,7 @@ jobs:
       - name: Setup Dart
         uses: dart-lang/setup-dart@v1.9.0
         with:
-          sdk: 3.3
+          sdk: 3.11
 
       - name: Publish and release
         uses: leancodepl/mobile-tools/.github/actions/pub-release@pub-release-v1

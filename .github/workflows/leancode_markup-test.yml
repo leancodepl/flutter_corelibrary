@@ -22,7 +22,7 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - version: '3.19.x'
+          - version: '3.44.x'
 
     defaults:
       run:
@@ -46,9 +46,13 @@ jobs:
         run: flutter pub get
 
       - name: Run analyzer
+        run: flutter analyze
+
+      - name: Run leancode_lint rules
+        # Our own rules only report on Dart 3.14 / Flutter 3.50 or newer, see leancode_debug_page-test.yml.
         run: |
-          flutter analyze
-          dart run custom_lint
+          dart analyze --fatal-infos lib
+          dart analyze --fatal-infos test
 
       - name: Run tests
         run: |
