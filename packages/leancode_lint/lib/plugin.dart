@@ -72,6 +72,13 @@ final class LeanCodeLintPlugin({
       ..registerWarningRule(
         CatchParameterNames(config: config.catchParameterNames),
       )
+      ..registerFixForRule(
+        CatchParameterNames.code,
+        ({required context}) => RenameCatchParameter(
+          context: context,
+          config: config.catchParameterNames,
+        ),
+      )
       ..registerWarningRule(AvoidCatchError())
       ..registerWarningRule(AvoidShadowedExtensionMembers())
       ..registerLintRule(
