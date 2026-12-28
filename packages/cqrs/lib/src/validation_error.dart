@@ -1,7 +1,7 @@
 import 'package:equatable/equatable.dart';
 
 /// A validation error.
-class ValidationError extends Equatable {
+class ValidationError with Equatable {
   /// Creates a [ValidationError] from [code], [message], and [propertyName].
   const ValidationError(this.code, this.message, this.propertyName);
 

@@ -192,6 +192,19 @@ Widget test(IconData icon) => Icon(icon, semanticLabel: 'Close');
     await assertNoDiagnosticsInFile(file.path);
   }
 
+  Future<void> test_patrol_test_directory_ignored() async {
+    final file = newFile(
+      '$testPackageRootPath/patrol_test/widget_test.dart',
+      '''
+import 'package:flutter/widgets.dart';
+
+Widget test(IconData icon) => Icon(icon, semanticLabel: 'Close');
+''',
+    );
+
+    await assertNoDiagnosticsInFile(file.path);
+  }
+
   Future<void> test_label_of_other_widgets_ignored() async {
     await assertNoDiagnostics('''
 class Chip {

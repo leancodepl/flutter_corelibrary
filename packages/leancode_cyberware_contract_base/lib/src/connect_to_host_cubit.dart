@@ -88,7 +88,7 @@ class ConnectToHostCubit<TRemoteMethods, THostMethods>
             emit(ConnectToHostStateError<THostMethods>(error));
         }
       }
-    } catch (err, _) {
+    } catch (err) {
       if (!isClosed) {
         emit(ConnectToHostStateError<THostMethods>(err));
       }
@@ -103,7 +103,7 @@ class ConnectToHostCubit<TRemoteMethods, THostMethods>
 }
 
 /// Base state for the host connection lifecycle.
-sealed class ConnectToHostState<THostMethods> with EquatableMixin {
+sealed class ConnectToHostState<THostMethods> with Equatable {
   const ConnectToHostState();
 }
 
