@@ -4,7 +4,7 @@ import 'package:analyzer/file_system/memory_file_system.dart';
 import 'package:analyzer/src/context/packages.dart';
 import 'package:analyzer/src/workspace/pub.dart';
 import 'package:analyzer/workspace/workspace.dart';
-import 'package:leancode_lint/src/helpers.dart';
+import 'package:leancode_lint/src/helpers/package_dependencies.dart';
 import 'package:test/test.dart';
 
 void main() {

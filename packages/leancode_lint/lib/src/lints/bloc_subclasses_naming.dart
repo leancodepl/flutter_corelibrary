@@ -6,7 +6,6 @@ import 'package:analyzer/dart/ast/visitor.dart';
 import 'package:analyzer/dart/element/element.dart';
 import 'package:analyzer/error/error.dart';
 import 'package:leancode_lint/src/bloc_utils.dart';
-import 'package:leancode_lint/src/type_checker.dart';
 
 /// Ensures that subclasses of a bloc state, event, or presentation event class
 /// are prefixed with the name of the base class.
@@ -44,8 +43,10 @@ class _Visitor(final AnalysisRule rule, final RuleContext context)
     final classes = node.declarations.whereType<ClassDeclaration>();
 
     // Collect the direct state/event/presentationEvent elements of every
-    // BLoC/Cubit in the compilation unit, paired with their name.
-    final blocRelatedBases = <({TypeChecker checker, String baseName})>[];
+    // BLoC/Cubit in the compilation unit, paired with their name. SDK types,
+    // such as `Object` or `Exception`, are not bases: unrelated classes extend
+    // or implement them.
+    final blocRelatedBases = <({InterfaceElement base, String baseName})>[];
 
     for (final declaration in classes) {
       final blocInfo = getBlocInfo(declaration);
@@ -54,14 +55,9 @@ class _Visitor(final AnalysisRule rule, final RuleContext context)
       }
 
       void register(TypeAnnotation? type) {
-        if (type case NamedType(
-          :final name,
-          :final InterfaceElement element?,
-        )) {
-          blocRelatedBases.add((
-            checker: .fromStatic(element.thisType),
-            baseName: name.lexeme,
-          ));
+        if (type case NamedType(:final name, :final InterfaceElement element?)
+            when !element.library.isInSdk) {
+          blocRelatedBases.add((base: element, baseName: name.lexeme));
         }
       }
 
@@ -74,30 +70,24 @@ class _Visitor(final AnalysisRule rule, final RuleContext context)
       return;
     }
 
-    // For each class, find the closest bloc-related ancestor (if any) and
-    // check that the class name is prefixed with that ancestor's name.
-    // Nested hierarchies are handled by TypeChecker.isSuperOf.
+    // Check that each class that descends from bloc-related bases is prefixed
+    // with the name of one of them. A class descends from a base it extends,
+    // implements or mixes in, at any depth, and can descend from several.
     for (final declaration in classes) {
       final element = declaration.declaredFragment?.element;
       if (element == null) {
         continue;
       }
 
-      for (final (:checker, :baseName) in blocRelatedBases) {
-        if (!checker.isSuperOf(element)) {
-          continue;
-        }
-
-        final className = declaration.namePart.typeName.lexeme;
-        if (!className.startsWith(baseName)) {
-          rule.reportAtToken(
-            declaration.namePart.typeName,
-            arguments: [baseName],
-          );
-        }
-
-        // A class can only descend from one bloc-related base.
-        break;
+      final baseNames = [
+        for (final (:base, :baseName) in blocRelatedBases)
+          if (element != base && element.thisType.asInstanceOf(base) != null)
+            baseName,
+      ];
+      final className = declaration.namePart.typeName;
+      if (baseNames.isNotEmpty &&
+          !baseNames.any((baseName) => className.lexeme.startsWith(baseName))) {
+        rule.reportAtToken(className, arguments: [baseNames.first]);
       }
     }
   }

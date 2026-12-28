@@ -63,7 +63,7 @@ bool isFutureResultUnused(Expression future) {
       (parent is AwaitExpression && parent.parent is ExpressionStatement);
 }
 
-const _duration = TypeChecker.fromUrl('dart:core#Duration');
+const _duration = TypeChecker.fromName('Duration', packageName: 'dart:core');
 
 /// Whether [expression] is written as a zero duration: `Duration.zero`, or a
 /// `Duration` constructor with no arguments or only zeros, such as

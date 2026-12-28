@@ -9,7 +9,7 @@ import 'package:analyzer/dart/element/element.dart';
 import 'package:analyzer/error/error.dart';
 import 'package:analyzer_plugin/utilities/change_builder/change_builder_core.dart';
 import 'package:analyzer_plugin/utilities/fixes/fixes.dart';
-import 'package:leancode_lint/src/helpers.dart';
+import 'package:leancode_lint/src/helpers/function_bodies.dart';
 import 'package:leancode_lint/src/type_checker.dart';
 import 'package:leancode_lint/src/utils.dart';
 

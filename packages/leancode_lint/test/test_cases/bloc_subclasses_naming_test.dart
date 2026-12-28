@@ -182,6 +182,60 @@ class MyBloc extends Bloc<MyEvent, MyState> {
 ''');
   }
 
+  Future<void> test_implementing_classes() async {
+    await assertDiagnosticsInRanges('''
+import 'package:bloc/bloc.dart';
+
+abstract interface class MyState {}
+class MyStateLoaded implements MyState {}
+class /*[0*/WrongName/*0]*/ implements MyState {}
+class /*[1*/AlsoWrong/*1]*/ extends MyStateLoaded {}
+
+class MyEvent {}
+
+class MyBloc extends Bloc<MyEvent, MyState> {
+  MyBloc() : super(MyStateLoaded());
+}
+''');
+  }
+
+  Future<void> test_class_descending_from_two_bases() async {
+    await assertDiagnosticsInRanges('''
+import 'package:bloc/bloc.dart';
+
+class FooState {}
+class BarState {}
+class BarStateLoaded extends BarState implements FooState {}
+class FooStateLoaded extends FooState implements BarState {}
+class [!WrongName!] extends BarState implements FooState {}
+
+class FooCubit extends Cubit<FooState> {
+  FooCubit() : super(FooState());
+}
+
+class BarCubit extends Cubit<BarState> {
+  BarCubit() : super(BarState());
+}
+''');
+  }
+
+  Future<void> test_sdk_types_are_not_bases() async {
+    await assertNoDiagnostics('''
+import 'package:bloc/bloc.dart';
+
+class NetworkException implements Exception {}
+class Unrelated {}
+
+class ErrorCubit extends Cubit<Exception?> {
+  ErrorCubit() : super(null);
+}
+
+class AnyCubit extends Cubit<Object> {
+  AnyCubit() : super(Unrelated());
+}
+''');
+  }
+
   Future<void> test_custom_named_base_classes() async {
     await assertDiagnosticsInRanges('''
 import 'package:bloc/bloc.dart';
