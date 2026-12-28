@@ -1,8 +1,7 @@
-# Unreleased
+# 4.0.0
 
-- Increase `flutter_secure_storage` version range to `>=9.0.0 <12.0.0`. **Going from 9 straight to 11 signs out Android users**, see [Upgrading `flutter_secure_storage`](README.md#upgrading-flutter_secure_storage).
-- Bump `leancode_lint` dev dependency to `12.0.0`.
-- Bump `custom_lint` dev dependency to `0.6.4`.
+- **Breaking:** Increase `flutter_secure_storage` version range to `>=9.0.0 <12.0.0`. **On Android, going from 9 straight to 11 signs users out.** Release your app with version 10 first, see [Upgrading `flutter_secure_storage`](https://github.com/leancodepl/flutter_corelibrary/tree/master/packages/login_client_flutter#upgrading-flutter_secure_storage).
+- Bump `leancode_lint` dev dependency to `>=20.0.0 <29.0.0` and remove `custom_lint`.
 
 # 3.0.0
 
