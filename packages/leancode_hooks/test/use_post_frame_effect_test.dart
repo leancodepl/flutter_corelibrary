@@ -1,30 +1,23 @@
-import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:leancode_hooks/leancode_hooks.dart';
+import 'package:material_ui/material_ui.dart';
 
-class UsePostFrameEffectTestWidget extends HookWidget {
-  const UsePostFrameEffectTestWidget({super.key});
-
+class const UsePostFrameEffectTestWidget({super.key}) extends HookWidget {
   @override
   Widget build(BuildContext context) {
     final called = useState(false);
 
-    usePostFrameEffect(
-      () => called.value = true,
-    );
+    usePostFrameEffect(() => called.value = true);
 
-    return MaterialApp(
-      home: Text(called.value.toString()),
-    );
+    return MaterialApp(home: Text(called.value.toString()));
   }
 }
 
-class CountingTestWidget extends HookWidget {
-  const CountingTestWidget({super.key, required this.effect, this.keys});
-
-  final VoidCallback effect;
-  final List<Object?>? keys;
-
+class const CountingTestWidget({
+  super.key,
+  required final VoidCallback effect,
+  final List<Object?>? keys,
+}) extends HookWidget {
   @override
   Widget build(BuildContext context) {
     usePostFrameEffect(effect, keys: keys);
@@ -44,8 +37,9 @@ void main() {
     expect(find.text('true'), findsOneWidget);
   });
 
-  testWidgets('effect gets called after every build when keys are null',
-      (tester) async {
+  testWidgets('effect gets called after every build when keys are null', (
+    tester,
+  ) async {
     var calls = 0;
 
     for (var build = 1; build <= 3; build++) {
@@ -55,8 +49,9 @@ void main() {
     }
   });
 
-  testWidgets('effect gets called once when keys do not change',
-      (tester) async {
+  testWidgets('effect gets called once when keys do not change', (
+    tester,
+  ) async {
     var calls = 0;
 
     for (var build = 1; build <= 3; build++) {

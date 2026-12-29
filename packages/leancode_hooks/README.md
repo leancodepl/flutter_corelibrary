@@ -15,7 +15,7 @@ discoverability and consistent versioning.
 ## Usage
 
 ```dart
-import 'package:leancode_hooks/leancode_hooks.dart`;
+import 'package:leancode_hooks/leancode_hooks.dart';
 ```
 
 For convenience, this package exports [`package:flutter_hooks`][flutter_hooks]

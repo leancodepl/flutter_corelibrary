@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:flutter/widgets.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
 
 /// A wrapper around [useTextEditingController] that updates
@@ -10,17 +10,14 @@ TextEditingController useDeclarativeTextEditingController({
 }) {
   final controller = useTextEditingController(text: text);
 
-  useEffect(
-    () {
-      if (controller.text != text) {
-        WidgetsBinding.instance.addPostFrameCallback((_) {
-          controller.text = text;
-        });
-      }
-      return null;
-    },
-    [text],
-  );
+  useEffect(() {
+    if (controller.text != text) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        controller.text = text;
+      });
+    }
+    return null;
+  }, [text]);
 
   return controller;
 }

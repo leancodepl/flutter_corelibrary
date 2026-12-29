@@ -1,15 +1,13 @@
-import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:leancode_hooks/leancode_hooks.dart';
+import 'package:material_ui/material_ui.dart';
 
 const duration = Duration(milliseconds: 300);
 const textA = 'A';
 const textB = 'B';
 const textC = 'C';
 
-class UseThrottleTestWidget extends HookWidget {
-  const UseThrottleTestWidget({super.key});
-
+class const UseThrottleTestWidget({super.key}) extends HookWidget {
   @override
   Widget build(BuildContext context) {
     final state = useState(textA);

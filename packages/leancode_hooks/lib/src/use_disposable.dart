@@ -11,7 +11,8 @@ T useDisposable<T>({
   final value = useMemoized(builder, keys);
 
   useEffect(
-    () => () => dispose(value),
+    () =>
+        () => dispose(value),
     keys,
   );
 
