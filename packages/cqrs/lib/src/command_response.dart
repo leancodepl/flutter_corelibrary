@@ -16,33 +16,38 @@ import 'package:cqrs/src/transport_types.dart';
 import 'package:cqrs/src/validation_error.dart';
 
 /// The result of running a [Command].
-class CommandResponse {
-  /// Creates a [CommandResponse] with [errors];
-  const new(this.errors);
+class const CommandResponse(
+  /// Validation errors related to the data carried by the [Command].
+  final List<ValidationError> errors,
+) {
+  /// Creates a [CommandResponse] with [errors].
+  this;
 
   /// Creates a success [CommandResponse] without any errors.
-  const new success() : errors = const [];
+  const new success() : this(const []);
 
   /// Creates a failed [CommandResponse] and ensures it has errors.
-  new failed(this.errors) : assert(errors.isNotEmpty);
+  factory failed(List<ValidationError> errors) {
+    assert(errors.isNotEmpty, 'A failed response needs errors');
+    return CommandResponse(errors);
+  }
 
   /// Creates a [CommandResponse] from JSON.
   new fromJson(Map<String, dynamic> json)
-    : errors = (json['ValidationErrors'] as List)
-          .map(
-            (dynamic error) =>
-                ValidationError.fromJson(error as Map<String, dynamic>),
-          )
-          .toList();
+    : this(
+        (json['ValidationErrors'] as List)
+            .map(
+              (dynamic error) =>
+                  ValidationError.fromJson(error as Map<String, dynamic>),
+            )
+            .toList(),
+      );
 
   /// Whether the command has succeeded.
   bool get success => errors.isEmpty;
 
   /// Whether the command has failed with [errors].
   bool get failed => errors.isNotEmpty;
-
-  /// Validation errors related to the data carried by the [Command].
-  final List<ValidationError> errors;
 
   /// Serializes this [CommandResponse] to JSON.
   Map<String, dynamic> toJson() => <String, dynamic>{
