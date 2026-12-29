@@ -30,9 +30,6 @@ class const FlowersPage({super.key}) extends HookWidget {
     final focusNode = useFocusNode();
     final isFocused = useFocused(focusNode);
 
-    // Focuses the search field after the first frame.
-    usePostFrameEffect(focusNode.requestFocus);
-
     return Scaffold(
       appBar: AppBar(title: const Text('Flowers')),
       body: Column(
@@ -40,6 +37,7 @@ class const FlowersPage({super.key}) extends HookWidget {
           Padding(
             padding: const EdgeInsets.all(16),
             child: TextField(
+              autofocus: true,
               focusNode: focusNode,
               decoration: InputDecoration(
                 hintText: isFocused ? 'Type a name' : 'Search',
