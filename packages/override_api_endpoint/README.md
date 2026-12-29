@@ -24,12 +24,13 @@ not provided
 ## Usage
 
 ```dart
+import 'package:app_links/app_links.dart';
+import 'package:override_api_endpoint/override_api_endpoint.dart';
 import 'package:shared_preferences/shared_preferences.dart';
-import 'package:uni_links/uni_links.dart';
 
 final apiEndpoint = await overrideApiEndpoint(
   sharedPreferences: await SharedPreferences.getInstance(),
-  getInitialUri: getInitialUri,
+  getInitialUri: AppLinks().getInitialLink,
   deeplinkOverrideSegment: 'override',
   deeplinkQueryParameter: 'apiAddress',
   defaultEndpoint: Uri.parse('https://api.example.com'),

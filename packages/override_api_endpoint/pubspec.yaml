@@ -1,16 +1,14 @@
 name: override_api_endpoint
-version: 2.0.0+1
+version: 2.1.0
 homepage: https://github.com/leancodepl/flutter_corelibrary/tree/master/packages/override_api_endpoint
 repository: https://github.com/leancodepl/flutter_corelibrary
 description: >-
-  This package is prepared so that backend developers can override api endpoint
-  for some local one without the need to compile the app. The desired behavior is
-  realized with deeplinks. The override URL is persisted until a new deeplink
-  is used.
+  Lets testers point an app at a different API endpoint with a deep link,
+  without rebuilding it. The endpoint is remembered until the next override.
 
 environment:
-  sdk: '>=2.12.0 <4.0.0'
-  flutter: '>=2.0.0'
+  sdk: ^3.13.0
+  flutter: '>=3.47.0'
 
 dependencies:
   flutter:
@@ -18,5 +16,4 @@ dependencies:
   shared_preferences: ^2.0.6
 
 dev_dependencies:
-  custom_lint: ">=0.5.6 <0.9.0"
-  leancode_lint: ">=8.0.0 <20.0.0"
+  leancode_lint: ^28.0.0
