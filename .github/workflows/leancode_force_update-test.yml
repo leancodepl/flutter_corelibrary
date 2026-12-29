@@ -23,6 +23,7 @@ jobs:
       matrix:
         include:
           - version: 3.44.x
+          - version: 3.50.x
     defaults:
       run:
         working-directory: packages/leancode_force_update

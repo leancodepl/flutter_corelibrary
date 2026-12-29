@@ -1,5 +1,5 @@
-import 'package:flutter/material.dart';
 import 'package:leancode_force_update/leancode_force_update.dart';
+import 'package:material_ui/material_ui.dart';
 
 class SuggestUpdateDialog extends StatelessWidget {
   const SuggestUpdateDialog({

@@ -1,9 +1,9 @@
 import 'package:cqrs/cqrs.dart';
 import 'package:example/force_update_screen.dart';
 import 'package:example/suggest_update_dialog.dart';
-import 'package:flutter/material.dart';
 import 'package:leancode_force_update/data/contracts/contracts.dart';
 import 'package:leancode_force_update/leancode_force_update.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:mocktail/mocktail.dart';
 
 class MockCqrs extends Mock implements Cqrs {}
