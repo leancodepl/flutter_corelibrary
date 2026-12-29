@@ -57,6 +57,7 @@ jobs:
         run: |
           dart analyze --fatal-infos lib
           dart analyze --fatal-infos test
+          dart analyze --fatal-infos example
 
       - name: Run tests with coverage
         run: |

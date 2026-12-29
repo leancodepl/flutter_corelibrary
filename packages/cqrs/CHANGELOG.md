@@ -1,3 +1,9 @@
+# 10.1.1
+
+- Support `equatable` 3. The minimum `equatable` version is now 2.1.0.
+- Add an example.
+- Describe queries, commands, operations, validation errors, middlewares and the contracts generator in the README.
+
 # 10.1.0
 
 - Add optional `rawData` to `QuerySuccess`.
