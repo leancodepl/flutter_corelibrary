@@ -1,3 +1,8 @@
+# 4.2.0
+
+- Add an optional `storage` parameter to `FlutterSecureCredentialsStorage` for passing a configured `FlutterSecureStorage`.
+- Export `flutter_secure_storage`.
+
 # 4.1.0
 
 - Bump minimum Flutter version to 3.47.0 and minimum Dart version to 3.13.0.

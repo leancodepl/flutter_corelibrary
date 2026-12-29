@@ -14,6 +14,23 @@ final loginClient = LoginClient(
 );
 ```
 
+### Custom configuration
+
+Pass your own `FlutterSecureStorage` to configure platform-specific options:
+
+```dart
+final loginClient = LoginClient(
+  credentialsStorage: const FlutterSecureCredentialsStorage(
+    storage: FlutterSecureStorage(
+      iOptions: IOSOptions(
+        accessibility: KeychainAccessibility.first_unlock_this_device,
+      ),
+    ),
+  ),
+  // ...
+);
+```
+
 ## Upgrading `flutter_secure_storage`
 
 This package accepts `flutter_secure_storage` 9, 10 and 11, but on Android version 11 can't read credentials saved by version 9. **Going straight from 9 to 11 signs your users out.**

@@ -52,7 +52,11 @@ jobs:
         # Our own rules are only sure to report on Dart 3.14 / Flutter 3.50 or newer, see leancode_debug_page-test.yml.
         run: |
           dart analyze --fatal-infos lib
+          dart analyze --fatal-infos test
           dart analyze --fatal-infos example
+
+      - name: Run tests
+        run: flutter test
 
       - name: Run example tests
         working-directory: packages/login_client_flutter/example

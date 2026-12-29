@@ -16,12 +16,15 @@ import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:login_client/login_client.dart';
 
 /// A `flutter_secure_storage` implementation of the [CredentialsStorage].
-class const FlutterSecureCredentialsStorage() implements CredentialsStorage {
+class const FlutterSecureCredentialsStorage({
+  final FlutterSecureStorage _storage = const FlutterSecureStorage(),
+}) implements CredentialsStorage {
   /// Creates the [CredentialsStorage].
+  ///
+  /// Pass `storage` to configure platform-specific options.
   this;
 
   static const _key = 'login_client_flutter_credentials';
-  FlutterSecureStorage get _storage => const FlutterSecureStorage();
 
   @override
   Future<Credentials?> read() async {
