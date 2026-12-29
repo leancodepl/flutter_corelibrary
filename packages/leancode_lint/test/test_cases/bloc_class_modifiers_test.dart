@@ -28,7 +28,8 @@ class ExternalState {}
   }
 
   Future<void> test_bloc_related_classes() async {
-    await assertDiagnosticsInRanges('''
+    await assertDiagnosticsInRanges(
+      '''
 import 'package:bloc/bloc.dart';
 
 class /*[0*/MyState/*0]*/ {}
@@ -38,11 +39,18 @@ class /*[2*/MyEvent/*2]*/ {}
 class MyBloc extends Bloc<MyEvent, MyState> {
   MyBloc() : super(MyStateInitial());
 }
-''');
+''',
+      messageContainsAll: const [
+        ['MyState should be sealed'],
+        ['MyStateInitial should be final'],
+        ['MyEvent should be final'],
+      ],
+    );
   }
 
   Future<void> test_cubit_state_without_subclasses() async {
-    await assertDiagnosticsInRanges('''
+    await assertDiagnosticsInRanges(
+      '''
 import 'package:bloc/bloc.dart';
 
 class [!MyState!] {}
@@ -50,11 +58,16 @@ class [!MyState!] {}
 class MyCubit extends Cubit<MyState> {
   MyCubit() : super(MyState());
 }
-''');
+''',
+      messageContainsAll: const [
+        ['MyState should be final'],
+      ],
+    );
   }
 
   Future<void> test_nested_hierarchy() async {
-    await assertDiagnosticsInRanges('''
+    await assertDiagnosticsInRanges(
+      '''
 import 'package:bloc/bloc.dart';
 
 class /*[0*/MyState/*0]*/ {}
@@ -65,11 +78,18 @@ final class MyEvent {}
 class MyBloc extends Bloc<MyEvent, MyState> {
   MyBloc() : super(MyStateLoadedSuccess());
 }
-''');
+''',
+      messageContainsAll: const [
+        ['MyState should be sealed'],
+        ['MyStateLoaded should be sealed'],
+        ['MyStateLoadedSuccess should be final'],
+      ],
+    );
   }
 
   Future<void> test_presentation_events() async {
-    await assertDiagnosticsInRanges('''
+    await assertDiagnosticsInRanges(
+      '''
 import 'package:bloc/bloc.dart';
 import 'package:bloc_presentation/bloc_presentation.dart';
 
@@ -81,7 +101,12 @@ class MyCubit extends Cubit<MyState>
     with BlocPresentationMixin<MyState, MyPresentationEvent> {
   MyCubit() : super(MyState());
 }
-''');
+''',
+      messageContainsAll: const [
+        ['MyPresentationEvent should be sealed'],
+        ['MyPresentationEventSuccess should be final'],
+      ],
+    );
   }
 
   Future<void> test_subclasses_in_parts_count_as_same_library() async {
@@ -91,7 +116,8 @@ part of 'test.dart';
 final class MyStateInitial extends MyState {}
 ''');
 
-    await assertDiagnosticsInRanges('''
+    await assertDiagnosticsInRanges(
+      '''
 import 'package:bloc/bloc.dart';
 
 part 'states.dart';
@@ -102,7 +128,11 @@ final class MyEvent {}
 class MyBloc extends Bloc<MyEvent, MyState> {
   MyBloc() : super(MyStateInitial());
 }
-''');
+''',
+      messageContainsAll: const [
+        ['MyState should be sealed'],
+      ],
+    );
   }
 
   Future<void> test_no_diagnostics_when_correctly_modified() async {
