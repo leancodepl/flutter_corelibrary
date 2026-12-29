@@ -1,9 +1,3 @@
-/*
- * AI-Provenance:
- *   model: unknown
- *   harness: Claude Code
- */
-
 import 'package:flutter_test/flutter_test.dart';
 import 'package:login_client/login_client.dart';
 import 'package:login_client_flutter/login_client_flutter.dart';
