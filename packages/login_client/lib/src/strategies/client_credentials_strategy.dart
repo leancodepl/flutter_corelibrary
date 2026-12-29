@@ -22,9 +22,9 @@ import 'package:oauth2/oauth2.dart' as oauth2;
 /// See also:
 /// - https://oauth.net/2/grant-types/client-credentials/
 /// - https://tools.ietf.org/html/rfc6749#section-4.4
-class ClientCredentialsStrategy implements AuthorizationStrategy {
+class const ClientCredentialsStrategy() implements AuthorizationStrategy {
   /// Creates the [ClientCredentialsStrategy].
-  const ClientCredentialsStrategy();
+  this;
 
   @override
   Future<oauth2.Client> execute(

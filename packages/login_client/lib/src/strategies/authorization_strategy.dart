@@ -18,7 +18,10 @@ import 'package:login_client/src/oauth_settings.dart';
 import 'package:oauth2/oauth2.dart' as oauth2;
 
 /// An interface describing a strategy of logging in to the [LoginClient].
-abstract interface class AuthorizationStrategy {
+abstract interface class AuthorizationStrategy() {
+  /// Creates an [AuthorizationStrategy].
+  this;
+
   /// Execute this [AuthorizationStrategy] and create an [oauth2.Client] that
   /// is authorized.
   Future<oauth2.Client> execute(

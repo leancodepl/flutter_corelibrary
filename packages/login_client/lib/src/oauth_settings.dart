@@ -13,28 +13,23 @@
 // limitations under the License.
 
 /// OAuth2 authorization requests settings.
-class OAuthSettings {
-  /// Creates the [OAuthSettings].
-  const OAuthSettings({
-    required this.authorizationUri,
-    required this.clientId,
-    this.clientSecret = '',
-    this.scopes = const [],
-  });
-
+class const OAuthSettings({
   /// The [`authorization endpoint`](https://tools.ietf.org/html/rfc6749#section-3.1)
   /// from the RFC 6749.
-  final Uri authorizationUri;
+  required final Uri authorizationUri,
 
   /// The [`client_id`](https://tools.ietf.org/html/rfc6749#appendix-A.1)
   /// from the RFC 6749.
-  final String clientId;
+  required final String clientId,
 
   /// The [`client_secret`](https://tools.ietf.org/html/rfc6749#appendix-A.2)
   /// from the RFC 6749.
-  final String clientSecret;
+  final String clientSecret = '',
 
   /// The [`scope`](https://tools.ietf.org/html/rfc6749#appendix-A.4)
   /// from the RFC 6749.
-  final List<String> scopes;
+  final List<String> scopes = const [],
+}) {
+  /// Creates the [OAuthSettings].
+  this;
 }

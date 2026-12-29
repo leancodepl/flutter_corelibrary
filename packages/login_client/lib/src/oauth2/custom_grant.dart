@@ -34,7 +34,7 @@ Future<Client> customGrant(
   http.Client? httpClient,
   String delimiter = ' ',
   Map<String, dynamic> Function(MediaType? contentType, String body)?
-      getParameters,
+  getParameters,
 }) async {
   httpClient ??= http.Client();
 

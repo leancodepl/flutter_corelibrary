@@ -1,3 +1,8 @@
+# 3.3.0
+
+- Bump minimum Dart version to 3.13.0 (Flutter 3.47).
+- Add an example.
+
 # 3.2.0
 
 - Always use `OAuthSettings.authorizationUri` for token endpoint in `LoginClient` initialization (for refreshing the token).
