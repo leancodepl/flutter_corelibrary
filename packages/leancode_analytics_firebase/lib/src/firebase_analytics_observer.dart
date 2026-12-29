@@ -3,7 +3,7 @@ import 'package:flutter/widgets.dart';
 import 'package:leancode_analytics_base/leancode_analytics_base.dart';
 
 /// The type of navigation action that triggered a screen view.
-enum ScreenViewType {
+enum ScreenViewType() {
   /// A new route was pushed onto the navigator.
   push,
 
@@ -14,7 +14,10 @@ enum ScreenViewType {
 /// A [NavigatorObserver] that logs screen views to Firebase Analytics.
 ///
 /// Automatically tracks screen views for routes implementing [LeanAnalyticsRoute].
-class FirebaseAnalyticsNavigationObserver extends NavigatorObserver {
+class FirebaseAnalyticsNavigationObserver() extends NavigatorObserver {
+  /// Creates an observer to pass to `navigatorObservers`.
+  this;
+
   static final FirebaseAnalytics _instance = FirebaseAnalytics.instance;
 
   @override
@@ -22,9 +25,7 @@ class FirebaseAnalyticsNavigationObserver extends NavigatorObserver {
     if (route case final LeanAnalyticsRoute route) {
       _instance.logScreenView(
         screenName: route.id,
-        parameters: {
-          'action_type': ScreenViewType.push.name,
-        },
+        parameters: {'action_type': ScreenViewType.push.name},
       );
     }
   }
@@ -34,9 +35,7 @@ class FirebaseAnalyticsNavigationObserver extends NavigatorObserver {
     if (previousRoute case final LeanAnalyticsRoute previousRoute?) {
       _instance.logScreenView(
         screenName: previousRoute.id,
-        parameters: {
-          'action_type': ScreenViewType.pop.name,
-        },
+        parameters: {'action_type': ScreenViewType.pop.name},
       );
     }
   }
@@ -46,9 +45,7 @@ class FirebaseAnalyticsNavigationObserver extends NavigatorObserver {
     if (previousRoute case final LeanAnalyticsRoute previousRoute?) {
       _instance.logScreenView(
         screenName: previousRoute.id,
-        parameters: {
-          'action_type': ScreenViewType.pop.name,
-        },
+        parameters: {'action_type': ScreenViewType.pop.name},
       );
     }
   }
@@ -58,9 +55,7 @@ class FirebaseAnalyticsNavigationObserver extends NavigatorObserver {
     if (newRoute case final LeanAnalyticsRoute newRoute?) {
       _instance.logScreenView(
         screenName: newRoute.id,
-        parameters: {
-          'action_type': ScreenViewType.push.name,
-        },
+        parameters: {'action_type': ScreenViewType.push.name},
       );
     }
   }

@@ -11,11 +11,8 @@ Future<void> main() async {
   runApp(ExampleApp(analytics: FirebaseLeanAnalytics()));
 }
 
-class ExampleApp extends StatelessWidget {
-  const ExampleApp({super.key, required this.analytics});
-
-  final LeanAnalytics analytics;
-
+class const ExampleApp({super.key, required final LeanAnalytics analytics})
+    extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return WidgetsApp(
@@ -31,23 +28,18 @@ class ExampleApp extends StatelessWidget {
 }
 
 /// A route that is logged as a screen view under its [id].
-class ExampleRoute extends PageRouteBuilder<void>
-    implements LeanAnalyticsRoute {
-  ExampleRoute({required this.id, required WidgetBuilder builder})
-      : super(pageBuilder: (context, _, __) => builder(context));
-
-  @override
-  final String id;
+class ExampleRoute({
+  @override required final String id,
+  required WidgetBuilder builder,
+}) extends PageRouteBuilder<void> implements LeanAnalyticsRoute {
+  this : super(pageBuilder: (context, _, _) => builder(context));
 
   @override
   Map<String, dynamic>? get analyticsParams => null;
 }
 
-class HomePage extends StatelessWidget {
-  const HomePage({super.key, required this.analytics});
-
-  final LeanAnalytics analytics;
-
+class const HomePage({super.key, required final LeanAnalytics analytics})
+    extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Center(
