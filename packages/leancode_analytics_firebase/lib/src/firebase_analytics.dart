@@ -8,10 +8,8 @@ import 'package:leancode_analytics_firebase/src/firebase_analytics_observer.dart
 ///
 /// Uses Firebase Analytics to track events and screen views.
 /// Requires Firebase to be initialized before use.
+// ignore: public_member_api_docs
 class FirebaseLeanAnalytics() implements LeanAnalytics {
-  /// Creates an analytics client backed by the default Firebase app.
-  this;
-
   /// Instance of [FirebaseAnalytics]
   static final FirebaseAnalytics _instance = FirebaseAnalytics.instance;
 

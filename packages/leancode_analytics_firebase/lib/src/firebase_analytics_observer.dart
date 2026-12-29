@@ -14,10 +14,8 @@ enum ScreenViewType() {
 /// A [NavigatorObserver] that logs screen views to Firebase Analytics.
 ///
 /// Automatically tracks screen views for routes implementing [LeanAnalyticsRoute].
+// ignore: public_member_api_docs
 class FirebaseAnalyticsNavigationObserver() extends NavigatorObserver {
-  /// Creates an observer to pass to `navigatorObservers`.
-  this;
-
   static final FirebaseAnalytics _instance = FirebaseAnalytics.instance;
 
   @override
