@@ -4,7 +4,10 @@ import 'package:posthog_flutter/posthog_flutter.dart';
 
 /// PostHog observer that tracks screen views for routes implementing
 /// [LeanAnalyticsRoute].
-class LeanAnalyticsPostHogObserver extends PosthogObserver {
+class LeanAnalyticsPostHogObserver() extends PosthogObserver {
+  /// Creates a [LeanAnalyticsPostHogObserver].
+  this;
+
   @override
   void didPush(Route<dynamic> route, Route<dynamic>? previousRoute) {
     if (route is LeanAnalyticsRoute) {
@@ -34,9 +37,6 @@ class LeanAnalyticsPostHogObserver extends PosthogObserver {
     final properties = params?.map(
       (key, value) => MapEntry<String, Object>(key, value as Object),
     );
-    Posthog().screen(
-      screenName: route.id,
-      properties: properties,
-    );
+    Posthog().screen(screenName: route.id, properties: properties);
   }
 }
