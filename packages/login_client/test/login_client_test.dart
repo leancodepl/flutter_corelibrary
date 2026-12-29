@@ -12,15 +12,15 @@ import 'package:mocktail/mocktail.dart';
 import 'package:oauth2/oauth2.dart';
 import 'package:test/test.dart';
 
-class MockOAuthSettings extends Mock implements OAuthSettings {}
+class MockOAuthSettings() extends Mock implements OAuthSettings;
 
-class MockCredentialsStorage extends Mock implements CredentialsStorage {}
+class MockCredentialsStorage() extends Mock implements CredentialsStorage;
 
-class MockClient extends Mock implements Client {}
+class MockClient() extends Mock implements Client;
 
-class MockAuthorizationStrategy extends Mock implements AuthorizationStrategy {}
+class MockAuthorizationStrategy() extends Mock implements AuthorizationStrategy;
 
-class FakeBaseRequest extends Fake implements BaseRequest {}
+class FakeBaseRequest() extends Fake implements BaseRequest;
 
 void main() {
   group('LoginClient', () {
@@ -121,10 +121,7 @@ void main() {
         when(() => credentialsStorage.save(any())).thenAnswer((_) async {});
 
         unawaited(
-          expectLater(
-            loginClient.onCredentialsChanged,
-            emits(credentials),
-          ),
+          expectLater(loginClient.onCredentialsChanged, emits(credentials)),
         );
 
         await loginClient.logIn(strategy);
@@ -158,8 +155,11 @@ void main() {
     test(
       'logIn() logs out, logs and rethrows on AuthorizationException',
       () async {
-        final authorizationException =
-            AuthorizationException('Error', 'Description', Uri());
+        final authorizationException = AuthorizationException(
+          'Error',
+          'Description',
+          Uri(),
+        );
 
         final strategy = MockAuthorizationStrategy();
         when(() => strategy.execute(any(), any(), any()))
@@ -251,118 +251,96 @@ void main() {
       },
     );
 
-    test(
-      'send() refreshes credentials on 401 response',
-      () async {
-        final request = Request('POST', Uri.parse('http://www.example.com'));
-        final mockOauthClient = MockClient();
+    test('send() refreshes credentials on 401 response', () async {
+      final request = Request('POST', Uri.parse('http://www.example.com'));
+      final mockOauthClient = MockClient();
 
-        when(() => mockOauthClient.send(any())).thenAnswer(
-          (_) async => StreamedResponse(
-            const Stream.empty(),
-            200,
-          ),
-        );
+      when(() => mockOauthClient.send(any()))
+          .thenAnswer((_) async => StreamedResponse(const Stream.empty(), 200));
 
-        when(() => mockOauthClient.send(request)).thenAnswer(
-          (_) async => StreamedResponse(
-            const Stream.empty(),
-            401,
-            request: request,
-          ),
-        );
+      when(() => mockOauthClient.send(request)).thenAnswer(
+        (_) async =>
+            StreamedResponse(const Stream.empty(), 401, request: request),
+      );
 
-        when(() => mockOauthClient.refreshCredentials(any()))
-            .thenAnswer((_) async => mockOauthClient);
+      when(() => mockOauthClient.refreshCredentials(any()))
+          .thenAnswer((_) async => mockOauthClient);
 
-        loginClient.setAuthorizedClient(mockOauthClient);
+      loginClient.setAuthorizedClient(mockOauthClient);
 
-        await loginClient.send(request);
+      await loginClient.send(request);
 
-        verify(() => mockOauthClient.refreshCredentials(any())).called(1);
-      },
-    );
+      verify(() => mockOauthClient.refreshCredentials(any())).called(1);
+    });
 
-    test(
-      'send() throws exception when response is 401 and second response is also 401',
-      () async {
-        final request = Request('POST', Uri.parse('http://www.example.com'));
-        final mockOauthClient = MockClient();
-        when(() => credentialsStorage.clear()).thenAnswer((_) async {});
+    test('send() throws exception when response is 401 and second response is also 401', () async {
+      final request = Request('POST', Uri.parse('http://www.example.com'));
+      final mockOauthClient = MockClient();
+      when(() => credentialsStorage.clear()).thenAnswer((_) async {});
 
-        when(() => mockOauthClient.send(any())).thenAnswer(
-          (_) async => StreamedResponse(
-            const Stream.empty(),
-            401,
-          ),
-        );
+      when(() => mockOauthClient.send(any()))
+          .thenAnswer((_) async => StreamedResponse(const Stream.empty(), 401));
 
-        when(() => mockOauthClient.refreshCredentials(any()))
-            .thenAnswer((_) async => mockOauthClient);
+      when(() => mockOauthClient.refreshCredentials(any()))
+          .thenAnswer((_) async => mockOauthClient);
 
-        loginClient.setAuthorizedClient(mockOauthClient);
+      loginClient.setAuthorizedClient(mockOauthClient);
 
-        await expectLater(loginClient.send(request), throwsException);
-      },
-    );
+      await expectLater(loginClient.send(request), throwsException);
+    });
 
-    test(
-      'copyRequest copies http.Request objects properly',
-      () {
-        final request = Request('POST', Uri.parse('http://www.example.com'));
-        final copy = LoginClient.copyRequest(request) as Request;
+    test('copyRequest copies http.Request objects properly', () {
+      final request = Request('POST', Uri.parse('http://www.example.com'));
+      final copy = LoginClient.copyRequest(request) as Request;
 
-        expect(copy.headers.entries, containsAll(request.headers.entries));
-        expect(copy.headers.length, request.headers.length);
-        expect(copy.bodyBytes, request.bodyBytes);
-        expect(copy.encoding, request.encoding);
-        expect(copy.method, request.method);
-        expect(copy.url, request.url);
-        expect(copy.persistentConnection, request.persistentConnection);
-        expect(copy.followRedirects, request.followRedirects);
-        expect(copy.maxRedirects, request.maxRedirects);
+      expect(copy.headers.entries, containsAll(request.headers.entries));
+      expect(copy.headers.length, request.headers.length);
+      expect(copy.bodyBytes, request.bodyBytes);
+      expect(copy.encoding, request.encoding);
+      expect(copy.method, request.method);
+      expect(copy.url, request.url);
+      expect(copy.persistentConnection, request.persistentConnection);
+      expect(copy.followRedirects, request.followRedirects);
+      expect(copy.maxRedirects, request.maxRedirects);
 
-        expect(copy.finalized, false);
-      },
-    );
+      expect(copy.finalized, false);
+    });
 
-    test(
-      'copyRequest copies http.MultipartRequest objects properly',
-      () {
-        final request =
-            MultipartRequest('post', Uri.parse('http://www.example.com'));
-        final copy = LoginClient.copyRequest(request) as MultipartRequest;
+    test('copyRequest copies http.MultipartRequest objects properly', () {
+      final request = MultipartRequest(
+        'post',
+        Uri.parse('http://www.example.com'),
+      );
+      final copy = LoginClient.copyRequest(request) as MultipartRequest;
 
-        expect(copy.headers.entries, containsAll(request.headers.entries));
-        expect(copy.headers.length, request.headers.length);
-        expect(copy.fields.entries, containsAll(request.fields.entries));
-        expect(copy.fields.length, request.fields.length);
-        expect(copy.files, containsAll(request.files));
-        expect(copy.files.length, request.files.length);
-        expect(copy.method, request.method);
-        expect(copy.url, request.url);
-        expect(copy.persistentConnection, request.persistentConnection);
-        expect(copy.followRedirects, request.followRedirects);
-        expect(copy.maxRedirects, request.maxRedirects);
+      expect(copy.headers.entries, containsAll(request.headers.entries));
+      expect(copy.headers.length, request.headers.length);
+      expect(copy.fields.entries, containsAll(request.fields.entries));
+      expect(copy.fields.length, request.fields.length);
+      expect(copy.files, containsAll(request.files));
+      expect(copy.files.length, request.files.length);
+      expect(copy.method, request.method);
+      expect(copy.url, request.url);
+      expect(copy.persistentConnection, request.persistentConnection);
+      expect(copy.followRedirects, request.followRedirects);
+      expect(copy.maxRedirects, request.maxRedirects);
 
-        expect(copy.finalized, false);
-      },
-    );
+      expect(copy.finalized, false);
+    });
 
-    test(
-      'copyRequest throws exception on unsupported request type',
-      () {
-        final request =
-            StreamedRequest('POST', Uri.parse('http://www.example.com'));
+    test('copyRequest throws exception on unsupported request type', () {
+      final request = StreamedRequest(
+        'POST',
+        Uri.parse('http://www.example.com'),
+      );
 
-        expect(() => LoginClient.copyRequest(request), throwsException);
-      },
-    );
+      expect(() => LoginClient.copyRequest(request), throwsException);
+    });
   });
 }
 
-class MockLogger extends Mock {
+class MockLogger() extends Mock {
   void call(String log) => noSuchMethod(Invocation.method(#call, [log]));
 }
 
-class FakeRequest extends Fake implements BaseRequest {}
+class FakeRequest() extends Fake implements BaseRequest;

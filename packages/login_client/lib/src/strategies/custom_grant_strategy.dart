@@ -20,23 +20,23 @@ import 'package:oauth2/oauth2.dart' as oauth2;
 
 /// An [AuthorizationStrategy] that authorizes using a custom grant with
 /// a customized token field.
-class CustomGrantStrategy implements AuthorizationStrategy {
+class const CustomGrantStrategy(
+  /// The custom grant name.
+  ///
+  /// You should not use grant names that are already defined in the OAuth2:
+  /// https://tools.ietf.org/html/rfc6749#appendix-A.10
+  final String grantName,
+
+  /// The custom grant custom fields.
+  final Map<String, String> grantFields,
+) implements AuthorizationStrategy {
   /// Creates the [CustomGrantStrategy].
   ///
   /// The [grantName] is the custom grant name.
   ///
   /// The [grantFields] are the key-value pairs sent in the access
   /// token request.
-  const CustomGrantStrategy(this.grantName, this.grantFields);
-
-  /// The custom grant name.
-  ///
-  /// You should not use grant names that are already defined in the OAuth2:
-  /// https://tools.ietf.org/html/rfc6749#appendix-A.10
-  final String grantName;
-
-  /// The custom grant custom fields.
-  final Map<String, String> grantFields;
+  this;
 
   @override
   Future<oauth2.Client> execute(

@@ -21,18 +21,18 @@ import 'package:oauth2/oauth2.dart' as oauth2;
 ///
 /// See also:
 /// - https://tools.ietf.org/html/rfc6749#section-4.3
-class ResourceOwnerPasswordStrategy implements AuthorizationStrategy {
+class const ResourceOwnerPasswordStrategy(
+  /// The resource owner username.
+  final String username,
+
+  /// The resource owner password.
+  final String password,
+) implements AuthorizationStrategy {
   /// Creates the [ResourceOwnerPasswordStrategy].
   ///
   /// The [username] is the resource owner username. The [password] is
   /// the resource owner password.
-  const ResourceOwnerPasswordStrategy(this.username, this.password);
-
-  /// The resource owner username.
-  final String username;
-
-  /// The resource owner password.
-  final String password;
+  this;
 
   @override
   Future<oauth2.Client> execute(

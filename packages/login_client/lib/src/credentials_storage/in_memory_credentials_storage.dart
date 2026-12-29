@@ -16,7 +16,10 @@ import 'package:login_client/src/credentials_storage/credentials_storage.dart';
 import 'package:oauth2/oauth2.dart' as oauth2;
 
 /// A [CredentialsStorage] implementation storing credentials in the memory.
-class InMemoryCredentialsStorage implements CredentialsStorage {
+class InMemoryCredentialsStorage() implements CredentialsStorage {
+  /// Creates an empty [InMemoryCredentialsStorage].
+  this;
+
   oauth2.Credentials? _credentials;
 
   @override

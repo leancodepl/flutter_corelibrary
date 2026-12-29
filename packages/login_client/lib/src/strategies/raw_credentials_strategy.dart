@@ -20,15 +20,15 @@ import 'package:oauth2/oauth2.dart' as oauth2;
 
 /// An [AuthorizationStrategy] that uses a preexisting [oauth2.Credentials] to
 /// authorize user in.
-class RawCredentialsStrategy implements AuthorizationStrategy {
+class const RawCredentialsStrategy(
+  /// The preexisting credentials.
+  final oauth2.Credentials credentials,
+) implements AuthorizationStrategy {
   /// Creates the [RawCredentialsStrategy].
   ///
   /// The [credentials] are the preexisting credentials used
   /// for an authorization.
-  const RawCredentialsStrategy(this.credentials);
-
-  /// The preexisting credentials.
-  final oauth2.Credentials credentials;
+  this;
 
   @override
   Future<oauth2.Client> execute(
