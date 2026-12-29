@@ -104,20 +104,26 @@ class const RoundGradients({super.key, required final ColorPair pair})
     return Row(
       mainAxisAlignment: MainAxisAlignment.spaceEvenly,
       children: [
-        for (final gradient in <Gradient>[
-          radial,
-          radial.enhanced(),
-          sweep,
-          sweep.enhanced(),
+        for (final (label, gradient) in <(String, Gradient)>[
+          ('Radial', radial),
+          ('Radial, enhanced', radial.enhanced()),
+          ('Sweep', sweep),
+          ('Sweep, enhanced', sweep.enhanced()),
         ])
-          SizedBox.square(
-            dimension: 80,
-            child: DecoratedBox(
-              decoration: BoxDecoration(
-                shape: BoxShape.circle,
-                gradient: gradient,
+          Column(
+            spacing: 6,
+            children: [
+              SizedBox.square(
+                dimension: 80,
+                child: DecoratedBox(
+                  decoration: BoxDecoration(
+                    shape: BoxShape.circle,
+                    gradient: gradient,
+                  ),
+                ),
               ),
-            ),
+              Text(label, style: const TextStyle(fontSize: 12)),
+            ],
           ),
       ],
     );

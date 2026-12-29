@@ -69,7 +69,7 @@ If you see banding, raise `approximationSubdivisions` for one gradient, or
 
 ## Examples
 
-Regular gradient on top, enhanced below. In the circles, regular is on the left of each pair.
+Regular gradient on top, enhanced below. The circles show blue to orange as radial and sweep gradients.
 
 ![Six color pairs as regular and enhanced linear gradients, and one pair as radial and sweep gradients](art/gradients.png)
 
