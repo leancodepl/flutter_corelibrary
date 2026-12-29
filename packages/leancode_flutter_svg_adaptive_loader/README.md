@@ -3,6 +3,46 @@
 [![leancode_flutter_svg_adaptive_loader pub.dev badge][pub-badge]][pub-badge-link]
 [![][build-badge]][build-badge-link]
 
+## ⚠️ Discontinued
+
+This package is discontinued and will receive no further updates. Since Flutter 3.22 you don't need it: [asset transformers](https://docs.flutter.dev/ui/assets/asset-transformation) compile your `.svg` files during the build, so the originals stay in the repository and there's no separate CI/CD step.
+
+### Migration
+
+1. Replace this package with `vector_graphics` and its compiler:
+
+   ```sh
+   flutter pub remove leancode_flutter_svg_adaptive_loader
+   flutter pub add flutter_svg vector_graphics dev:vector_graphics_compiler
+   ```
+
+2. Add the transformer to your SVG assets in `pubspec.yaml`. It works for single files and whole directories:
+
+   ```yaml
+   flutter:
+     assets:
+       - path: assets/icons/
+         transformers:
+           - package: vector_graphics_compiler
+   ```
+
+   A directory with a transformer should contain only `.svg` files.
+
+3. Load the assets with `AssetBytesLoader`:
+
+   ```dart
+   import 'package:flutter_svg/flutter_svg.dart';
+   import 'package:vector_graphics/vector_graphics.dart';
+
+   const SvgPicture(AssetBytesLoader('assets/icons/foo.svg'))
+   ```
+
+   With [`flutter_gen`](https://pub.dev/packages/flutter_gen) 5.11 or newer, run it again and use `Assets.icons.foo.svg()`. It recognizes transformed assets, so you can delete the `adaptiveSvg()` extension.
+
+4. Remove the step that compiles SVGs from your CI/CD.
+
+---
+
 This package adds an adaptive bytes loader for `.svg` and `.svg.vec` assets.
 While loading the asset, the loader checks if format of the file is xml-based or binary, loading it accordingly to the format.
 

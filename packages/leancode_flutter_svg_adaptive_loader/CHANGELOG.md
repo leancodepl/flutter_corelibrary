@@ -1,6 +1,6 @@
-## Unreleased
+## 1.1.2
 
-- Bump `leancode_lint` dev dependency to `8.0.0`. (#230)
+- Discontinue the package. Flutter's asset transformers replace it, see the README for how to migrate.
 
 ## 1.1.1
 
