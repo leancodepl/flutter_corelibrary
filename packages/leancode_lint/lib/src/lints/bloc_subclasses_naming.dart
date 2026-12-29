@@ -18,9 +18,8 @@ import 'package:leancode_lint/src/bloc_utils.dart';
 /// - `FooPresentationEvent` subclasses → `FooPresentationEventSuccess`, …
 ///
 /// [BlocSubclassesNamingConfig] can also allow the `Foo` prefix alone.
-class BlocSubclassesNaming({
-  final BlocSubclassesNamingConfig config = const .new(),
-}) extends AnalysisRule {
+class BlocSubclassesNaming({required final BlocSubclassesNamingConfig config})
+    extends AnalysisRule {
   this : super(name: code.lowerCaseName, description: code.problemMessage);
 
   static const code = LintCode(

@@ -19,7 +19,7 @@ class BlocSubclassesNamingTest()
     with MockBloc, MockBlocPresentation, MockFlutterBloc {
   @override
   void setUp() {
-    rule = BlocSubclassesNaming();
+    rule = BlocSubclassesNaming(config: const .new());
     super.setUp();
   }
 

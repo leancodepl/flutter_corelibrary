@@ -227,22 +227,14 @@ class MyCubit extends Cubit<MyState?> {
 }
 
 /// Tests the behavior with `equatable` older than 2.1.0, where `Equatable`
-/// cannot be used as a mixin and `EquatableMixin` should be used instead.
+/// cannot be used as a mixin.
 @reflectiveTest
 class BlocRelatedClassesEquatableWithOldEquatableTest()
     extends _BlocRelatedClassesEquatableTest
     with MockOldEquatable {
-  Future<void> test_fix() async {
-    await _assertFixes(_withoutImport, '''
-import 'package:bloc/bloc.dart';
-import 'package:equatable/equatable.dart';
-
-sealed class MyState with EquatableMixin {}
-
-class MyCubit extends Cubit<MyState?> {
-  MyCubit() : super(null);
-}
-''');
+  Future<void> test_no_fix() async {
+    await assertDiagnosticsInRanges(_withoutImport);
+    expect(await fixMessages(BlocRelatedClassesEquatable.code), [isEmpty]);
   }
 }
 

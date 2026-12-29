@@ -23,9 +23,7 @@ class BlocRelatedClassesEquatable() extends AnalysisRule {
   static const code = LintCode(
     'bloc_related_classes_equatable',
     'The class {0} should be equatable.',
-    correctionMessage:
-        'Mix in Equatable, or EquatableMixin if using equatable older than '
-        '2.1.0.',
+    correctionMessage: 'Mix in Equatable.',
     severity: .WARNING,
   );
 
@@ -61,15 +59,13 @@ class _Visitor(final AnalysisRule rule, final RuleContext context)
   bool _hasValueEquality(ClassElement element) {
     final equals = element.lookUpMethod(name: '==', library: element.library);
     return switch (equals?.enclosingElement) {
-      null => false,
-      ClassElement(:final isDartCoreObject) => !isDartCoreObject,
+      null || ClassElement(isDartCoreObject: true) => false,
       _ => true,
     };
   }
 }
 
-/// Mixes in `Equatable`, or `EquatableMixin` for `equatable` older than 2.1.0,
-/// and leaves implementing `props` to the user.
+/// Mixes in `Equatable` and leaves implementing `props` to the user.
 class AddEquatableMixin({required super.context})
     extends ResolvedCorrectionProducer {
   static final _equatableUri = Uri.parse('package:equatable/equatable.dart');
@@ -98,10 +94,10 @@ class AddEquatableMixin({required super.context})
       '$_equatableUri',
       'Equatable',
     );
-    if (equatable == null) {
+    // `Equatable` can't be mixed in before `equatable` 2.1.0.
+    if (equatable == null || !equatable.isMixinClass) {
       return;
     }
-    final mixinName = equatable.isMixinClass ? 'Equatable' : 'EquatableMixin';
 
     await builder.addDartFileEdit(file, (builder) {
       builder.importLibrary(_equatableUri);
@@ -109,12 +105,12 @@ class AddEquatableMixin({required super.context})
       if (classDeclaration.withClause case final withClause?) {
         builder.addSimpleInsertion(
           withClause.mixinTypes.first.offset,
-          '$mixinName, ',
+          'Equatable, ',
         );
       } else {
         final precedingNode =
             classDeclaration.extendsClause ?? classDeclaration.namePart;
-        builder.addSimpleInsertion(precedingNode.end, ' with $mixinName');
+        builder.addSimpleInsertion(precedingNode.end, ' with Equatable');
       }
     });
   }
