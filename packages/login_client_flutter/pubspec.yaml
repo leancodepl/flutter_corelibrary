@@ -1,5 +1,5 @@
 name: login_client_flutter
-version: 4.0.0
+version: 4.1.0
 homepage: https://github.com/leancodepl/flutter_corelibrary/tree/master/packages/login_client_flutter
 repository: https://github.com/leancodepl/flutter_corelibrary
 description: >-
@@ -7,8 +7,8 @@ description: >-
   for the login_client package.
 
 environment:
-  sdk: '>=3.0.0 <4.0.0'
-  flutter: '>=3.10.0'
+  sdk: ^3.13.0
+  flutter: '>=3.47.0'
 
 dependencies:
   flutter:
@@ -17,4 +17,4 @@ dependencies:
   login_client: ^3.0.0
 
 dev_dependencies:
-  leancode_lint: ">=20.0.0 <29.0.0"
+  leancode_lint: ^28.0.0
