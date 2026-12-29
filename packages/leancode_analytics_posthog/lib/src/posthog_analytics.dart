@@ -7,17 +7,17 @@ import 'package:posthog_flutter/posthog_flutter.dart';
 ///
 /// Uses PostHog to track events and screen views.
 /// Requires PostHog to be configured before use.
-class PostHogLeanAnalytics implements LeanAnalytics {
+class PostHogLeanAnalytics() implements LeanAnalytics {
+  /// Creates a [PostHogLeanAnalytics].
+  this;
+
   @override
   Future<void> register(AnalyticsEvent event) async {
-    await Posthog().capture(
-      eventName: event.name,
-      properties: event.params,
-    );
+    await Posthog().capture(eventName: event.name, properties: event.params);
   }
 
   @override
   List<NavigatorObserver> get navigatorObservers => [
-        LeanAnalyticsPostHogObserver(),
-      ];
+    LeanAnalyticsPostHogObserver(),
+  ];
 }
