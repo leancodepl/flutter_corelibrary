@@ -14,7 +14,7 @@ on:
 
 jobs:
   test:
-    name: Flutter ${{ matrix.channel }}${{ matrix.version }}
+    name: Flutter ${{ matrix.version }}
 
     runs-on: ubuntu-latest
 
@@ -22,7 +22,7 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - version: '3.44.x'
+          - version: '3.47.x'
           - version: '3.50.x'
 
     defaults:
@@ -36,7 +36,6 @@ jobs:
       - name: Setup Flutter
         uses: subosito/flutter-action@v2.24.0
         with:
-          channel: ${{ matrix.channel }}
           flutter-version: ${{ matrix.version }}
           cache: true
 
@@ -53,6 +52,11 @@ jobs:
         # Our own rules are only sure to report on Dart 3.14 / Flutter 3.50 or newer, see leancode_debug_page-test.yml.
         run: |
           dart analyze --fatal-infos lib
+          dart analyze --fatal-infos example
+
+      - name: Run example tests
+        working-directory: packages/login_client_flutter/example
+        run: flutter test
 
       - name: Dry run pub publish
         # We don't want it to fail the CI, it's just to see how would `pub publish` behave.
