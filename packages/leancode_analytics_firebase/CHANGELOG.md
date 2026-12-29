@@ -1,6 +1,8 @@
 ## Unreleased
 
 - Stop importing the SDK's Material library, which is deprecated since Flutter 3.47. The package only needs `package:flutter/widgets.dart`.
+- Support `firebase_analytics` 13 and `firebase_core` 5. They need Android `minSdk` 24 and use the Firebase iOS SDK 13 and Android SDK 35.
+- Add an example.
 
 ## 0.1.1
 
