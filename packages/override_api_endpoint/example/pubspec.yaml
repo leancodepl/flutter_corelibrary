@@ -1,0 +1,24 @@
+name: override_api_endpoint_example
+description: Example of using override_api_endpoint.
+publish_to: none
+
+environment:
+  sdk: ^3.13.0
+  flutter: ">=3.47.0"
+
+dependencies:
+  app_links: ^7.0.0
+  flutter:
+    sdk: flutter
+  material_ui: ^1.4.0
+  override_api_endpoint:
+    path: ..
+  shared_preferences: ^2.5.0
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  leancode_lint: ^28.0.0
+
+flutter:
+  uses-material-design: true
