@@ -3,7 +3,7 @@ import 'package:enhanced_gradients/src/hct_color_tween.dart';
 import 'package:flutter/painting.dart';
 
 /// Global singleton with default configuration for enhanced gradients.
-sealed class EnhancedGradientsGlobalConfig() {
+sealed class EnhancedGradientsGlobalConfig._() {
   static int _approximationSubdivisions = 6;
 
   /// The default number of color stops added between each pair of colors in
