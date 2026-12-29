@@ -14,7 +14,9 @@ import 'package:leancode_lint/src/lints/avoid_empty_semantics_label.dart';
 import 'package:leancode_lint/src/lints/avoid_shadowed_extension_members.dart';
 import 'package:leancode_lint/src/lints/avoid_single_child_in_multi_child_widget.dart';
 import 'package:leancode_lint/src/lints/bloc_class_modifiers.dart';
+import 'package:leancode_lint/src/lints/bloc_const_constructors.dart';
 import 'package:leancode_lint/src/lints/bloc_related_class_naming.dart';
+import 'package:leancode_lint/src/lints/bloc_related_classes_equatable.dart';
 import 'package:leancode_lint/src/lints/bloc_subclasses_naming.dart';
 import 'package:leancode_lint/src/lints/catch_parameter_names.dart';
 import 'package:leancode_lint/src/lints/cognitive_complexity.dart';
@@ -70,6 +72,12 @@ final class LeanCodeLintPlugin({
         BlocRelatedClassNaming(config: config.blocRelatedClassNaming),
       )
       ..registerWarningRule(BlocClassModifiers())
+      ..registerWarningRule(BlocConstConstructors())
+      ..registerWarningRule(BlocRelatedClassesEquatable())
+      ..registerFixForRule(
+        BlocRelatedClassesEquatable.code,
+        AddEquatableMixin.new,
+      )
       ..registerWarningRule(BlocSubclassesNaming())
       ..registerWarningRule(
         CatchParameterNames(config: config.catchParameterNames),
