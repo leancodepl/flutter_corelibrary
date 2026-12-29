@@ -31,4 +31,4 @@ void main() {
   });
 }
 
-class ExampleCqrsMiddleware extends CqrsMiddleware {}
+class ExampleCqrsMiddleware() extends CqrsMiddleware;

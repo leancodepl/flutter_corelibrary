@@ -21,7 +21,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        dart_release: ['3.11', '3.14']
+        dart_release: ['3.13', '3.14']
 
     defaults:
       run:

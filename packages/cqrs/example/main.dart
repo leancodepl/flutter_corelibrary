@@ -8,33 +8,26 @@ import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 
 /// A query: asks for data and doesn't change anything.
-class AllFlowers implements Query<List<Flower>> {
-  const AllFlowers({required this.page});
-
-  final int page;
-
+class const AllFlowers({required final int page})
+    implements Query<List<Flower>> {
   @override
   String getFullName() => 'AllFlowers';
 
   @override
   List<Flower> resultFactory(dynamic json) => [
-        for (final flower in json as List)
-          Flower.fromJson(flower as Map<String, dynamic>),
-      ];
+    for (final flower in json as List)
+      Flower.fromJson(flower as Map<String, dynamic>),
+  ];
 
   @override
   Map<String, dynamic> toJson() => {'Page': page};
 }
 
 /// A command: changes something and only says whether it succeeded.
-class AddFlower implements Command {
-  const AddFlower({required this.name, required this.pretty});
-
+class const AddFlower({required final String name, required final bool pretty})
+    implements Command {
   /// The backend's code for an empty [name].
   static const nameRequired = 1;
-
-  final String name;
-  final bool pretty;
 
   @override
   String getFullName() => 'AddFlower';
@@ -44,11 +37,8 @@ class AddFlower implements Command {
 }
 
 /// An operation: changes something and returns data.
-class PickFlower implements Operation<Flower> {
-  const PickFlower({required this.name});
-
-  final String name;
-
+class const PickFlower({required final String name})
+    implements Operation<Flower> {
   @override
   String getFullName() => 'PickFlower';
 
@@ -60,15 +50,9 @@ class PickFlower implements Operation<Flower> {
   Map<String, dynamic> toJson() => {'Name': name};
 }
 
-class Flower {
-  const Flower({required this.name, required this.pretty});
-
-  Flower.fromJson(Map<String, dynamic> json)
-      : name = json['Name'] as String,
-        pretty = json['Pretty'] as bool;
-
-  final String name;
-  final bool pretty;
+class const Flower({required final String name, required final bool pretty}) {
+  new fromJson(Map<String, dynamic> json)
+    : this(name: json['Name'] as String, pretty: json['Pretty'] as bool);
 }
 
 Future<void> main() async {

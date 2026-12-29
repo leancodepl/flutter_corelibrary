@@ -12,16 +12,16 @@
 // See the License for the specific language governing permissions and
 // limitations under the License.
 
+// The classes are documented, their primary constructors don't need more.
+// ignore_for_file: public_member_api_docs
+
 import 'package:cqrs/src/cqrs_error.dart';
 import 'package:cqrs/src/validation_error.dart';
 import 'package:equatable/equatable.dart';
 
 /// Generic result for CQRS query result. Can be either [QuerySuccess]
 /// or [QueryFailure].
-sealed class QueryResult<T> with Equatable {
-  /// Creates a [QueryResult] class.
-  const QueryResult();
-
+sealed class const QueryResult<T>() with Equatable {
   /// Whether this instance is of final type [QuerySuccess].
   bool get isSuccess => this is QuerySuccess<T>;
 
@@ -30,38 +30,29 @@ sealed class QueryResult<T> with Equatable {
 }
 
 /// Generic class which represents a result of succesful query execution.
-final class QuerySuccess<T> extends QueryResult<T> {
-  /// Creates a [QuerySuccess] class.
-  const QuerySuccess(this.data, {this.rawBody});
-
+final class const QuerySuccess<T>(
   /// Data of type [T] returned from query execution.
-  final T data;
+  final T data, {
 
   /// Raw body received in query response.
-  final String? rawBody;
-
+  final String? rawBody,
+}) extends QueryResult<T> {
   @override
   List<Object?> get props => [data, rawBody];
 }
 
 /// Generic class which represents a result of unsuccesful query execution.
-final class QueryFailure<T> extends QueryResult<T> {
-  /// Creates a [QueryFailure] class.
-  const QueryFailure(this.error);
-
+final class const QueryFailure<T>(
   /// Error which was the reason of query failure
-  final QueryError error;
-
+  final QueryError error,
+) extends QueryResult<T> {
   @override
   List<Object?> get props => [error];
 }
 
 /// Result class for CQRS command result. Can be either [CommandSuccess]
 /// or [CommandFailure].
-sealed class CommandResult with Equatable {
-  /// Creates a [CommandResult] class.
-  const CommandResult();
-
+sealed class const CommandResult() with Equatable {
   /// Whether this instance is of final type [CommandSuccess].
   bool get isSuccess => this is CommandSuccess;
 
@@ -71,35 +62,26 @@ sealed class CommandResult with Equatable {
   /// Whether this instance is of final type [CommandFailure] and comes
   /// from validation error.
   bool get isInvalid => switch (this) {
-        CommandFailure(error: CommandError.validation) => true,
-        _ => false,
-      };
+    CommandFailure(error: CommandError.validation) => true,
+    _ => false,
+  };
 }
 
 /// Class which represents a result of succesful command execution.
-final class CommandSuccess extends CommandResult {
-  /// Creates a [CommandSuccess] class.
-  const CommandSuccess();
-
+final class const CommandSuccess() extends CommandResult {
   @override
   List<Object?> get props => [];
 }
 
 /// Class which represents a result of unsuccesful command execution.
-final class CommandFailure extends CommandResult {
-  /// Creates a [CommandFailure] class.
-  const CommandFailure(
-    this.error, {
-    this.validationErrors = const [],
-  });
-
+final class const CommandFailure(
   /// Error which was the reason of query failure
-  final CommandError error;
+  final CommandError error, {
 
   /// A list of [ValidationError] errors returned from the backed after
   /// command execution.
-  final List<ValidationError> validationErrors;
-
+  final List<ValidationError> validationErrors = const [],
+}) extends CommandResult {
   /// Checks whether this [CommandFailure] contains a provided error `code` in
   /// its validation errors.
   bool hasError(int code) =>
@@ -116,10 +98,7 @@ final class CommandFailure extends CommandResult {
 
 /// Generic result for CQRS operation result. Can be either [OperationSuccess]
 /// or [OperationFailure].
-sealed class OperationResult<T> with Equatable {
-  /// Creates a [OperationResult] class.
-  const OperationResult();
-
+sealed class const OperationResult<T>() with Equatable {
   /// Whether this instance is of final type [OperationSuccess].
   bool get isSuccess => this is OperationSuccess<T>;
 
@@ -128,25 +107,19 @@ sealed class OperationResult<T> with Equatable {
 }
 
 /// Generic class which represents a result of succesful operation execution.
-final class OperationSuccess<T> extends OperationResult<T> {
-  /// Creates a [OperationSuccess] class.
-  const OperationSuccess(this.data);
-
+final class const OperationSuccess<T>(
   /// Data of type [T] returned from operation execution.
-  final T data;
-
+  final T data,
+) extends OperationResult<T> {
   @override
   List<Object?> get props => [data];
 }
 
 /// Generic class which represents a result of unsuccesful operation execution.
-final class OperationFailure<T> extends OperationResult<T> {
-  /// Creates a [OperationFailure] class.
-  const OperationFailure(this.error);
-
+final class const OperationFailure<T>(
   /// Error which was the reason of operation failure
-  final OperationError error;
-
+  final OperationError error,
+) extends OperationResult<T> {
   @override
   List<Object?> get props => [error];
 }

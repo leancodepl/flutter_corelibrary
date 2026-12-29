@@ -6,4 +6,4 @@ analyzer:
     - test/*.mocks.dart
 
 plugins:
-  leancode_lint: ^26.0.0
+  leancode_lint: ^28.0.0
