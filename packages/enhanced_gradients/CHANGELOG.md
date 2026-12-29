@@ -1,6 +1,6 @@
-## 2.0.1
+## 3.0.0
 
-- Fix the declared minimum versions. The package has needed Flutter 3.27 (Dart 3.6) since 2.0.0, but `pubspec.yaml` still allowed older ones.
+- **Breaking:** Bump minimum Flutter version to 3.47.0 and minimum Dart version to 3.13.0.
 - Stop importing `package:flutter/material.dart`, which is deprecated since Flutter 3.47.
 - Rewrite the README: button color transitions, more examples, and when not to use HCT.
 - Suggest values for `approximationSubdivisions` in the `.enhanced()` docs.

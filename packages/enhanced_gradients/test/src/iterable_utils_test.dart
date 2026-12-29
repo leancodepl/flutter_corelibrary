@@ -13,8 +13,9 @@ void main() {
           (listA, listB) => (listA, listB, length),
         ),
       ),
-    ).test('any two lists with same length produce iterable with this length',
-        (input) {
+    ).test('any two lists with same length produce iterable with this length', (
+      input,
+    ) {
       final (listA, listB, length) = input;
 
       assert(listA.length == length);
@@ -25,16 +26,15 @@ void main() {
       expect(zipped, hasLength(length));
     });
 
-    Glados2(
-      any.list(any.double),
-      any.list(any.double),
-    ).test('produces iterable with length of the shorter input',
-        (listA, listB) {
-      final zipped = zip2(listA, listB);
-      final shorterLength = min(listA.length, listB.length);
+    Glados2(any.list(any.double), any.list(any.double)).test(
+      'produces iterable with length of the shorter input',
+      (listA, listB) {
+        final zipped = zip2(listA, listB);
+        final shorterLength = min(listA.length, listB.length);
 
-      expect(zipped, hasLength(shorterLength));
-    });
+        expect(zipped, hasLength(shorterLength));
+      },
+    );
 
     test('zipping empty iterables produces empty iterable', () {
       final zipped = zip2(
@@ -52,65 +52,61 @@ void main() {
         expect(const Iterable<Object?>.empty().pairwise(), isEmpty);
       });
 
-      test('called on iterable with single element produces empty iterable',
-          () {
-        expect([1234].pairwise(), isEmpty);
-      });
+      test(
+        'called on iterable with single element produces empty iterable',
+        () {
+          expect([1234].pairwise(), isEmpty);
+        },
+      );
 
       test('should produce consecutive pairs', () {
         const list = [1, 2, 3, 4, 5];
-        expect(
-          list.pairwise(),
-          [
-            (1, 2),
-            (2, 3),
-            (3, 4),
-            (4, 5),
-          ],
-        );
+        expect(list.pairwise(), [(1, 2), (2, 3), (3, 4), (4, 5)]);
       });
 
       Glados(any.listWithLengthInRange(2, null, any.distinctObject)).test(
-          'every item except first and last should appear in the output twice, first and last once',
-          (list) {
-        // Assert that all objects in the list are distinct. Otherwise counting them won't work with our approach
-        assert(list.length == list.toSet().length);
+        'every item except first and last should appear in the output twice, first and last once',
+        (list) {
+          // Assert that all objects in the list are distinct. Otherwise counting them won't work with our approach
+          assert(list.length == list.toSet().length);
 
-        final first = list.first;
-        final last = list.last;
+          final first = list.first;
+          final last = list.last;
 
-        final counter = _SimpleCounter();
+          final counter = _SimpleCounter();
 
-        for (final (a, b) in list.pairwise()) {
-          counter
-            ..increment(a)
-            ..increment(b);
-        }
-
-        for (final item in list) {
-          var expectedCount = 2;
-          if (item == first || item == last) {
-            expectedCount = 1;
+          for (final (a, b) in list.pairwise()) {
+            counter
+              ..increment(a)
+              ..increment(b);
           }
-          expect(counter.countFor(item), equals(expectedCount));
-        }
-      });
+
+          for (final item in list) {
+            var expectedCount = 2;
+            if (item == first || item == last) {
+              expectedCount = 1;
+            }
+            expect(counter.countFor(item), equals(expectedCount));
+          }
+        },
+      );
 
       Glados(any.list(any.distinctObject)).test(
-          'in each pair first item should be the same as second item in previous pair',
-          (list) {
-        // Assert that all objects in the list are distinct. Otherwise counting them won't work with our approach
-        assert(list.length == list.toSet().length);
+        'in each pair first item should be the same as second item in previous pair',
+        (list) {
+          // Assert that all objects in the list are distinct. Otherwise counting them won't work with our approach
+          assert(list.length == list.toSet().length);
 
-        Object? previousB;
+          Object? previousB;
 
-        for (final (a, b) in list.pairwise()) {
-          if (previousB != null) {
-            expect(a, same(previousB));
+          for (final (a, b) in list.pairwise()) {
+            if (previousB != null) {
+              expect(a, same(previousB));
+            }
+            previousB = b;
           }
-          previousB = b;
-        }
-      });
+        },
+      );
     });
   });
 }
@@ -120,7 +116,7 @@ extension on Any {
       always(Object.new).map((create) => create());
 }
 
-class _SimpleCounter {
+class _SimpleCounter() {
   final _counter = <Object, int>{};
 
   void increment(Object key) {

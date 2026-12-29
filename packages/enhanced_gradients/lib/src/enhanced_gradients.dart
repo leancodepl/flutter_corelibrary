@@ -7,9 +7,16 @@ import 'package:flutter/painting.dart';
 
 /// A slightly modified [LinearGradient] that applies a smoother color
 /// transition in the HCT color space.
-class EnhancedLinearGradient extends LinearGradient {
+class const EnhancedLinearGradient._({
+  required super.begin,
+  required super.end,
+  required super.colors,
+  required super.stops,
+  required super.tileMode,
+  required super.transform,
+}) extends LinearGradient {
   /// Builds the gradient. See the [LinearGradient.new] constructor for details.
-  factory EnhancedLinearGradient({
+  factory({
     AlignmentGeometry begin = Alignment.centerLeft,
     AlignmentGeometry end = Alignment.centerRight,
     required List<Color> colors,
@@ -18,14 +25,12 @@ class EnhancedLinearGradient extends LinearGradient {
     GradientTransform? transform,
     int? approximationSubdivisions,
   }) {
-    final (
-      hctColors,
-      hctStops,
-    ) = approximateGradientLists(
+    final (hctColors, hctStops) = approximateGradientLists(
       colors: colors,
       stops: stops,
       lerp: lerpHct,
-      subdivisions: approximationSubdivisions ??
+      subdivisions:
+          approximationSubdivisions ??
           EnhancedGradientsGlobalConfig.approximationSubdivisions,
     );
 
@@ -38,21 +43,22 @@ class EnhancedLinearGradient extends LinearGradient {
       transform: transform,
     );
   }
-  const EnhancedLinearGradient._({
-    required super.begin,
-    required super.end,
-    required super.colors,
-    required super.stops,
-    required super.tileMode,
-    required super.transform,
-  });
 }
 
 /// A slightly modified [RadialGradient] that applies a smoother color
 /// transition in the HCT color space.
-class EnhancedRadialGradient extends RadialGradient {
+class const EnhancedRadialGradient._({
+  required super.center,
+  required super.focal,
+  required super.focalRadius,
+  required super.radius,
+  required super.colors,
+  required super.stops,
+  required super.tileMode,
+  required super.transform,
+}) extends RadialGradient {
   /// Builds the gradient. See the [RadialGradient.new] constructor for details.
-  factory EnhancedRadialGradient({
+  factory({
     AlignmentGeometry center = Alignment.center,
     AlignmentGeometry? focal,
     double focalRadius = 0.0,
@@ -63,14 +69,12 @@ class EnhancedRadialGradient extends RadialGradient {
     GradientTransform? transform,
     int? approximationSubdivisions,
   }) {
-    final (
-      hctColors,
-      hctStops,
-    ) = approximateGradientLists(
+    final (hctColors, hctStops) = approximateGradientLists(
       colors: colors,
       stops: stops,
       lerp: lerpHct,
-      subdivisions: approximationSubdivisions ??
+      subdivisions:
+          approximationSubdivisions ??
           EnhancedGradientsGlobalConfig.approximationSubdivisions,
     );
 
@@ -85,23 +89,21 @@ class EnhancedRadialGradient extends RadialGradient {
       transform: transform,
     );
   }
-  const EnhancedRadialGradient._({
-    required super.center,
-    required super.focal,
-    required super.focalRadius,
-    required super.radius,
-    required super.colors,
-    required super.stops,
-    required super.tileMode,
-    required super.transform,
-  });
 }
 
 /// A slightly modified [SweepGradient] that applies a smoother color
 /// transition in the HCT color space.
-class EnhancedSweepGradient extends SweepGradient {
+class const EnhancedSweepGradient._({
+  required super.center,
+  required super.startAngle,
+  required super.endAngle,
+  required super.colors,
+  required super.stops,
+  required super.tileMode,
+  required super.transform,
+}) extends SweepGradient {
   /// Builds the gradient. See the [SweepGradient.new] constructor for details.
-  factory EnhancedSweepGradient({
+  factory({
     AlignmentGeometry center = Alignment.center,
     double startAngle = 0,
     double endAngle = math.pi * 2,
@@ -111,14 +113,12 @@ class EnhancedSweepGradient extends SweepGradient {
     GradientTransform? transform,
     int? approximationSubdivisions,
   }) {
-    final (
-      hctColors,
-      hctStops,
-    ) = approximateGradientLists(
+    final (hctColors, hctStops) = approximateGradientLists(
       colors: colors,
       stops: stops,
       lerp: lerpHct,
-      subdivisions: approximationSubdivisions ??
+      subdivisions:
+          approximationSubdivisions ??
           EnhancedGradientsGlobalConfig.approximationSubdivisions,
     );
 
@@ -132,13 +132,4 @@ class EnhancedSweepGradient extends SweepGradient {
       transform: transform,
     );
   }
-  const EnhancedSweepGradient._({
-    required super.center,
-    required super.startAngle,
-    required super.endAngle,
-    required super.colors,
-    required super.stops,
-    required super.tileMode,
-    required super.transform,
-  });
 }

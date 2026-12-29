@@ -3,7 +3,7 @@ import 'package:enhanced_gradients/src/hct_color_tween.dart';
 import 'package:flutter/painting.dart';
 
 /// Global singleton with default configuration for enhanced gradients.
-sealed class EnhancedGradientsGlobalConfig {
+sealed class EnhancedGradientsGlobalConfig() {
   static int _approximationSubdivisions = 6;
 
   /// The default number of color stops added between each pair of colors in
@@ -41,14 +41,13 @@ extension EnhancedLinearGradientExtension on LinearGradient {
   /// the gradient slower to create, so avoid high values in gradients that are
   /// rebuilt on every frame.
   /// {@endtemplate}
-  LinearGradient enhanced({
-    int? approximationSubdivisions,
-  }) {
+  LinearGradient enhanced({int? approximationSubdivisions}) {
     final (hctColors, hctStops) = approximateGradientLists(
       colors: colors,
       stops: stops,
       lerp: lerpHct,
-      subdivisions: approximationSubdivisions ??
+      subdivisions:
+          approximationSubdivisions ??
           EnhancedGradientsGlobalConfig.approximationSubdivisions,
     );
 
@@ -69,14 +68,13 @@ extension EnhancedRadialGradientExtension on RadialGradient {
   /// color system, by adding color stops between each pair of [colors].
   ///
   /// {@macro enhanced_gradients.approximationSubdivisions}
-  RadialGradient enhanced({
-    int? approximationSubdivisions,
-  }) {
+  RadialGradient enhanced({int? approximationSubdivisions}) {
     final (hctColors, hctStops) = approximateGradientLists(
       colors: colors,
       stops: stops,
       lerp: lerpHct,
-      subdivisions: approximationSubdivisions ??
+      subdivisions:
+          approximationSubdivisions ??
           EnhancedGradientsGlobalConfig.approximationSubdivisions,
     );
 
@@ -99,14 +97,13 @@ extension EnhancedSweepGradientExtension on SweepGradient {
   /// color system, by adding color stops between each pair of [colors].
   ///
   /// {@macro enhanced_gradients.approximationSubdivisions}
-  SweepGradient enhanced({
-    int? approximationSubdivisions,
-  }) {
+  SweepGradient enhanced({int? approximationSubdivisions}) {
     final (hctColors, hctStops) = approximateGradientLists(
       colors: colors,
       stops: stops,
       lerp: lerpHct,
-      subdivisions: approximationSubdivisions ??
+      subdivisions:
+          approximationSubdivisions ??
           EnhancedGradientsGlobalConfig.approximationSubdivisions,
     );
 
