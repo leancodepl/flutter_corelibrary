@@ -1,4 +1,4 @@
-## 1.1.2
+## 1.1.1+1
 
 - Discontinue the package. Flutter's asset transformers replace it, see the README for how to migrate.
 
