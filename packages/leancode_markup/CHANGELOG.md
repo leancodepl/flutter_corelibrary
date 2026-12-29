@@ -1,3 +1,7 @@
+## Unreleased
+
+- Parse the markup in `MarkupText` only when it changes, instead of on every build.
+
 ## 0.3.0
 
 - **Breaking:** Apply `MarkupText.style` and the surrounding `DefaultTextStyle` to text inside tags with a factory. Before, such text fell back to Flutter's defaults: size 14 and, unless a tag set a color, white.
