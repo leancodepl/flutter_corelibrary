@@ -1,21 +1,15 @@
-import 'package:flutter/material.dart';
 import 'package:leancode_debug_page/leancode_debug_page.dart';
 import 'package:leancode_debug_page/src/models/request_log_record.dart';
 import 'package:leancode_debug_page/src/ui/logs_inspector/requests/request_log_tile.dart';
 import 'package:leancode_debug_page/src/ui/logs_inspector/requests/requests_tab_filters_menu.dart';
 import 'package:leancode_debug_page/src/ui/typography.dart';
+import 'package:material_ui/material_ui.dart';
 
-class LogsInspectorRequestsTab extends StatelessWidget {
-  const LogsInspectorRequestsTab({
-    super.key,
-    required DebugPageController controller,
-    required bool showFilters,
-  })  : _controller = controller,
-        _showFilters = showFilters;
-
-  final DebugPageController _controller;
-  final bool _showFilters;
-
+class const LogsInspectorRequestsTab({
+  super.key,
+  required final DebugPageController _controller,
+  required final bool _showFilters,
+}) extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Column(
@@ -29,13 +23,9 @@ class LogsInspectorRequestsTab extends StatelessWidget {
   }
 }
 
-class _LogsInspectorRequestsTabContent extends StatelessWidget {
-  const _LogsInspectorRequestsTabContent({
-    required DebugPageController controller,
-  }) : _controller = controller;
-
-  final DebugPageController _controller;
-
+class const _LogsInspectorRequestsTabContent({
+  required final DebugPageController _controller,
+}) extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return StreamBuilder<List<RequestLogRecord>>(
@@ -44,8 +34,8 @@ class _LogsInspectorRequestsTabContent extends StatelessWidget {
       builder: (context, snapshot) {
         final logs = snapshot.data;
 
-        if (logs == null || logs.isEmpty == true) {
-          return _EmptyPlaceholder();
+        if (logs == null || logs.isEmpty) {
+          return const _EmptyPlaceholder();
         }
 
         return ListView(
@@ -64,14 +54,11 @@ class _LogsInspectorRequestsTabContent extends StatelessWidget {
   }
 }
 
-class _EmptyPlaceholder extends StatelessWidget {
+class const _EmptyPlaceholder() extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Center(
-      child: Text(
-        'No requests yet',
-        style: DebugPageTypography.medium,
-      ),
+      child: Text('No requests yet', style: DebugPageTypography.medium),
     );
   }
 }

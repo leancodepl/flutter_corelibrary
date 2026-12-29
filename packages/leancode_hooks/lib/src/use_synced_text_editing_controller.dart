@@ -9,15 +9,12 @@ TextEditingController useSyncedTextEditingController(
 }) {
   final controller = useTextEditingController(text: initialText);
 
-  useEffect(
-    () {
-      void listener() => onChanged(controller.value);
+  useEffect(() {
+    void listener() => onChanged(controller.value);
 
-      controller.addListener(listener);
-      return () => controller.removeListener(listener);
-    },
-    [controller, onChanged],
-  );
+    controller.addListener(listener);
+    return () => controller.removeListener(listener);
+  }, [controller, onChanged]);
 
   return controller;
 }

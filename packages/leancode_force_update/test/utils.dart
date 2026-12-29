@@ -1,21 +1,20 @@
 import 'package:cqrs/cqrs.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:leancode_force_update/data/contracts/contracts.dart';
 import 'package:leancode_force_update/leancode_force_update.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:mocktail/mocktail.dart';
 
-class MockCqrs extends Mock implements Cqrs {}
+class MockCqrs() extends Mock implements Cqrs;
 
-class MockQuery extends Mock implements Query<VersionSupportDTO> {}
+class MockQuery() extends Mock implements Query<VersionSupportDTO>;
 
 const _forceUpdateScreenKey = Key('ForceUpdateScreen');
 const _suggestUpdateDialogKey = Key('SuggestUpdateDialog');
 
 void registerVersionSupportAnswer(Cqrs cqrs, VersionSupportDTO dto) {
-  when(
-    () => cqrs.get<VersionSupportDTO>(any()),
-  ).thenAnswer((_) async => QuerySuccess(dto));
+  when(() => cqrs.get<VersionSupportDTO>(any()))
+      .thenAnswer((_) async => QuerySuccess(dto));
 }
 
 void registerUpdateRequired(Cqrs cqrs) => registerVersionSupportAnswer(
@@ -77,7 +76,8 @@ Future<void> pumpForceUpdateGuard({
     ),
   );
 
-  await tester.pump();
+  tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+  await tester.pumpAndSettle();
 }
 
 void expectForceUpdatePage({required bool value}) {

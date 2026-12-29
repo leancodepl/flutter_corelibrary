@@ -13,28 +13,27 @@
 // limitations under the License.
 
 import 'package:http/http.dart' as http;
+import 'package:login_client/src/oauth2/custom_grant.dart';
+import 'package:login_client/src/oauth_settings.dart';
+import 'package:login_client/src/strategies/authorization_strategy.dart';
 import 'package:oauth2/oauth2.dart' as oauth2;
-
-import '../oauth2/custom_grant.dart';
-import '../oauth_settings.dart';
-import 'authorization_strategy.dart';
 
 /// An [AuthorizationStrategy] that uses a phone number and an SMS token to
 /// authorize the resource owner.
-class SmsTokenStrategy implements AuthorizationStrategy {
+class const SmsTokenStrategy(
+  /// The resource owner phone number.
+  final String phoneNumber,
+
+  /// The resource owner SMS token received on the [phoneNumber].
+  final String smsToken,
+) implements AuthorizationStrategy {
   /// Creates the [SmsTokenStrategy].
   ///
   /// The [phoneNumber] is the resource owner phone number. The [smsToken] is
   /// the resource owner SMS token received on the [phoneNumber].
-  const SmsTokenStrategy(this.phoneNumber, this.smsToken);
+  this;
 
   static const _grantName = 'sms_token';
-
-  /// The resource owner phone number.
-  final String phoneNumber;
-
-  /// The resource owner SMS token received on the [phoneNumber].
-  final String smsToken;
 
   @override
   Future<oauth2.Client> execute(

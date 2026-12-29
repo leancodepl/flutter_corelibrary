@@ -14,12 +14,12 @@
 
 /// An exception that occurs when there is some problem with refreshing
 /// the credentials.
-class RefreshException implements Exception {
-  /// Creates the [RefreshException] with a [message].
-  const RefreshException(this.message);
-
+class const RefreshException(
   /// The exception message.
-  final String message;
+  final String message,
+) implements Exception {
+  /// Creates the [RefreshException] with a [message].
+  this;
 
   @override
   String toString() => 'RefreshException: $message';

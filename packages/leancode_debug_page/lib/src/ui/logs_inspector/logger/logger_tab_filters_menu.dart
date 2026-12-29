@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:flutter/widgets.dart';
 import 'package:leancode_debug_page/leancode_debug_page.dart';
 import 'package:leancode_debug_page/src/core/filters/logger_filters.dart';
 import 'package:leancode_debug_page/src/ui/logs_inspector/widgets/filtered_search_field.dart';
@@ -6,25 +6,21 @@ import 'package:leancode_debug_page/src/ui/logs_inspector/widgets/labeled_dropdo
 import 'package:leancode_debug_page/src/ui/typography.dart';
 import 'package:logging/logging.dart';
 
-enum LogSearchType {
+enum LogSearchType() {
   loggerName,
   logMessage,
   all,
 }
 
-class LoggerTabFiltersMenu extends StatefulWidget {
-  const LoggerTabFiltersMenu({
-    super.key,
-    required DebugPageController controller,
-  }) : _controller = controller;
-
-  final DebugPageController _controller;
-
+class const LoggerTabFiltersMenu({
+  super.key,
+  required final DebugPageController _controller,
+}) extends StatefulWidget {
   @override
   State<LoggerTabFiltersMenu> createState() => _LoggerTabFiltersMenuState();
 }
 
-class _LoggerTabFiltersMenuState extends State<LoggerTabFiltersMenu> {
+class _LoggerTabFiltersMenuState() extends State<LoggerTabFiltersMenu> {
   Level? logLevel;
   LogSearchType searchType = LogSearchType.all;
   String searchPhrase = '';
@@ -53,10 +49,7 @@ class _LoggerTabFiltersMenuState extends State<LoggerTabFiltersMenu> {
     widget._controller.loggerFilters.value = [
       if (logLevel != null) LoggerLevelFilter(desiredLevel: logLevel),
       if (searchPhrase.isNotEmpty)
-        LoggerSearchFilter(
-          type: searchType,
-          phrase: searchPhrase,
-        ),
+        LoggerSearchFilter(type: searchType, phrase: searchPhrase),
     ];
   }
 

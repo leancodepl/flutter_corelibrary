@@ -1,0 +1,10 @@
+include: package:leancode_lint/analysis_options_package.yaml
+
+analyzer:
+  exclude:
+    - build/**
+  language:
+    strict-casts: true
+
+plugins:
+  leancode_lint: ^28.0.0

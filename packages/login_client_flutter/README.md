@@ -8,24 +8,20 @@
 ## Usage
 
 ```dart
-// Default usage
 final loginClient = LoginClient(
   credentialsStorage: const FlutterSecureCredentialsStorage(),
   // ...
 );
 ```
 
-### Custom Configuration
+### Custom configuration
 
-You can provide a custom `FlutterSecureStorage` instance to configure platform-specific options:
+Pass your own `FlutterSecureStorage` to configure platform-specific options:
 
 ```dart
 final loginClient = LoginClient(
   credentialsStorage: const FlutterSecureCredentialsStorage(
     storage: FlutterSecureStorage(
-      aOptions: AndroidOptions(
-        encryptedSharedPreferences: true,
-      ),
       iOptions: IOSOptions(
         accessibility: KeychainAccessibility.first_unlock_this_device,
       ),
@@ -34,6 +30,19 @@ final loginClient = LoginClient(
   // ...
 );
 ```
+
+## Upgrading `flutter_secure_storage`
+
+This package accepts `flutter_secure_storage` 9, 10 and 11, but on Android version 11 can't read credentials saved by version 9. **Going straight from 9 to 11 signs your users out.**
+
+Only version 10 can move the credentials to the new encryption. If your app uses version 9, limit it to 10 in your `pubspec.yaml`, even if you don't use the package directly:
+
+```yaml
+dependencies:
+  flutter_secure_storage: ^10.0.0
+```
+
+Move to 11 once most of your users have opened a release with version 10. Anyone who skips that release is signed out.
 
 ## Android `javax.crypto.BadPaddingException`
 

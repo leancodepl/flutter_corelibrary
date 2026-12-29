@@ -2,47 +2,35 @@ import 'dart:async';
 
 import 'package:cqrs/cqrs.dart';
 import 'package:flutter/foundation.dart';
-import 'package:flutter/material.dart';
 import 'package:in_app_update/in_app_update.dart';
 import 'package:leancode_force_update/data/contracts/contracts.dart';
 import 'package:leancode_force_update/src/force_update_storage.dart';
 import 'package:logging/logging.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 import 'package:url_launcher/url_launcher.dart';
 import 'package:version/version.dart';
 
 part 'package:leancode_force_update/src/force_update_controller.dart';
 
-class ForceUpdateGuard extends StatefulWidget {
-  const ForceUpdateGuard({
-    super.key,
-    required this.cqrs,
-    required this.suggestUpdateDialog,
-    required this.forceUpdateScreen,
-    this.useAndroidSystemUI = false,
-    this.androidSystemUILoadingIndicator,
-    this.showForceUpdateScreenImmediately = true,
-    this.showSuggestUpdateDialogImmediately = true,
-    required this.controller,
-    required this.child,
-  });
-
-  final Cqrs cqrs;
-  final Widget suggestUpdateDialog;
-  final Widget forceUpdateScreen;
-  final bool useAndroidSystemUI;
-  final Widget? androidSystemUILoadingIndicator;
+class const ForceUpdateGuard({
+  super.key,
+  required final Cqrs cqrs,
+  required final Widget suggestUpdateDialog,
+  required final Widget forceUpdateScreen,
+  final bool useAndroidSystemUI = false,
+  final Widget? androidSystemUILoadingIndicator,
 
   /// Set this to false to show force update screen on next app launch instead
   /// of showing it immediately once the version support info is obtained
-  final bool showForceUpdateScreenImmediately;
+  final bool showForceUpdateScreenImmediately = true,
 
   /// Set this to false to show suggest update dialog on next app launch instead
   /// of showing it immediately once the version support info is obtained
-  final bool showSuggestUpdateDialogImmediately;
-  final ForceUpdateController controller;
-  final Widget child;
-
+  final bool showSuggestUpdateDialogImmediately = true,
+  required final ForceUpdateController controller,
+  required final Widget child,
+}) extends StatefulWidget {
   static const updateCheckingInterval = Duration(minutes: 5);
 
   bool get _actuallyUseAndroidSystemUI =>
@@ -52,14 +40,16 @@ class ForceUpdateGuard extends StatefulWidget {
   State<ForceUpdateGuard> createState() => _ForceUpdateGuardState();
 }
 
-class _ForceUpdateGuardState extends State<ForceUpdateGuard> {
-  _ForceUpdateGuardState() : _storage = ForceUpdateStorage();
-
-  final ForceUpdateStorage _storage;
+class _ForceUpdateGuardState()
+    extends State<ForceUpdateGuard>
+    with WidgetsBindingObserver {
+  final _storage = ForceUpdateStorage();
   late PackageInfo _packageInfo;
   final force = ValueNotifier<bool?>(null);
   late Listenable listenable;
   Timer? _checkForEnforcedUpdateTimer;
+  var _isAppInForeground = true;
+  DateTime? _lastVersionCheckAt;
 
   final _logger = Logger('ForceUpdateGuard');
 
@@ -68,6 +58,58 @@ class _ForceUpdateGuardState extends State<ForceUpdateGuard> {
     super.initState();
 
     init();
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    final wasInForeground = _isAppInForeground;
+    _syncForegroundFromLifecycle(state);
+
+    if (wasInForeground && !_isAppInForeground) {
+      _stopTimer();
+    } else if (!wasInForeground && _isAppInForeground) {
+      _startTimer();
+      _updateIfIntervalElapsed();
+    }
+  }
+
+  void _syncForegroundFromLifecycle(AppLifecycleState state) {
+    _isAppInForeground = state == AppLifecycleState.resumed;
+  }
+
+  void _startTimer() {
+    _checkForEnforcedUpdateTimer?.cancel();
+    _checkForEnforcedUpdateTimer = Timer.periodic(
+      ForceUpdateGuard.updateCheckingInterval,
+      (_) => _tryForegroundUpdateCheck(),
+    );
+  }
+
+  void _stopTimer() {
+    _checkForEnforcedUpdateTimer?.cancel();
+    _checkForEnforcedUpdateTimer = null;
+  }
+
+  void _updateIfIntervalElapsed() {
+    if (!_isAppInForeground) {
+      return;
+    }
+
+    if (_lastVersionCheckAt case final lastCheck?
+        when DateTime.now().difference(lastCheck) <
+            ForceUpdateGuard.updateCheckingInterval) {
+      return;
+    }
+
+    _tryForegroundUpdateCheck();
+  }
+
+  void _tryForegroundUpdateCheck() {
+    if (!_isAppInForeground) {
+      return;
+    }
+
+    unawaited(_updateAndMaybeApplyVersionsInfo());
   }
 
   Future<void> _applyResult({required ForceUpdateResult? result}) async {
@@ -83,7 +125,7 @@ class _ForceUpdateGuardState extends State<ForceUpdateGuard> {
       if (widget._actuallyUseAndroidSystemUI) {
         await InAppUpdate.checkForUpdate();
         await InAppUpdate.startFlexibleUpdate();
-        return InAppUpdate.completeFlexibleUpdate();
+        await InAppUpdate.completeFlexibleUpdate();
       } else {
         widget.controller._suggest.value = true;
       }
@@ -91,34 +133,45 @@ class _ForceUpdateGuardState extends State<ForceUpdateGuard> {
   }
 
   Future<void> _updateAndMaybeApplyVersionsInfo() async {
-    await _updateVersionsInfo();
+    try {
+      await _updateVersionsInfo();
 
-    final recentResult = await _storage.readMostRecentResult();
+      final recentResult = await _storage.readMostRecentResult();
 
-    if ((recentResult?.conclusion == VersionSupportResultDTO.updateRequired &&
-            widget.showForceUpdateScreenImmediately) ||
-        (recentResult?.conclusion == VersionSupportResultDTO.updateSuggested &&
-            widget.showSuggestUpdateDialogImmediately)) {
-      return _applyResult(result: recentResult);
+      if ((recentResult?.conclusion == VersionSupportResultDTO.updateRequired &&
+              widget.showForceUpdateScreenImmediately) ||
+          (recentResult?.conclusion ==
+                  VersionSupportResultDTO.updateSuggested &&
+              widget.showSuggestUpdateDialogImmediately)) {
+        await _applyResult(result: recentResult);
+      }
+    } catch (err, st) {
+      _logger.warning('Failed to check for updates', err, st);
     }
   }
 
   Future<void> init() async {
+    WidgetsBinding.instance.addObserver(this);
+    _syncForegroundFromLifecycle(
+      WidgetsBinding.instance.lifecycleState ?? AppLifecycleState.detached,
+    );
+
     listenable = Listenable.merge([force, widget.controller._suggest]);
     _packageInfo = await PackageInfo.fromPlatform();
 
-    _checkForEnforcedUpdateTimer = Timer.periodic(
-      ForceUpdateGuard.updateCheckingInterval,
-      (_) => _updateAndMaybeApplyVersionsInfo(),
-    );
+    if (_isAppInForeground) {
+      _startTimer();
+    }
 
     final recentResult = await _storage.readMostRecentResult();
     await _applyResult(result: recentResult);
 
-    unawaited(_updateAndMaybeApplyVersionsInfo());
+    _tryForegroundUpdateCheck();
   }
 
   Future<void> _updateVersionsInfo() async {
+    _lastVersionCheckAt = DateTime.now();
+
     _logger.info('Looking for updates...');
 
     final platform = switch (defaultTargetPlatform) {
@@ -181,7 +234,8 @@ class _ForceUpdateGuardState extends State<ForceUpdateGuard> {
 
   @override
   void dispose() {
-    _checkForEnforcedUpdateTimer?.cancel();
+    WidgetsBinding.instance.removeObserver(this);
+    _stopTimer();
 
     super.dispose();
   }

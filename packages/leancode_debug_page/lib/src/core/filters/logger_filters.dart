@@ -2,11 +2,8 @@ import 'package:leancode_debug_page/src/models/filter.dart';
 import 'package:leancode_debug_page/src/ui/logs_inspector/logger/logger_tab_filters_menu.dart';
 import 'package:logging/logging.dart';
 
-class LoggerLevelFilter implements Filter<LogRecord> {
-  const LoggerLevelFilter({required this.desiredLevel});
-
-  final Level desiredLevel;
-
+class const LoggerLevelFilter({required final Level desiredLevel})
+    implements Filter<LogRecord> {
   @override
   Future<bool> filter(LogRecord logRecord) async {
     if (desiredLevel == Level.FINE) {
@@ -17,15 +14,10 @@ class LoggerLevelFilter implements Filter<LogRecord> {
   }
 }
 
-class LoggerSearchFilter implements Filter<LogRecord> {
-  const LoggerSearchFilter({
-    required this.type,
-    required this.phrase,
-  });
-
-  final LogSearchType type;
-  final String phrase;
-
+class const LoggerSearchFilter({
+  required final LogSearchType type,
+  required final String phrase,
+}) implements Filter<LogRecord> {
   @override
   Future<bool> filter(LogRecord logRecord) async {
     bool? loggerName;

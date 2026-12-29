@@ -16,19 +16,24 @@ import 'dart:async';
 
 import 'package:http/http.dart' as http;
 import 'package:login_client/login_client.dart';
+import 'package:login_client/src/utils.dart';
 import 'package:meta/meta.dart';
 import 'package:oauth2/oauth2.dart' as oauth2;
 
-import 'utils.dart';
-
 typedef _LoggerCallback = void Function(String);
 
+// Printing is the default when no logger is passed.
 // ignore: avoid_print
 void _defaultPrintLogger(String message) => print('[LoginClient] $message');
 
 /// An implementation of an OAuth2 client that also manages storing
 /// the obtained credentials and restoring/refreshing them when needed.
-class LoginClient extends http.BaseClient {
+class LoginClient({
+  required final OAuthSettings _oAuthSettings,
+  required final CredentialsStorage _credentialsStorage,
+  http.Client? httpClient,
+  final _LoggerCallback _logger = _defaultPrintLogger,
+}) extends http.BaseClient {
   /// Creates an [http.Client] that is compliant with OAuth2.
   ///
   /// The `oAuthSettings` stores authorization related settings, like
@@ -49,21 +54,9 @@ class LoginClient extends http.BaseClient {
   ///
   /// See also:
   /// - [InMemoryCredentialsStorage]
-  LoginClient({
-    required OAuthSettings oAuthSettings,
-    required CredentialsStorage credentialsStorage,
-    http.Client? httpClient,
-    _LoggerCallback logger = _defaultPrintLogger,
-  })  : _oAuthSettings = oAuthSettings,
-        _httpClient = httpClient ?? http.Client(),
-        _credentialsStorage = credentialsStorage,
-        _logger = logger;
+  this;
 
-  final OAuthSettings _oAuthSettings;
-  final CredentialsStorage _credentialsStorage;
-  final http.Client _httpClient;
-  final _LoggerCallback _logger;
-
+  final http.Client _httpClient = httpClient ?? http.Client();
   final _onCredentialsChanged =
       StreamController<oauth2.Credentials?>.broadcast();
 
@@ -115,8 +108,9 @@ class LoginClient extends http.BaseClient {
       // Based on oauth package documentation, `Credentials` `tokenEndpoint` may
       // be `null`, indicating that the credentials can't be refreshed.
       if (credentials.tokenEndpoint != null) {
-        return credentials
-            .copyWithTokenEndpoint(_oAuthSettings.authorizationUri);
+        return credentials.copyWithTokenEndpoint(
+          _oAuthSettings.authorizationUri,
+        );
       }
 
       return credentials;
@@ -235,10 +229,12 @@ class LoginClient extends http.BaseClient {
   Future<void> dispose() => _onCredentialsChanged.close();
 
   @visibleForTesting
+  // Not part of the public API.
   // ignore: public_member_api_docs
   void setAuthorizedClient(oauth2.Client client) => _oAuthClient = client;
 
   @internal
+  // Not part of the public API.
   // ignore: public_member_api_docs
   static http.BaseRequest copyRequest(http.BaseRequest request) {
     http.BaseRequest newRequest;

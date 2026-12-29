@@ -13,7 +13,7 @@
 // limitations under the License.
 
 /// Error types of query failure.
-enum QueryError {
+enum QueryError() {
   /// Represents a network/socket error.
   network,
 
@@ -28,7 +28,7 @@ enum QueryError {
 }
 
 /// Error types of command failure.
-enum CommandError {
+enum CommandError() {
   /// Represents a network/socket error.
   network,
 
@@ -46,7 +46,7 @@ enum CommandError {
 }
 
 /// Error types of operation failure.
-enum OperationError {
+enum OperationError() {
   /// Represents a network/socket error.
   network,
 

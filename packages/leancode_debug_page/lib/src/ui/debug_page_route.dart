@@ -1,5 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
-abstract class DebugPageRoute extends MaterialPageRoute<void> {
-  DebugPageRoute({required super.builder});
-}
+abstract class DebugPageRoute({required super.builder})
+    extends MaterialPageRoute<void>;

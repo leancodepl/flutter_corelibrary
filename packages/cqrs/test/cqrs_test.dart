@@ -2,17 +2,16 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:cqrs/cqrs.dart';
-
 import 'package:http/http.dart';
 import 'package:logging/logging.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:test/test.dart';
 
-class MockClient extends Mock implements Client {}
+class MockClient() extends Mock implements Client;
 
-class MockLogger extends Mock implements Logger {}
+class MockLogger() extends Mock implements Logger;
 
-class MockCqrsMiddleware extends Mock implements CqrsMiddleware {}
+class MockCqrsMiddleware() extends Mock implements CqrsMiddleware;
 
 void main() {
   group('CQRS', () {
@@ -23,18 +22,14 @@ void main() {
 
     setUpAll(() {
       registerFallbackValue(Uri());
-      registerFallbackValue(const QuerySuccess<bool?>(true));
+      registerFallbackValue(const QuerySuccess<bool?>(true, rawBody: 'true'));
       registerFallbackValue(
-        Future.value(const QuerySuccess<bool?>(true)),
+        Future.value(const QuerySuccess<bool?>(true, rawBody: 'true')),
       );
       registerFallbackValue(const CommandSuccess());
-      registerFallbackValue(
-        Future.value(const CommandSuccess()),
-      );
+      registerFallbackValue(Future.value(const CommandSuccess()));
       registerFallbackValue(const OperationSuccess<bool?>(true));
-      registerFallbackValue(
-        Future.value(const OperationSuccess<bool?>(true)),
-      );
+      registerFallbackValue(Future.value(const OperationSuccess<bool?>(true)));
     });
 
     setUp(() {
@@ -84,15 +79,12 @@ void main() {
         result = await cqrs.get(ExampleQuery());
         mockCqrsMiddlewareQueryResult(middleware, result);
 
-        verifyNever(
-          () => middleware.handleQueryResult(any()),
-        );
+        verifyNever(() => middleware.handleQueryResult(any()));
       });
     });
 
     group('get', () {
-      test(
-          "correctly serializes query, calls client's send,"
+      test("correctly serializes query, calls client's send,"
           ' deserializes result and logs result', () async {
         mockClientPost(client, Response('true', 200));
 
@@ -101,7 +93,7 @@ void main() {
           headers: {'X-Test': 'foobar'},
         );
 
-        expect(result, const QuerySuccess<bool?>(true));
+        expect(result, const QuerySuccess<bool?>(true, rawBody: 'true'));
 
         verify(
           () => client.post(
@@ -120,9 +112,8 @@ void main() {
           ),
         ).called(1);
 
-        verify(
-          () => logger.info('Query ExampleQuery executed successfully.'),
-        ).called(1);
+        verify(() => logger.info('Query ExampleQuery executed successfully.'))
+            .called(1);
       });
 
       test('correctly deserializes null query result', () async {
@@ -130,20 +121,16 @@ void main() {
 
         final result = await cqrs.get(ExampleQuery());
 
-        expect(result, const QuerySuccess<bool?>(null));
+        expect(result, const QuerySuccess<bool?>(null, rawBody: 'null'));
       });
 
-      test(
-          'returns QueryFailure(QueryError.unknown) on json decoding'
+      test('returns QueryFailure(QueryError.unknown) on json decoding'
           ' failure and logs result', () async {
         mockClientPost(client, Response('true', 200));
 
         final result = await cqrs.get(ExampleQueryFailingResultFactory());
 
-        expect(
-          result,
-          const QueryFailure<bool>(QueryError.unknown),
-        );
+        expect(result, const QueryFailure<bool>(QueryError.unknown));
 
         verify(
           () => logger.severe(
@@ -155,8 +142,7 @@ void main() {
         ).called(1);
       });
 
-      test(
-          'returns QueryFailure(QueryError.network) on socket exception'
+      test('returns QueryFailure(QueryError.network) on socket exception'
           ' and logs result', () async {
         mockClientException(
           client,
@@ -165,10 +151,7 @@ void main() {
 
         final result = await cqrs.get(ExampleQuery());
 
-        expect(
-          result,
-          const QueryFailure<bool?>(QueryError.network),
-        );
+        expect(result, const QueryFailure<bool?>(QueryError.network));
 
         verify(
           () => logger.severe(
@@ -179,18 +162,14 @@ void main() {
         ).called(1);
       });
 
-      test(
-          'returns QueryFailure(QueryError.unknown) on client exception'
+      test('returns QueryFailure(QueryError.unknown) on client exception'
           ' and logs result', () async {
         final exception = Exception('This is not a socket exception');
         mockClientException(client, exception);
 
         final result = await cqrs.get(ExampleQuery());
 
-        expect(
-          result,
-          const QueryFailure<bool?>(QueryError.unknown),
-        );
+        expect(result, const QueryFailure<bool?>(QueryError.unknown));
 
         verify(
           () => logger.severe(
@@ -201,17 +180,13 @@ void main() {
         ).called(1);
       });
 
-      test(
-          'returns QueryFailure(QueryError.authentication) when response'
+      test('returns QueryFailure(QueryError.authentication) when response'
           ' code is 401 and logs result', () async {
         mockClientPost(client, Response('', 401));
 
         final result = await cqrs.get(ExampleQuery());
 
-        expect(
-          result,
-          const QueryFailure<bool?>(QueryError.authentication),
-        );
+        expect(result, const QueryFailure<bool?>(QueryError.authentication));
 
         verify(
           () => logger.severe(
@@ -222,17 +197,13 @@ void main() {
         ).called(1);
       });
 
-      test(
-          'returns QueryFailure(QueryError.authorization) when response'
+      test('returns QueryFailure(QueryError.authorization) when response'
           ' code is 403 and logs result', () async {
         mockClientPost(client, Response('', 403));
 
         final result = await cqrs.get(ExampleQuery());
 
-        expect(
-          result,
-          const QueryFailure<bool?>(QueryError.authorization),
-        );
+        expect(result, const QueryFailure<bool?>(QueryError.authorization));
 
         verify(
           () => logger.severe(
@@ -243,17 +214,13 @@ void main() {
         ).called(1);
       });
 
-      test(
-          'returns QueryFailure(QueryError.unknown) for other response'
+      test('returns QueryFailure(QueryError.unknown) for other response'
           ' codes and logs result', () async {
         mockClientPost(client, Response('', 404));
 
         final result = await cqrs.get(ExampleQuery());
 
-        expect(
-          result,
-          const QueryFailure<bool?>(QueryError.unknown),
-        );
+        expect(result, const QueryFailure<bool?>(QueryError.unknown));
 
         verify(
           () => logger.severe(
@@ -264,8 +231,7 @@ void main() {
         ).called(1);
       });
 
-      test(
-          'calls CqrsMiddleware.handleQueryResult for each'
+      test('calls CqrsMiddleware.handleQueryResult for each'
           ' middleware present', () async {
         mockClientPost(client, Response('true', 200));
 
@@ -281,8 +247,7 @@ void main() {
     });
 
     group('run', () {
-      test(
-          "correctly serializes command, calls client's send, deserializes "
+      test("correctly serializes command, calls client's send, deserializes "
           'command results and logs result', () async {
         mockClientPost(
           client,
@@ -291,10 +256,7 @@ void main() {
 
         final result = await cqrs.run(ExampleCommand());
 
-        expect(
-          result,
-          const CommandSuccess(),
-        );
+        expect(result, const CommandSuccess());
 
         verify(
           () => client.post(
@@ -313,8 +275,7 @@ void main() {
         ).called(1);
       });
 
-      test(
-          'returns CommandFailure(CommandError.validation) if any validation '
+      test('returns CommandFailure(CommandError.validation) if any validation '
           'error occured and logs result', () async {
         const validationError = ValidationError(
           400,
@@ -358,17 +319,13 @@ void main() {
         ).called(1);
       });
 
-      test(
-          'returns CommandFailure(CommandError.unknown) on json decoding'
+      test('returns CommandFailure(CommandError.unknown) on json decoding'
           ' failure and logs result', () async {
         mockClientPost(client, Response('this is not a valid json', 200));
 
         final result = await cqrs.run(ExampleCommand());
 
-        expect(
-          result,
-          const CommandFailure(CommandError.unknown),
-        );
+        expect(result, const CommandFailure(CommandError.unknown));
 
         verify(
           () => logger.severe(
@@ -379,8 +336,7 @@ void main() {
         ).called(1);
       });
 
-      test(
-          'returns CommandFailure(CommandError.network) on socket exception'
+      test('returns CommandFailure(CommandError.network) on socket exception'
           ' and logs result', () async {
         mockClientException(
           client,
@@ -389,10 +345,7 @@ void main() {
 
         final result = await cqrs.run(ExampleCommand());
 
-        expect(
-          result,
-          const CommandFailure(CommandError.network),
-        );
+        expect(result, const CommandFailure(CommandError.network));
 
         verify(
           () => logger.severe(
@@ -403,8 +356,7 @@ void main() {
         ).called(1);
       });
 
-      test(
-          'returns CommandFailure(CommandError.unknown) on other'
+      test('returns CommandFailure(CommandError.unknown) on other'
           ' client exceptions and logs result', () async {
         mockClientException(
           client,
@@ -413,10 +365,7 @@ void main() {
 
         final result = await cqrs.run(ExampleCommand());
 
-        expect(
-          result,
-          const CommandFailure(CommandError.unknown),
-        );
+        expect(result, const CommandFailure(CommandError.unknown));
 
         verify(
           () => logger.severe(
@@ -427,17 +376,13 @@ void main() {
         ).called(1);
       });
 
-      test(
-          'returns CommandFailure(CommandError.authentication) when'
+      test('returns CommandFailure(CommandError.authentication) when'
           ' response code is 401 and logs result', () async {
         mockClientPost(client, Response('', 401));
 
         final result = await cqrs.run(ExampleCommand());
 
-        expect(
-          result,
-          const CommandFailure(CommandError.authentication),
-        );
+        expect(result, const CommandFailure(CommandError.authentication));
 
         verify(
           () => logger.severe(
@@ -448,17 +393,13 @@ void main() {
         ).called(1);
       });
 
-      test(
-          'returns CommandFailure(CommandError.authorization) when'
+      test('returns CommandFailure(CommandError.authorization) when'
           ' response code is 403 and logs result', () async {
         mockClientPost(client, Response('', 403));
 
         final result = await cqrs.run(ExampleCommand());
 
-        expect(
-          result,
-          const CommandFailure(CommandError.authorization),
-        );
+        expect(result, const CommandFailure(CommandError.authorization));
 
         verify(
           () => logger.severe(
@@ -469,17 +410,13 @@ void main() {
         ).called(1);
       });
 
-      test(
-          'returns CommandFailure(CommandError.unknown) for other'
+      test('returns CommandFailure(CommandError.unknown) for other'
           ' response codes and logs result', () async {
         mockClientPost(client, Response('', 404));
 
         final result = await cqrs.run(ExampleCommand());
 
-        expect(
-          result,
-          const CommandFailure(CommandError.unknown),
-        );
+        expect(result, const CommandFailure(CommandError.unknown));
 
         verify(
           () => logger.severe(
@@ -490,8 +427,7 @@ void main() {
         ).called(1);
       });
 
-      test(
-          'calls CqrsMiddleware.handleCommandResult for each'
+      test('calls CqrsMiddleware.handleCommandResult for each'
           ' middleware present', () async {
         mockClientPost(client, Response('true', 200));
 
@@ -507,8 +443,7 @@ void main() {
     });
 
     group('perform', () {
-      test(
-          "correctly serializes operation, calls client's send,"
+      test("correctly serializes operation, calls client's send,"
           ' deserializes result and logs result', () async {
         mockClientPost(client, Response('true', 200));
 
@@ -550,18 +485,15 @@ void main() {
         expect(result, const OperationSuccess<bool?>(null));
       });
 
-      test(
-          'returns OperationFailure(OperationError.unknown) on json decoding'
+      test('returns OperationFailure(OperationError.unknown) on json decoding'
           ' failure and logs result', () async {
         mockClientPost(client, Response('true', 200));
 
-        final result =
-            await cqrs.perform(ExampleOperationFailingResultFactory());
-
-        expect(
-          result,
-          const OperationFailure<bool>(OperationError.unknown),
+        final result = await cqrs.perform(
+          ExampleOperationFailingResultFactory(),
         );
+
+        expect(result, const OperationFailure<bool>(OperationError.unknown));
 
         verify(
           () => logger.severe(
@@ -574,108 +506,102 @@ void main() {
       });
 
       test(
-          'returns OperationFailure(OperationError.network) on socket exception'
-          ' and logs result', () async {
-        mockClientException(
-          client,
-          const SocketException('This might be socket exception'),
-        );
+        'returns OperationFailure(OperationError.network) on socket exception'
+        ' and logs result',
+        () async {
+          mockClientException(
+            client,
+            const SocketException('This might be socket exception'),
+          );
 
-        final result = await cqrs.perform(ExampleOperation());
+          final result = await cqrs.perform(ExampleOperation());
 
-        expect(
-          result,
-          const OperationFailure<bool?>(OperationError.network),
-        );
+          expect(result, const OperationFailure<bool?>(OperationError.network));
 
-        verify(
-          () => logger.severe(
-            'Operation ExampleOperation failed with network error.',
-            any(),
-            any(),
-          ),
-        ).called(1);
-      });
-
-      test(
-          'returns OperationFailure(OperationError.unknown) on client exception'
-          ' and logs result', () async {
-        final exception = Exception('This is not a socket exception');
-        mockClientException(client, exception);
-
-        final result = await cqrs.perform(ExampleOperation());
-
-        expect(
-          result,
-          const OperationFailure<bool?>(OperationError.unknown),
-        );
-
-        verify(
-          () => logger.severe(
-            'Operation ExampleOperation failed unexpectedly.',
-            any(),
-            any(),
-          ),
-        ).called(1);
-      });
+          verify(
+            () => logger.severe(
+              'Operation ExampleOperation failed with network error.',
+              any(),
+              any(),
+            ),
+          ).called(1);
+        },
+      );
 
       test(
-          'returns OperationFailure(OperationError.authentication) when response'
-          ' code is 401 and logs result', () async {
-        mockClientPost(client, Response('', 401));
+        'returns OperationFailure(OperationError.unknown) on client exception'
+        ' and logs result',
+        () async {
+          final exception = Exception('This is not a socket exception');
+          mockClientException(client, exception);
 
-        final result = await cqrs.perform(ExampleOperation());
+          final result = await cqrs.perform(ExampleOperation());
 
-        expect(
-          result,
-          const OperationFailure<bool?>(
-            OperationError.authentication,
-          ),
-        );
+          expect(result, const OperationFailure<bool?>(OperationError.unknown));
 
-        verify(
-          () => logger.severe(
-            'Operation ExampleOperation failed with authentication error.',
-            any(),
-            any(),
-          ),
-        ).called(1);
-      });
+          verify(
+            () => logger.severe(
+              'Operation ExampleOperation failed unexpectedly.',
+              any(),
+              any(),
+            ),
+          ).called(1);
+        },
+      );
 
       test(
-          'returns OperationFailure(OperationError.authorization) when response'
-          ' code is 403 and logs result', () async {
-        mockClientPost(client, Response('', 403));
+        'returns OperationFailure(OperationError.authentication) when response'
+        ' code is 401 and logs result',
+        () async {
+          mockClientPost(client, Response('', 401));
 
-        final result = await cqrs.perform(ExampleOperation());
+          final result = await cqrs.perform(ExampleOperation());
 
-        expect(
-          result,
-          const OperationFailure<bool?>(
-            OperationError.authorization,
-          ),
-        );
+          expect(
+            result,
+            const OperationFailure<bool?>(OperationError.authentication),
+          );
 
-        verify(
-          () => logger.severe(
-            'Operation ExampleOperation failed with authorization error.',
-            any(),
-            any(),
-          ),
-        ).called(1);
-      });
+          verify(
+            () => logger.severe(
+              'Operation ExampleOperation failed with authentication error.',
+              any(),
+              any(),
+            ),
+          ).called(1);
+        },
+      );
 
       test(
-          'returns OperationFailure(OperationError.unknown) for other response'
+        'returns OperationFailure(OperationError.authorization) when response'
+        ' code is 403 and logs result',
+        () async {
+          mockClientPost(client, Response('', 403));
+
+          final result = await cqrs.perform(ExampleOperation());
+
+          expect(
+            result,
+            const OperationFailure<bool?>(OperationError.authorization),
+          );
+
+          verify(
+            () => logger.severe(
+              'Operation ExampleOperation failed with authorization error.',
+              any(),
+              any(),
+            ),
+          ).called(1);
+        },
+      );
+
+      test('returns OperationFailure(OperationError.unknown) for other response'
           ' codes and logs result', () async {
         mockClientPost(client, Response('', 404));
 
         final result = await cqrs.perform(ExampleOperation());
 
-        expect(
-          result,
-          const OperationFailure<bool?>(OperationError.unknown),
-        );
+        expect(result, const OperationFailure<bool?>(OperationError.unknown));
 
         verify(
           () => logger.severe(
@@ -686,8 +612,7 @@ void main() {
         ).called(1);
       });
 
-      test(
-          'calls CqrsMiddleware.handleOperationResult for each'
+      test('calls CqrsMiddleware.handleOperationResult for each'
           ' middleware present', () async {
         mockClientPost(client, Response('true', 200));
 
@@ -728,36 +653,27 @@ void mockCqrsMiddlewareQueryResult(
   MockCqrsMiddleware middleware,
   QueryResult<bool?> result,
 ) {
-  when(
-    () => middleware.handleQueryResult(result),
-  ).thenAnswer(
-    (_) async => Future.value(result),
-  );
+  when(() => middleware.handleQueryResult(result))
+      .thenAnswer((_) async => result);
 }
 
 void mockCqrsMiddlewareCommandResult(
   MockCqrsMiddleware middleware,
   CommandResult result,
 ) {
-  when(
-    () => middleware.handleCommandResult(result),
-  ).thenAnswer(
-    (_) async => Future.value(result),
-  );
+  when(() => middleware.handleCommandResult(result))
+      .thenAnswer((_) async => result);
 }
 
 void mockCqrsMiddlewareOperationResult(
   MockCqrsMiddleware middleware,
   OperationResult<bool?> result,
 ) {
-  when(
-    () => middleware.handleOperationResult(result),
-  ).thenAnswer(
-    (_) async => Future.value(result),
-  );
+  when(() => middleware.handleOperationResult(result))
+      .thenAnswer((_) async => result);
 }
 
-class ExampleQuery implements Query<bool?> {
+class ExampleQuery() implements Query<bool?> {
   @override
   String getFullName() => 'ExampleQuery';
 
@@ -768,7 +684,7 @@ class ExampleQuery implements Query<bool?> {
   Map<String, dynamic> toJson() => <String, dynamic>{};
 }
 
-class ExampleQueryFailingResultFactory implements Query<bool> {
+class ExampleQueryFailingResultFactory() implements Query<bool> {
   @override
   String getFullName() => 'ExampleQuery';
 
@@ -779,7 +695,7 @@ class ExampleQueryFailingResultFactory implements Query<bool> {
   Map<String, dynamic> toJson() => <String, dynamic>{};
 }
 
-class ExampleOperation implements Operation<bool?> {
+class ExampleOperation() implements Operation<bool?> {
   @override
   String getFullName() => 'ExampleOperation';
 
@@ -790,7 +706,7 @@ class ExampleOperation implements Operation<bool?> {
   Map<String, dynamic> toJson() => <String, dynamic>{};
 }
 
-class ExampleOperationFailingResultFactory implements Operation<bool> {
+class ExampleOperationFailingResultFactory() implements Operation<bool> {
   @override
   String getFullName() => 'ExampleOperation';
 
@@ -801,7 +717,7 @@ class ExampleOperationFailingResultFactory implements Operation<bool> {
   Map<String, dynamic> toJson() => <String, dynamic>{};
 }
 
-class ExampleCommand implements Command {
+class ExampleCommand() implements Command {
   @override
   String getFullName() => 'ExampleCommand';
 

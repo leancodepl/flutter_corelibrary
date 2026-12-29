@@ -4,7 +4,7 @@ export 'src/use_bloc.dart';
 export 'src/use_bloc_listener.dart';
 export 'src/use_bloc_state.dart';
 export 'src/use_debounce.dart';
-export 'src/use_decarative_text_editing_controller.dart';
+export 'src/use_declarative_text_editing_controller.dart';
 export 'src/use_disposable.dart';
 export 'src/use_focused.dart';
 export 'src/use_post_frame_effect.dart';

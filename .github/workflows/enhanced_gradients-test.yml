@@ -3,28 +3,30 @@ name: enhanced_gradients test
 on:
   push:
     branches: [master]
-    tags-ignore: ["enhanced_gradients-v*"]
     paths:
       - "packages/enhanced_gradients/**"
+      - ".github/workflows/enhanced_gradients-test.yml"
   pull_request:
     branches: [master]
     paths:
       - "packages/enhanced_gradients/**"
+      - ".github/workflows/enhanced_gradients-test.yml"
   # Run a check daily due to the dependency on `material_color_utilities: any`
   schedule:
     - cron: "0 17 * * *"
 
 jobs:
   test:
-    name: Flutter ${{ matrix.channel }}${{ matrix.version }}
+    name: Flutter ${{ matrix.version }}
 
     runs-on: ubuntu-latest
+
     strategy:
       fail-fast: false
       matrix:
         include:
-          - version: "3.27.x"
-          - channel: "stable"
+          - version: "3.47.x"
+          - version: "3.50.x"
 
     defaults:
       run:
@@ -32,20 +34,27 @@ jobs:
 
     steps:
       - name: Checkout
-        uses: actions/checkout@v3
+        uses: actions/checkout@v7.0.1
 
       - name: Set up Flutter
-        uses: subosito/flutter-action@v2
+        uses: subosito/flutter-action@v2.24.0
         with:
-          channel: ${{ matrix.channel }}
           flutter-version: ${{ matrix.version }}
           cache: true
 
       - name: Download pub dependencies
         run: flutter pub get
 
+      - name: Download example dependencies
+        run: flutter pub get
+        working-directory: packages/enhanced_gradients/example
+
       - name: Run analyzer
         run: flutter analyze
+
+      - name: Run example tests
+        run: flutter test
+        working-directory: packages/enhanced_gradients/example
 
       - name: Run tests
         run: flutter test
@@ -53,3 +62,21 @@ jobs:
       - name: Dry run pub publish
         # We don't want it to fail the CI, it's just to see how would `pub publish` behave.
         run: dart pub publish --dry-run || true
+
+  pana-score:
+    name: pana score
+    runs-on: ubuntu-latest
+
+    permissions:
+      contents: read
+      statuses: write
+
+    steps:
+      - name: Clone repository
+        uses: actions/checkout@v7.0.1
+
+      - name: Score with pana
+        continue-on-error: true
+        uses: leancodepl/mobile-tools/.github/actions/pana-score@pana-score-v1.3
+        with:
+          path: packages/enhanced_gradients
