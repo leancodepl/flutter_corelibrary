@@ -1,12 +1,12 @@
 name: leancode_analytics_base
 description: Base package for LeanCode analytics functionality in Flutter apps.
-version: 0.1.0
+version: 0.1.1
 homepage: https://github.com/leancodepl/flutter_corelibrary/tree/master/packages/leancode_analytics_base
 repository: https://github.com/leancodepl/flutter_corelibrary
 
 environment:
-  sdk: ">=3.5.0 <4.0.0"
-  flutter: ">=3.24.0"
+  sdk: ^3.13.0
+  flutter: ">=3.47.0"
 
 dependencies:
   flutter:
@@ -15,5 +15,4 @@ dependencies:
 dev_dependencies:
   flutter_test:
     sdk: flutter
-  leancode_lint: ^14.0.0
-
+  leancode_lint: ^28.0.0

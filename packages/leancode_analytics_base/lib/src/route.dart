@@ -2,7 +2,10 @@
 ///
 /// Implement this interface on your route classes to enable automatic
 /// screen view tracking.
-abstract interface class LeanAnalyticsRoute {
+abstract interface class LeanAnalyticsRoute() {
+  /// Creates a [LeanAnalyticsRoute].
+  this;
+
   /// Unique identifier for this screen/route used in analytics.
   String get id;
 
