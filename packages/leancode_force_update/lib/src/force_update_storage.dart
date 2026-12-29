@@ -5,12 +5,9 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:version/version.dart';
 
 class ForceUpdateResult {
-  const ForceUpdateResult({
-    required this.versionAtTimeOfRequest,
-    required this.conclusion,
-  });
+  const new({required this.versionAtTimeOfRequest, required this.conclusion});
 
-  ForceUpdateResult.fromJson(Map<String, dynamic> json)
+  new fromJson(Map<String, dynamic> json)
     : versionAtTimeOfRequest = Version.parse(
         json['versionAtTimeOfRequest'] as String,
       ),
@@ -25,8 +22,8 @@ class ForceUpdateResult {
   };
 }
 
-class ForceUpdateStorage {
-  ForceUpdateStorage() : _getPrefs = SharedPreferences.getInstance();
+class ForceUpdateStorage() {
+  this : _getPrefs = SharedPreferences.getInstance();
 
   final Future<SharedPreferences> _getPrefs;
 

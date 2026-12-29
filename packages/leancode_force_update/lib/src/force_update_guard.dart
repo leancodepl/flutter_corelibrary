@@ -13,36 +13,24 @@ import 'package:version/version.dart';
 
 part 'package:leancode_force_update/src/force_update_controller.dart';
 
-class ForceUpdateGuard extends StatefulWidget {
-  const ForceUpdateGuard({
-    super.key,
-    required this.cqrs,
-    required this.suggestUpdateDialog,
-    required this.forceUpdateScreen,
-    this.useAndroidSystemUI = false,
-    this.androidSystemUILoadingIndicator,
-    this.showForceUpdateScreenImmediately = true,
-    this.showSuggestUpdateDialogImmediately = true,
-    required this.controller,
-    required this.child,
-  });
-
-  final Cqrs cqrs;
-  final Widget suggestUpdateDialog;
-  final Widget forceUpdateScreen;
-  final bool useAndroidSystemUI;
-  final Widget? androidSystemUILoadingIndicator;
+class const ForceUpdateGuard({
+  super.key,
+  required final Cqrs cqrs,
+  required final Widget suggestUpdateDialog,
+  required final Widget forceUpdateScreen,
+  final bool useAndroidSystemUI = false,
+  final Widget? androidSystemUILoadingIndicator,
 
   /// Set this to false to show force update screen on next app launch instead
   /// of showing it immediately once the version support info is obtained
-  final bool showForceUpdateScreenImmediately;
+  final bool showForceUpdateScreenImmediately = true,
 
   /// Set this to false to show suggest update dialog on next app launch instead
   /// of showing it immediately once the version support info is obtained
-  final bool showSuggestUpdateDialogImmediately;
-  final ForceUpdateController controller;
-  final Widget child;
-
+  final bool showSuggestUpdateDialogImmediately = true,
+  required final ForceUpdateController controller,
+  required final Widget child,
+}) extends StatefulWidget {
   static const updateCheckingInterval = Duration(minutes: 5);
 
   bool get _actuallyUseAndroidSystemUI =>
@@ -52,7 +40,8 @@ class ForceUpdateGuard extends StatefulWidget {
   State<ForceUpdateGuard> createState() => _ForceUpdateGuardState();
 }
 
-class _ForceUpdateGuardState extends State<ForceUpdateGuard>
+class _ForceUpdateGuardState()
+    extends State<ForceUpdateGuard>
     with WidgetsBindingObserver {
   final _storage = ForceUpdateStorage();
   late PackageInfo _packageInfo;
