@@ -1,12 +1,12 @@
 import 'dart:js_interop';
 
 /// Result of a raw (JS-level) host connection attempt.
-sealed class RawConnectToHostResult<TJSHostMethods extends JSObject> {
-  /// Creates a [RawConnectToHostResult] with the given [destroy] callback.
-  const RawConnectToHostResult(this.destroy);
-
+sealed class const RawConnectToHostResult<TJSHostMethods extends JSObject>(
   /// Tears down the connection and releases resources.
-  final JSFunction destroy;
+  final JSFunction destroy,
+) {
+  /// Creates a [RawConnectToHostResult] with the given [destroy] callback.
+  this;
 
   /// Converts this raw result into a typed [ConnectToHostResult] by applying
   /// [wrapHost] to the underlying JS host proxy.
@@ -31,50 +31,52 @@ sealed class RawConnectToHostResult<TJSHostMethods extends JSObject> {
 }
 
 /// A successful raw connection carrying the JS [host] proxy.
-final class RawConnectToHostResultConnected<TJSHostMethods extends JSObject>
-    extends RawConnectToHostResult<TJSHostMethods> {
-  /// Creates a connected result with the JS [host] proxy and [destroy] callback.
-  const RawConnectToHostResultConnected(this.host, super.destroy);
-
+final class const RawConnectToHostResultConnected<
+  TJSHostMethods extends JSObject
+>(
   /// The JS interop proxy exposing the host methods.
-  final TJSHostMethods host;
+  final TJSHostMethods host,
+  super.destroy,
+) extends RawConnectToHostResult<TJSHostMethods> {
+  /// Creates a connected result with the JS [host] proxy and [destroy] callback.
+  this;
 }
 
 /// A failed raw connection carrying the [error].
-final class RawConnectToHostResultError<TJSHostMethods extends JSObject>
-    extends RawConnectToHostResult<TJSHostMethods> {
-  /// Creates an error result with the given [error] and [destroy] callback.
-  const RawConnectToHostResultError(this.error, super.destroy);
-
+final class const RawConnectToHostResultError<TJSHostMethods extends JSObject>(
   /// The error that occurred during connection.
-  final Object error;
+  final Object error,
+  super.destroy,
+) extends RawConnectToHostResult<TJSHostMethods> {
+  /// Creates an error result with the given [error] and [destroy] callback.
+  this;
 }
 
 /// Result of a typed host connection attempt.
-sealed class ConnectToHostResult<THostMethods> {
-  /// Creates a [ConnectToHostResult] with the given [destroy] callback.
-  const ConnectToHostResult(this.destroy);
-
+sealed class const ConnectToHostResult<THostMethods>(
   /// Tears down the connection and releases resources.
-  final void Function() destroy;
+  final void Function() destroy,
+) {
+  /// Creates a [ConnectToHostResult] with the given [destroy] callback.
+  this;
 }
 
 /// A successful typed connection carrying the [host] methods.
-final class ConnectToHostResultConnected<THostMethods>
-    extends ConnectToHostResult<THostMethods> {
-  /// Creates a connected result with the typed [host] and [destroy] callback.
-  const ConnectToHostResultConnected(this.host, super.destroy);
-
+final class const ConnectToHostResultConnected<THostMethods>(
   /// The typed host methods proxy.
-  final THostMethods host;
+  final THostMethods host,
+  super.destroy,
+) extends ConnectToHostResult<THostMethods> {
+  /// Creates a connected result with the typed [host] and [destroy] callback.
+  this;
 }
 
 /// A failed typed connection carrying the [error].
-final class ConnectToHostResultError<THostMethods>
-    extends ConnectToHostResult<THostMethods> {
-  /// Creates an error result with the given [error] and [destroy] callback.
-  const ConnectToHostResultError(this.error, super.destroy);
-
+final class const ConnectToHostResultError<THostMethods>(
   /// The error that occurred during connection.
-  final Object error;
+  final Object error,
+  super.destroy,
+) extends ConnectToHostResult<THostMethods> {
+  /// Creates an error result with the given [error] and [destroy] callback.
+  this;
 }

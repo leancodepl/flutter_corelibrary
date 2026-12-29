@@ -1,16 +1,14 @@
 name: leancode_cyberware_contract_base
-description: Flutter web contract package.
-version: 0.0.1
+description: >-
+  Connects a Flutter web app running in an iframe with its host page: two-way
+  method calls, contract version checks and connection state in a Cubit.
+version: 0.1.0
 homepage: https://github.com/leancodepl/flutter_corelibrary/tree/master/packages/leancode_cyberware_contract_base
 repository: https://github.com/leancodepl/flutter_corelibrary
 
 environment:
-  sdk: '>=3.11.0 <4.0.0'
-  flutter: '>=3.41.0'
-
-dependency_overrides:
-  # Flutter pins meta to 1.17.0, but the analysis plugin packages require 1.18.0
-  meta: ^1.18.0
+  sdk: ^3.13.0
+  flutter: '>=3.47.0'
 
 dependencies:
   bloc: ^9.0.0
@@ -23,7 +21,7 @@ dependencies:
 dev_dependencies:
   flutter_test:
     sdk: flutter
-  leancode_lint: ">=22.0.0 <29.0.0"
+  leancode_lint: ^28.0.0
 
 flutter:
   assets:
