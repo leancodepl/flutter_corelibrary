@@ -1,4 +1,4 @@
-## 0.2.1
+## Unreleased
 
 - Build nested text spans that follow the nesting of tags, instead of a flat list. ([#250](https://github.com/leancodepl/flutter_corelibrary/issues/250))
   - A tag factory is now called once per tag, with everything inside the tag as its child. Before, a tag with other tags inside, like `[url]a [b]b[/b][/url]`, called it separately for each piece of text. The whole tag is now one widget, so a line can't break between those pieces.
