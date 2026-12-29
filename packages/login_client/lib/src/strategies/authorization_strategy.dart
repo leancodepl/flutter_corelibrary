@@ -13,13 +13,15 @@
 // limitations under the License.
 
 import 'package:http/http.dart' as http;
+import 'package:login_client/src/login_client.dart';
+import 'package:login_client/src/oauth_settings.dart';
 import 'package:oauth2/oauth2.dart' as oauth2;
 
-import '../login_client.dart';
-import '../oauth_settings.dart';
-
 /// An interface describing a strategy of logging in to the [LoginClient].
-abstract interface class AuthorizationStrategy {
+abstract interface class AuthorizationStrategy() {
+  /// Creates an [AuthorizationStrategy].
+  this;
+
   /// Execute this [AuthorizationStrategy] and create an [oauth2.Client] that
   /// is authorized.
   Future<oauth2.Client> execute(

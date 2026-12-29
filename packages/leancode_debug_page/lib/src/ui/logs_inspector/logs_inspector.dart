@@ -1,34 +1,32 @@
-import 'package:flutter/material.dart';
 import 'package:leancode_debug_page/leancode_debug_page.dart';
-import 'package:leancode_debug_page/src/ui/colors.dart';
+import 'package:leancode_debug_page/src/ui/debug_page_route.dart';
 import 'package:leancode_debug_page/src/ui/logs_inspector/logger/logs_inspector_logger_tab.dart';
 import 'package:leancode_debug_page/src/ui/logs_inspector/requests/logs_inspector_requests_tab.dart';
 import 'package:leancode_debug_page/src/ui/logs_inspector/widgets/logs_inspector_share_button.dart';
 import 'package:leancode_debug_page/src/ui/typography.dart';
+import 'package:material_ui/material_ui.dart';
 
-enum LogsInspectorTab {
+enum LogsInspectorTab() {
   requests,
   logs,
 }
 
-class LogsInspector extends StatefulWidget {
-  const LogsInspector({
-    super.key,
-    required DebugPageController controller,
-    required VoidCallback onBackButtonClicked,
-  })  : _controller = controller,
-        _onBackButtonClicked = onBackButtonClicked;
+class LogsInspectorRoute(DebugPageController controller)
+    extends DebugPageRoute {
+  this : super(builder: (context) => LogsInspector(controller: controller));
+}
 
-  final DebugPageController _controller;
-  final VoidCallback _onBackButtonClicked;
-
+class const LogsInspector({
+  super.key,
+  required final DebugPageController _controller,
+}) extends StatefulWidget {
   @override
   State<StatefulWidget> createState() {
     return _LogsInspectorState();
   }
 }
 
-class _LogsInspectorState extends State<LogsInspector> {
+class _LogsInspectorState() extends State<LogsInspector> {
   bool showFilters = false;
 
   @override
@@ -41,9 +39,25 @@ class _LogsInspectorState extends State<LogsInspector> {
           controller: widget._controller,
         ),
         appBar: AppBar(
-          leading: BackButton(onPressed: widget._onBackButtonClicked),
+          leading: const BackButton(),
           title: const Text('Logs inspector'),
           actions: [
+            Builder(
+              builder: (context) {
+                return IconButton(
+                  icon: const Icon(Icons.clear),
+                  tooltip: 'Clear logs',
+                  onPressed: () {
+                    final tabController = DefaultTabController.of(context);
+                    if (tabController.index == 0) {
+                      widget._controller.clearRequestsLogs();
+                    } else {
+                      widget._controller.clearLoggerLogs();
+                    }
+                  },
+                );
+              },
+            ),
             IconButton(
               icon: const Icon(Icons.tune),
               onPressed: () => setState(() => showFilters = !showFilters),
@@ -52,32 +66,18 @@ class _LogsInspectorState extends State<LogsInspector> {
           bottom: TabBar(
             labelPadding: const EdgeInsets.only(bottom: 8),
             labelStyle: DebugPageTypography.medium,
-            tabs: const [
-              Text('Requests'),
-              Text('Logs'),
-            ],
+            tabs: const [Text('Requests'), Text('Logs')],
           ),
         ),
-        body: Column(
+        body: TabBarView(
           children: [
-            Container(
-              color: DebugPageColors.background,
-              width: double.infinity,
-              height: 16,
+            LogsInspectorRequestsTab(
+              controller: widget._controller,
+              showFilters: showFilters,
             ),
-            Expanded(
-              child: TabBarView(
-                children: [
-                  LogsInspectorRequestsTab(
-                    controller: widget._controller,
-                    showFilters: showFilters,
-                  ),
-                  LogsInspectorLoggerTab(
-                    controller: widget._controller,
-                    showFilters: showFilters,
-                  ),
-                ],
-              ),
+            LogsInspectorLoggerTab(
+              controller: widget._controller,
+              showFilters: showFilters,
             ),
           ],
         ),

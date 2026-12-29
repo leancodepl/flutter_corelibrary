@@ -5,20 +5,20 @@ import 'package:logging/logging.dart';
 
 /// MarkupTagStyle equivalent of DefaultTextStyle.
 /// Keeps default tag styles to use in child MarkupText widgets.
-class DefaultMarkupTheme extends InheritedTheme {
-  const DefaultMarkupTheme({
-    super.key,
-    required this.tagStyles,
-    this.tagFactories = const {},
-    this.logger,
-    required super.child,
-  });
+class const DefaultMarkupTheme({
+  super.key,
 
-  const DefaultMarkupTheme._fallback()
-      : tagStyles = const [],
-        tagFactories = const {},
-        logger = null,
-        super(child: const SizedBox());
+  /// The text style to apply.
+  required final List<MarkupTagStyle> tagStyles,
+
+  /// Tag factories to apply.
+  final Map<String, MarkupTagSpanFactory> tagFactories = const {},
+
+  /// Optional logger.
+  final Logger? logger,
+  required super.child,
+}) extends InheritedTheme {
+  const new _fallback() : this(tagStyles: const [], child: const SizedBox());
 
   /// The closest instance of this class that encloses the given context.
   ///
@@ -30,13 +30,10 @@ class DefaultMarkupTheme extends InheritedTheme {
   /// ```dart
   /// DefaultMarkupTheme style = DefaultMarkupTheme.of(context);
   /// ```
-  factory DefaultMarkupTheme.of(BuildContext context) {
+  factory of(BuildContext context) {
     return context.dependOnInheritedWidgetOfExactType<DefaultMarkupTheme>() ??
         const DefaultMarkupTheme._fallback();
   }
-
-  /// Optional logger.
-  final Logger? logger;
 
   /// List of basic tag styles, that provide support for bold, italic and underlined
   /// text styles. Prepared for quick use.
@@ -75,16 +72,10 @@ class DefaultMarkupTheme extends InheritedTheme {
     );
   }
 
-  /// The text style to apply.
-  final List<MarkupTagStyle> tagStyles;
-
-  /// Tag factories to apply.
-  final Map<String, MarkupTagSpanFactory> tagFactories;
-
   @override
   bool updateShouldNotify(DefaultMarkupTheme oldWidget) {
-    return tagStyles != oldWidget.tagStyles ||
-        tagFactories != oldWidget.tagFactories;
+    return !listEquals(tagStyles, oldWidget.tagStyles) ||
+        !mapEquals(tagFactories, oldWidget.tagFactories);
   }
 
   @override
@@ -100,9 +91,7 @@ class DefaultMarkupTheme extends InheritedTheme {
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
     properties
-      ..add(
-        IterableProperty<MarkupTagStyle>('tagStyles', tagStyles),
-      )
+      ..add(IterableProperty<MarkupTagStyle>('tagStyles', tagStyles))
       ..add(
         DiagnosticsProperty<Map<String, MarkupTagSpanFactory>>(
           'tagFactories',

@@ -1,6 +1,6 @@
 # example
 
-This example app displays a simple comparison between regular and enhanced gradients. The simplest way to
-start it is to run it via `flutter run -d chrome`. Use the floating action button to shuffle gradients' colors.
+Compares regular and HCT color interpolation, in buttons and gradients. Run it with `flutter run -d chrome`,
+tap the buttons to see their transitions, and use the floating action button to shuffle the random colors.
 
-![Screenshot with gradient comparison](../art/example-1.png)
+`flutter test tool/generate_art.dart` regenerates the images used in the package's README.

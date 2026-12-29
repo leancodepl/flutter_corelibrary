@@ -1,5 +1,5 @@
 name: leancode_markup
-version: 0.1.0
+version: 0.2.0
 homepage: https://github.com/leancodepl/flutter_corelibrary/tree/master/packages/leancode_markup
 repository: https://github.com/leancodepl/flutter_corelibrary
 description: >-
@@ -7,20 +7,19 @@ description: >-
   returns styled Flutter text.
 
 environment:
-  sdk: ">=3.1.0 <4.0.0"
-  flutter: ">=3.13.0"
+  sdk: ^3.13.0
+  flutter: ">=3.47.0"
 
 dependencies:
-  equatable: ^2.0.5
+  equatable: ">=2.1.0 <4.0.0"
   flutter:
     sdk: flutter
   logging: ^1.2.0
   meta: ^1.9.1
-  petitparser: ^6.0.1
+  petitparser: ">=6.0.1 <8.0.0"
 
 dev_dependencies:
   benchmark_harness: ^2.2.2
-  custom_lint: ^0.6.4
   flutter_test:
     sdk: flutter
-  leancode_lint: ^12.0.0
+  leancode_lint: ^28.0.0

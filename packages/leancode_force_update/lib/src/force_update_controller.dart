@@ -1,14 +1,9 @@
 part of 'force_update_guard.dart';
 
-class ForceUpdateController {
-  ForceUpdateController({
-    required this.androidBundleId,
-    required this.appleAppId,
-  });
-
-  final String androidBundleId;
-  final String appleAppId;
-
+class ForceUpdateController({
+  required final String androidBundleId,
+  required final String appleAppId,
+}) {
   final _suggest = ValueNotifier(false);
 
   void hideSuggestDialog() {

@@ -9,6 +9,7 @@ analyzer:
     always_put_control_body_on_new_line: warning
     annotate_overrides: warning
     annotate_redeclares: warning
+    async_return_with_no_await: warning
     avoid_bool_literals_in_conditional_expressions: warning
     avoid_catching_errors: warning
     avoid_double_and_int_checks: warning
@@ -21,7 +22,6 @@ analyzer:
     avoid_implementing_value_types: warning
     avoid_init_to_null: warning
     avoid_js_rounded_ints: warning
-    avoid_null_checks_in_equality_operators: warning
     avoid_print: warning
     avoid_redundant_argument_values: warning
     avoid_relative_lib_imports: warning
@@ -61,6 +61,7 @@ analyzer:
     document_ignores: warning
     empty_catches: warning
     empty_constructor_bodies: warning
+    empty_container_bodies: warning
     empty_statements: warning
     eol_at_end_of_file: warning
     exhaustive_cases: warning
@@ -68,6 +69,7 @@ analyzer:
     hash_and_equals: warning
     implementation_imports: warning
     implicit_reopen: warning
+    initialize_in_field_declaration: warning
     invalid_case_patterns: warning
     invalid_runtime_check_with_js_interop_types: warning
     leading_newlines_in_multiline_strings: warning
@@ -80,6 +82,7 @@ analyzer:
     no_duplicate_case_values: warning
     no_leading_underscores_for_library_prefixes: warning
     no_leading_underscores_for_local_identifiers: warning
+    no_literal_bool_comparisons: warning
     no_logic_in_create_state: warning
     no_runtimeType_toString: warning
     no_self_assignments: warning
@@ -89,7 +92,6 @@ analyzer:
     null_check_on_nullable_type_parameter: warning
     null_closures: warning
     omit_obvious_local_variable_types: warning
-    omit_obvious_property_types: warning
     only_throw_errors: warning
     overridden_fields: warning
     package_names: warning
@@ -131,6 +133,7 @@ analyzer:
     provide_deprecation_message: warning
     recursive_getters: warning
     secure_pubspec_urls: warning
+    simplify_variable_pattern: warning
     sized_box_for_whitespace: warning
     sized_box_shrink_expand: warning
     slash_for_doc_comments: warning
@@ -139,6 +142,7 @@ analyzer:
     sort_pub_dependencies: warning
     sort_unnamed_constructors_first: warning
     strict_top_level_inference: warning
+    switch_on_type: warning
     test_types_in_equals: warning
     throw_in_finally: warning
     tighten_type_of_initializing_formals: warning
@@ -152,6 +156,7 @@ analyzer:
     unnecessary_brace_in_string_interps: warning
     unnecessary_breaks: warning
     unnecessary_const: warning
+    unnecessary_const_in_enum_constructor: warning
     unnecessary_constructor_name: warning
     unnecessary_getters_setters: warning
     unnecessary_ignore: warning
@@ -167,24 +172,28 @@ analyzer:
     unnecessary_nullable_for_final_variable_declarations: warning
     unnecessary_overrides: warning
     unnecessary_parenthesis: warning
+    unnecessary_primary_constructor_body: warning
     unnecessary_raw_strings: warning
     unnecessary_statements: warning
     unnecessary_string_escapes: warning
     unnecessary_string_interpolations: warning
     unnecessary_this: warning
     unnecessary_to_list_in_spreads: warning
+    unnecessary_type_name_in_constructor: warning
+    unnecessary_unawaited: warning
     unnecessary_underscores: warning
     unrelated_type_equality_checks: warning
     unsafe_variance: warning
     use_build_context_synchronously: warning
+    use_declaring_parameters: warning
     use_enums: warning
     use_full_hex_values_for_flutter_colors: warning
     use_function_type_syntax_for_parameters: warning
-    use_if_null_to_convert_nulls_to_bools: warning
     use_is_even_rather_than_modulo: warning
     use_key_in_widget_constructors: warning
     use_named_constants: warning
     use_null_aware_elements: warning
+    use_primary_constructors: warning
     use_raw_strings: warning
     use_rethrow_when_possible: warning
     use_string_buffers: warning
@@ -217,9 +226,10 @@ linter:
     always_put_control_body_on_new_line: true
     always_put_required_named_parameters_first: false
     always_specify_types: false
-    always_use_package_imports: false
+    always_use_package_imports: true
     annotate_overrides: true
     annotate_redeclares: true
+    async_return_with_no_await: true
     avoid_annotating_with_dynamic: false
     avoid_bool_literals_in_conditional_expressions: true
     avoid_catches_without_on_clauses: false
@@ -238,10 +248,8 @@ linter:
     avoid_init_to_null: true
     avoid_js_rounded_ints: true
     avoid_multiple_declarations_per_line: false
-    avoid_null_checks_in_equality_operators: true
     avoid_positional_boolean_parameters: false
     avoid_print: true
-    avoid_private_typedef_functions: false
     avoid_redundant_argument_values: true
     avoid_relative_lib_imports: true
     avoid_renaming_method_parameters: true
@@ -284,6 +292,7 @@ linter:
     do_not_use_environment: false
     empty_catches: true
     empty_constructor_bodies: true
+    empty_container_bodies: true
     empty_statements: true
     eol_at_end_of_file: true
     exhaustive_cases: true
@@ -293,6 +302,7 @@ linter:
     implementation_imports: true
     implicit_call_tearoffs: false
     implicit_reopen: true
+    initialize_in_field_declaration: true
     invalid_case_patterns: true
     invalid_runtime_check_with_js_interop_types: true
     join_return_with_assignment: false
@@ -311,7 +321,7 @@ linter:
     no_duplicate_case_values: true
     no_leading_underscores_for_library_prefixes: true
     no_leading_underscores_for_local_identifiers: true
-    no_literal_bool_comparisons: false
+    no_literal_bool_comparisons: true
     no_logic_in_create_state: true
     no_runtimeType_toString: true
     no_self_assignments: true
@@ -321,8 +331,7 @@ linter:
     null_check_on_nullable_type_parameter: true
     null_closures: true
     omit_obvious_local_variable_types: true
-    omit_obvious_property_types: true
-    one_member_abstracts: false
+    omit_obvious_property_types: false
     only_throw_errors: true
     overridden_fields: true
     package_names: true
@@ -344,7 +353,6 @@ linter:
     prefer_final_fields: true
     prefer_final_in_for_each: true
     prefer_final_locals: true
-    prefer_final_parameters: false
     prefer_for_elements_to_map_fromIterable: true
     prefer_foreach: true
     prefer_function_declarations_over_variables: true
@@ -372,6 +380,7 @@ linter:
     recursive_getters: true
     require_trailing_commas: false
     secure_pubspec_urls: true
+    simplify_variable_pattern: true
     sized_box_for_whitespace: true
     sized_box_shrink_expand: true
     slash_for_doc_comments: true
@@ -380,6 +389,7 @@ linter:
     sort_pub_dependencies: true
     sort_unnamed_constructors_first: true
     strict_top_level_inference: true
+    switch_on_type: true
     test_types_in_equals: true
     throw_in_finally: true
     tighten_type_of_initializing_formals: true
@@ -389,10 +399,10 @@ linter:
     unawaited_futures: true
     unintended_html_in_doc_comment: true
     unnecessary_async: true
-    unnecessary_await_in_return: true
     unnecessary_brace_in_string_interps: true
     unnecessary_breaks: true
     unnecessary_const: true
+    unnecessary_const_in_enum_constructor: true
     unnecessary_constructor_name: true
     unnecessary_final: false
     unnecessary_getters_setters: true
@@ -409,28 +419,32 @@ linter:
     unnecessary_nullable_for_final_variable_declarations: true
     unnecessary_overrides: true
     unnecessary_parenthesis: true
+    unnecessary_primary_constructor_body: true
     unnecessary_raw_strings: true
     unnecessary_statements: true
     unnecessary_string_escapes: true
     unnecessary_string_interpolations: true
     unnecessary_this: true
     unnecessary_to_list_in_spreads: true
+    unnecessary_type_name_in_constructor: true
+    unnecessary_unawaited: true
     unnecessary_underscores: true
     unreachable_from_main: false
     unrelated_type_equality_checks: true
     unsafe_variance: true
     use_build_context_synchronously: true
     use_colored_box: false
+    use_declaring_parameters: true
     use_decorated_box: false
     use_enums: true
     use_full_hex_values_for_flutter_colors: true
     use_function_type_syntax_for_parameters: true
-    use_if_null_to_convert_nulls_to_bools: true
     use_is_even_rather_than_modulo: true
     use_key_in_widget_constructors: true
     use_late_for_private_fields_and_variables: false
     use_named_constants: true
     use_null_aware_elements: true
+    use_primary_constructors: true
     use_raw_strings: true
     use_rethrow_when_possible: true
     use_setters_to_change_properties: false

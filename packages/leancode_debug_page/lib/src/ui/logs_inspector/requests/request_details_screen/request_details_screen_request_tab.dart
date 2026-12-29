@@ -1,23 +1,19 @@
-import 'package:flutter/material.dart';
+import 'package:flutter/widgets.dart';
 import 'package:leancode_debug_page/src/models/request_log_record.dart';
 import 'package:leancode_debug_page/src/ui/logs_inspector/map_view.dart';
 import 'package:leancode_debug_page/src/ui/typography.dart';
 
-class RequestDetailsScreenRequestTab extends StatelessWidget {
-  const RequestDetailsScreenRequestTab({
-    super.key,
-    required this.requestLog,
-  });
-
-  final RequestLogRecord requestLog;
-
+class const RequestDetailsScreenRequestTab({
+  super.key,
+  required final RequestLogRecord requestLog,
+}) extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final headers = requestLog.requestHeaders;
     final body = requestLog.requestBody;
 
     return SingleChildScrollView(
-      child: DefaultTextStyle(
+      child: DefaultTextStyle.merge(
         style: DebugPageTypography.medium,
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -29,10 +25,7 @@ class RequestDetailsScreenRequestTab extends StatelessWidget {
             else
               const Text('Empty headers'),
             const SizedBox(height: 16),
-            Text(
-              'Body',
-              style: DebugPageTypography.large,
-            ),
+            Text('Body', style: DebugPageTypography.large),
             const SizedBox(height: 8),
             if (body != null && body.isNotEmpty)
               Text(body)

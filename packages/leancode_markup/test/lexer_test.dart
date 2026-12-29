@@ -102,9 +102,7 @@ void main() {
       const text = r'\b\f\n\r\t';
       final result = lexer.parse(text);
 
-      const expected = [
-        TextToken('\b\f\n\r\t'),
-      ];
+      const expected = [TextToken('\b\f\n\r\t')];
       expect(result.value, expected);
     });
 

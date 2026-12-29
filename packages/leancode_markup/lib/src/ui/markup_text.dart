@@ -1,55 +1,37 @@
 import 'dart:ui' as ui;
 
 import 'package:flutter/foundation.dart';
-import 'package:flutter/material.dart';
+import 'package:flutter/widgets.dart';
 import 'package:leancode_markup/leancode_markup.dart';
 
-class MarkupText extends StatelessWidget {
-  const MarkupText(
-    this.markup, {
-    super.key,
-    this.tagStyles = const [],
-    this.tagFactories = const {},
-    this.style,
-    this.strutStyle,
-    this.textAlign,
-    this.textDirection,
-    this.locale,
-    this.softWrap,
-    this.overflow,
-    this.textScaler,
-    this.maxLines,
-    this.semanticsLabel,
-    this.textWidthBasis,
-    this.textHeightBehavior,
-    this.selectionColor,
-  });
-
+class const MarkupText(
   /// The markup text to display.
-  final String markup;
-  final List<MarkupTagStyle> tagStyles;
-  final Map<String, MarkupTagSpanFactory> tagFactories;
-
-  final TextStyle? style;
-  final StrutStyle? strutStyle;
-  final TextAlign? textAlign;
-  final TextDirection? textDirection;
-  final Locale? locale;
-  final bool? softWrap;
-  final TextOverflow? overflow;
-  final TextScaler? textScaler;
-  final int? maxLines;
-  final String? semanticsLabel;
-  final TextWidthBasis? textWidthBasis;
-  final ui.TextHeightBehavior? textHeightBehavior;
-  final Color? selectionColor;
-
+  final String markup, {
+  super.key,
+  final List<MarkupTagStyle> tagStyles = const [],
+  final Map<String, MarkupTagSpanFactory> tagFactories = const {},
+  final TextStyle? style,
+  final StrutStyle? strutStyle,
+  final TextAlign? textAlign,
+  final TextDirection? textDirection,
+  final Locale? locale,
+  final bool? softWrap,
+  final TextOverflow? overflow,
+  final TextScaler? textScaler,
+  final int? maxLines,
+  final String? semanticsLabel,
+  final TextWidthBasis? textWidthBasis,
+  final ui.TextHeightBehavior? textHeightBehavior,
+  final Color? selectionColor,
+}) extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final defaultMarkupStyle = DefaultMarkupTheme.of(context);
     final spans = [
-      for (final taggedText
-          in parseMarkup(markup, logger: defaultMarkupStyle.logger))
+      for (final taggedText in parseMarkup(
+        markup,
+        logger: defaultMarkupStyle.logger,
+      ))
         _inlineSpanFor(taggedText, defaultMarkupStyle, tagStyles, tagFactories),
     ];
 
@@ -83,14 +65,14 @@ class MarkupText extends StatelessWidget {
           .followedBy(extraTags)
           .where((e) => e.tagName == tag.name)
           .fold<TextStyle?>(null, (acc, curr) {
-        final style = curr.tagStyle(tag.parameter);
+            final style = curr.tagStyle(tag.parameter);
 
-        if (acc == null || !style.inherit) {
-          return style;
-        }
+            if (acc == null || !style.inherit) {
+              return style;
+            }
 
-        return acc.merge(style);
-      });
+            return acc.merge(style);
+          });
 
       // TODO: tags with no styles are ignored. Do we want to react somehow?
       computedStyle = computedStyle?.merge(style) ?? style;
@@ -118,8 +100,10 @@ class MarkupText extends StatelessWidget {
     return taggedText.tags.reversed.fold(
       child,
       (acc, tag) =>
-          effectiveTagFactories[tag.name]
-              ?.call(_wrapSpan(acc), tag.parameter) ??
+          effectiveTagFactories[tag.name]?.call(
+            _wrapSpan(acc),
+            tag.parameter,
+          ) ??
           acc,
     );
   }
@@ -133,18 +117,14 @@ class MarkupText extends StatelessWidget {
     super.debugFillProperties(properties);
     properties
       ..add(StringProperty('markup', markup))
-      ..add(
-        IterableProperty<MarkupTagStyle>('tagStyles', tagStyles),
-      )
+      ..add(IterableProperty<MarkupTagStyle>('tagStyles', tagStyles))
       ..add(
         DiagnosticsProperty<Map<String, MarkupTagSpanFactory>>(
           'tagFactories',
           tagFactories,
         ),
       )
-      ..add(
-        EnumProperty<TextAlign>('textAlign', textAlign, defaultValue: null),
-      )
+      ..add(EnumProperty<TextAlign>('textAlign', textAlign, defaultValue: null))
       ..add(
         EnumProperty<TextDirection>(
           'textDirection',

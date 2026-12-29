@@ -7,10 +7,7 @@ import 'package:glados/glados.dart';
 import '../generators.dart';
 
 void main() {
-  Glados2(
-    any.colorstopList,
-    any.positiveIntOrZero,
-  ).test(
+  Glados2(any.colorstopList, any.positiveIntOrZero).test(
     'LinearGradient.enhanced is a LinearGradient with colors and stops '
     'modified by approximateGradientLists with HCT color space',
     (colorstops, subdivisions) {
@@ -20,9 +17,7 @@ void main() {
       final gradient = LinearGradient(
         colors: colors,
         stops: stops.cast(),
-      ).enhanced(
-        approximationSubdivisions: subdivisions,
-      );
+      ).enhanced(approximationSubdivisions: subdivisions);
 
       final (expectedColors, expectedStops) = approximateGradientLists(
         colors: colors,
@@ -37,10 +32,7 @@ void main() {
     },
   );
 
-  Glados2(
-    any.colorstopList,
-    any.positiveIntOrZero,
-  ).test(
+  Glados2(any.colorstopList, any.positiveIntOrZero).test(
     'EnhancedRadialGradient is a RadialGradient with colors and stops '
     'modified by approximateGradientLists with HCT color space',
     (colorstops, subdivisions) {
@@ -50,9 +42,7 @@ void main() {
       final gradient = RadialGradient(
         colors: colors,
         stops: stops.cast(),
-      ).enhanced(
-        approximationSubdivisions: subdivisions,
-      );
+      ).enhanced(approximationSubdivisions: subdivisions);
 
       final (expectedColors, expectedStops) = approximateGradientLists(
         colors: colors,
@@ -67,10 +57,7 @@ void main() {
     },
   );
 
-  Glados2(
-    any.colorstopList,
-    any.positiveIntOrZero,
-  ).test(
+  Glados2(any.colorstopList, any.positiveIntOrZero).test(
     'EnhancedSweepGradient is a SweepGradient with colors and stops '
     'modified by approximateGradientLists with HCT color space',
     (colorstops, subdivisions) {
@@ -80,9 +67,7 @@ void main() {
       final gradient = SweepGradient(
         colors: colors,
         stops: stops.cast(),
-      ).enhanced(
-        approximationSubdivisions: subdivisions,
-      );
+      ).enhanced(approximationSubdivisions: subdivisions);
 
       final (expectedColors, expectedStops) = approximateGradientLists(
         colors: colors,

@@ -7,11 +7,8 @@ void useBlocListener<S>({
   required BlocBase<S> bloc,
   required void Function(S state) listener,
 }) {
-  useEffect(
-    () {
-      final subscription = bloc.stream.listen(listener);
-      return subscription.cancel;
-    },
-    [bloc, listener],
-  );
+  useEffect(() {
+    final subscription = bloc.stream.listen(listener);
+    return subscription.cancel;
+  }, [bloc, listener]);
 }

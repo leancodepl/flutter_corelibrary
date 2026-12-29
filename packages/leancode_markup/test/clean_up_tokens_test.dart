@@ -15,13 +15,11 @@ void main() {
     });
 
     test('with simple valid tag', () {
-      final result = cleanUp(
-        const [
-          TagOpenToken('b'),
-          TextToken('Bold, text'),
-          TagCloseToken('b'),
-        ],
-      );
+      final result = cleanUp(const [
+        TagOpenToken('b'),
+        TextToken('Bold, text'),
+        TagCloseToken('b'),
+      ]);
 
       const expected = [
         TagOpenToken('b'),
@@ -33,46 +31,34 @@ void main() {
     });
 
     test('with invalid opening tag', () {
-      final result = cleanUp(
-        const [
-          TagOpenToken('b'),
-          TextToken('Bold, text'),
-        ],
-      );
-
-      const expected = [
-        TextToken('[b]'),
+      final result = cleanUp(const [
+        TagOpenToken('b'),
         TextToken('Bold, text'),
-      ];
+      ]);
+
+      const expected = [TextToken('[b]'), TextToken('Bold, text')];
 
       expect(result, expected);
     });
 
     test('with invalid closing tag', () {
-      final result = cleanUp(
-        const [
-          TextToken('Bold, text'),
-          TagCloseToken('b'),
-        ],
-      );
-
-      const expected = [
+      final result = cleanUp(const [
         TextToken('Bold, text'),
-        TextToken('[/b]'),
-      ];
+        TagCloseToken('b'),
+      ]);
+
+      const expected = [TextToken('Bold, text'), TextToken('[/b]')];
 
       expect(result, expected);
     });
 
     test('with valid pair tag and one invalid closing tag', () {
-      final result = cleanUp(
-        const [
-          TagOpenToken('u'),
-          TextToken('Underline, text'),
-          TagCloseToken('b'),
-          TagCloseToken('u'),
-        ],
-      );
+      final result = cleanUp(const [
+        TagOpenToken('u'),
+        TextToken('Underline, text'),
+        TagCloseToken('b'),
+        TagCloseToken('u'),
+      ]);
 
       const expected = [
         TagOpenToken('u'),
@@ -85,14 +71,12 @@ void main() {
     });
 
     test('with valid pair tag and one invalid opening tag', () {
-      final result = cleanUp(
-        const [
-          TagOpenToken('b'),
-          TagOpenToken('u'),
-          TextToken('Underline, text'),
-          TagCloseToken('b'),
-        ],
-      );
+      final result = cleanUp(const [
+        TagOpenToken('b'),
+        TagOpenToken('u'),
+        TextToken('Underline, text'),
+        TagCloseToken('b'),
+      ]);
 
       const expected = [
         TagOpenToken('b'),
@@ -105,16 +89,14 @@ void main() {
     });
 
     test('with valid two tag pairs and one invalid opening tag', () {
-      final result = cleanUp(
-        const [
-          TagOpenToken('u'),
-          TagOpenToken('b'),
-          TagOpenToken('u'),
-          TextToken('Underline, text'),
-          TagCloseToken('b'),
-          TagCloseToken('u'),
-        ],
-      );
+      final result = cleanUp(const [
+        TagOpenToken('u'),
+        TagOpenToken('b'),
+        TagOpenToken('u'),
+        TextToken('Underline, text'),
+        TagCloseToken('b'),
+        TagCloseToken('u'),
+      ]);
 
       const expected = [
         TagOpenToken('u'),

@@ -16,6 +16,8 @@
 ///
 /// See also:
 /// - https://github.com/mogol/flutter_secure_storage
-library login_client_flutter;
+library;
+
+export 'package:flutter_secure_storage/flutter_secure_storage.dart';
 
 export 'src/flutter_secure_credentials_storage.dart';

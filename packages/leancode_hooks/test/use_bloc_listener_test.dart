@@ -1,35 +1,29 @@
-import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:leancode_hooks/leancode_hooks.dart';
+import 'package:material_ui/material_ui.dart';
 
 import 'use_bloc_state_test.dart';
 
-class UseBlocListenerTestWidget extends HookWidget {
-  const UseBlocListenerTestWidget({
-    super.key,
-    required this.cubit,
-  });
-
-  final SampleTestCubit cubit;
-
+class const UseBlocListenerTestWidget({
+  super.key,
+  required final SampleTestCubit cubit,
+}) extends HookWidget {
   @override
   Widget build(BuildContext context) {
     final content = useState('');
 
-    useBlocListener<SampleTestCubitState>(
+    useBlocListener<SampleTestState>(
       bloc: cubit,
       listener: (state) => content.value = state.name,
     );
 
-    return MaterialApp(
-      home: Text(content.value),
-    );
+    return MaterialApp(home: Text(content.value));
   }
 }
 
 void main() {
   testWidgets('UseBlocListener runs on state change', (tester) async {
-    const desiredState = SampleTestCubitState.second;
+    const desiredState = SampleTestState.second;
     final desiredText = desiredState.name;
 
     final cubit = SampleTestCubit();

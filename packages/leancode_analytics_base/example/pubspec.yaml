@@ -1,0 +1,18 @@
+name: leancode_analytics_base_example
+description: Example of using leancode_analytics_base.
+publish_to: none
+
+environment:
+  sdk: ^3.13.0
+  flutter: ">=3.47.0"
+
+dependencies:
+  flutter:
+    sdk: flutter
+  leancode_analytics_base:
+    path: ..
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  leancode_lint: ^28.0.0

@@ -16,10 +16,7 @@ void main() {
       ]);
 
       final expected = [
-        TaggedText(
-          'Bold, text',
-          tags: const [MarkupTag('b')],
-        ),
+        TaggedText('Bold, text', tags: const [MarkupTag('b')]),
       ];
       expect(result, expected);
     });
@@ -33,10 +30,7 @@ void main() {
       ]);
 
       final expected = [
-        TaggedText(
-          'Bold, text',
-          tags: const [MarkupTag('b')],
-        ),
+        TaggedText('Bold, text', tags: const [MarkupTag('b')]),
         TaggedText(' with text'),
       ];
       expect(result, expected);
@@ -138,31 +132,22 @@ void main() {
             const MarkupTag('b'),
           ],
         ),
-        TaggedText(
-          'solo underline',
-          tags: [
-            const MarkupTag('u'),
-          ],
-        ),
+        TaggedText('solo underline', tags: [const MarkupTag('u')]),
         TaggedText(r'\escapeChar end.'),
       ];
       expect(result, expected);
     });
 
     test('fails for unclosed tags', () {
-      List<TaggedText> result() => parse(const [
-            TagOpenToken('u'),
-            TextToken('Start'),
-          ]);
+      List<TaggedText> result() =>
+          parse(const [TagOpenToken('u'), TextToken('Start')]);
 
       expect(result, throwsA(isA<MarkupParsingException>()));
     });
 
     test('fails to close unopened tags', () {
-      List<TaggedText> result() => parse(const [
-            TextToken('Start'),
-            TagCloseToken('u'),
-          ]);
+      List<TaggedText> result() =>
+          parse(const [TextToken('Start'), TagCloseToken('u')]);
 
       expect(result, throwsA(isA<MarkupParsingException>()));
     });

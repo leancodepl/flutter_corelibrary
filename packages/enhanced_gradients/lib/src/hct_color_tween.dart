@@ -7,9 +7,9 @@ import 'package:material_color_utilities/material_color_utilities.dart';
 /// A Color [Tween] interpolated in the HCT color space provided by the package
 /// material_color_utilities. See [Hct]. For raw interpolation function
 /// see [lerpHct].
-class HctColorTween extends Tween<Color?> {
+class HctColorTween({super.begin, super.end}) extends Tween<Color?> {
   /// Creates a tween.
-  HctColorTween({super.begin, super.end});
+  this;
 
   @override
   Color? lerp(double t) => lerpHct(begin, end, t);
@@ -35,9 +35,7 @@ Color _lerpHctNonNullable(Color colorA, Color colorB, double t) {
   final chroma = lerpDouble(beginHct.chroma, endHct.chroma, t)!;
   final tone = lerpDouble(beginHct.tone, endHct.tone, t)!;
 
-  return Color(
-    Hct.from(hue, chroma, tone).toInt(),
-  ).withValues(alpha: alpha);
+  return Color(Hct.from(hue, chroma, tone).toInt()).withValues(alpha: alpha);
 }
 
 Color _scaleAlpha(Color color, double factor) {

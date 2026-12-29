@@ -1,21 +1,15 @@
-import 'package:flutter/material.dart';
 import 'package:leancode_debug_page/leancode_debug_page.dart';
 import 'package:leancode_debug_page/src/ui/logs_inspector/logger/logger_log_tile.dart';
 import 'package:leancode_debug_page/src/ui/logs_inspector/logger/logger_tab_filters_menu.dart';
 import 'package:leancode_debug_page/src/ui/typography.dart';
 import 'package:logging/logging.dart';
+import 'package:material_ui/material_ui.dart';
 
-class LogsInspectorLoggerTab extends StatelessWidget {
-  const LogsInspectorLoggerTab({
-    super.key,
-    required DebugPageController controller,
-    required bool showFilters,
-  })  : _controller = controller,
-        _showFilters = showFilters;
-
-  final DebugPageController _controller;
-  final bool _showFilters;
-
+class const LogsInspectorLoggerTab({
+  super.key,
+  required final DebugPageController _controller,
+  required final bool _showFilters,
+}) extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Column(
@@ -29,13 +23,9 @@ class LogsInspectorLoggerTab extends StatelessWidget {
   }
 }
 
-class _LogsInspectorLoggerTabContent extends StatelessWidget {
-  const _LogsInspectorLoggerTabContent({
-    required DebugPageController controller,
-  }) : _controller = controller;
-
-  final DebugPageController _controller;
-
+class const _LogsInspectorLoggerTabContent({
+  required final DebugPageController _controller,
+}) extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return StreamBuilder<List<LogRecord>>(
@@ -59,16 +49,11 @@ class _LogsInspectorLoggerTabContent extends StatelessWidget {
   }
 }
 
-class _EmptyPlaceholder extends StatelessWidget {
-  const _EmptyPlaceholder();
-
+class const _EmptyPlaceholder() extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Center(
-      child: Text(
-        'No logs yet',
-        style: DebugPageTypography.medium,
-      ),
+      child: Text('No logs yet', style: DebugPageTypography.medium),
     );
   }
 }

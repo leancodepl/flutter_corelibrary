@@ -13,27 +13,26 @@
 // limitations under the License.
 
 import 'package:http/http.dart' as http;
+import 'package:login_client/src/oauth_settings.dart';
+import 'package:login_client/src/strategies/authorization_strategy.dart';
 import 'package:oauth2/oauth2.dart' as oauth2;
-
-import '../oauth_settings.dart';
-import 'authorization_strategy.dart';
 
 /// An [AuthorizationStrategy] that uses the Resource Owner Password Grant.
 ///
 /// See also:
 /// - https://tools.ietf.org/html/rfc6749#section-4.3
-class ResourceOwnerPasswordStrategy implements AuthorizationStrategy {
+class const ResourceOwnerPasswordStrategy(
+  /// The resource owner username.
+  final String username,
+
+  /// The resource owner password.
+  final String password,
+) implements AuthorizationStrategy {
   /// Creates the [ResourceOwnerPasswordStrategy].
   ///
   /// The [username] is the resource owner username. The [password] is
   /// the resource owner password.
-  const ResourceOwnerPasswordStrategy(this.username, this.password);
-
-  /// The resource owner username.
-  final String username;
-
-  /// The resource owner password.
-  final String password;
+  this;
 
   @override
   Future<oauth2.Client> execute(

@@ -10,31 +10,25 @@ import 'dart:math';
 import 'package:flutter/foundation.dart';
 import 'package:sensors_plus/sensors_plus.dart';
 
-class ShakeDetector {
-  /// This constructor automatically calls [startListening] and starts detection and callbacks.
-  ShakeDetector.autoStart({
-    required this.onPhoneShake,
-    this.shakeThresholdGravity = 2.7,
-    this.shakeSlopTimeMS = 500,
-    this.shakeCountResetTime = 3000,
-    this.minimumShakeCount = 1,
-  }) {
-    startListening();
-  }
-
-  final VoidCallback onPhoneShake;
+class ShakeDetector.autoStart({
+  required final VoidCallback onPhoneShake,
 
   /// Shake detection threshold
-  final double shakeThresholdGravity;
+  final double shakeThresholdGravity = 2.7,
 
   /// Minimum time between shake
-  final int shakeSlopTimeMS;
+  final int shakeSlopTimeMS = 500,
 
   /// Time before shake count resets
-  final int shakeCountResetTime;
+  final int shakeCountResetTime = 3000,
 
   /// Number of shakes required before shake is triggered
-  final int minimumShakeCount;
+  final int minimumShakeCount = 1,
+}) {
+  /// This constructor automatically calls [startListening] and starts detection and callbacks.
+  this {
+    startListening();
+  }
 
   int mShakeTimestamp = DateTime.now().millisecondsSinceEpoch;
   int mShakeCount = 0;
@@ -42,36 +36,34 @@ class ShakeDetector {
   StreamSubscription<AccelerometerEvent>? streamSubscription;
 
   void startListening() {
-    streamSubscription = accelerometerEventStream().listen(
-      (event) {
-        final gX = event.x / 9.80665;
-        final gY = event.y / 9.80665;
-        final gZ = event.z / 9.80665;
+    streamSubscription = accelerometerEventStream().listen((event) {
+      final gX = event.x / 9.80665;
+      final gY = event.y / 9.80665;
+      final gZ = event.z / 9.80665;
 
-        // gForce will be close to 1 when there is no movement.
-        final gForce = sqrt(gX * gX + gY * gY + gZ * gZ);
+      // gForce will be close to 1 when there is no movement.
+      final gForce = sqrt(gX * gX + gY * gY + gZ * gZ);
 
-        if (gForce > shakeThresholdGravity) {
-          final now = DateTime.now().millisecondsSinceEpoch;
-          // ignore shake events too close to each other (500ms)
-          if (mShakeTimestamp + shakeSlopTimeMS > now) {
-            return;
-          }
-
-          // reset the shake count after [shakeCountResetTime] seconds of no shakes
-          if (mShakeTimestamp + shakeCountResetTime < now) {
-            mShakeCount = 0;
-          }
-
-          mShakeTimestamp = now;
-          mShakeCount++;
-
-          if (mShakeCount >= minimumShakeCount) {
-            onPhoneShake();
-          }
+      if (gForce > shakeThresholdGravity) {
+        final now = DateTime.now().millisecondsSinceEpoch;
+        // ignore shake events too close to each other (500ms)
+        if (mShakeTimestamp + shakeSlopTimeMS > now) {
+          return;
         }
-      },
-    );
+
+        // reset the shake count after [shakeCountResetTime] seconds of no shakes
+        if (mShakeTimestamp + shakeCountResetTime < now) {
+          mShakeCount = 0;
+        }
+
+        mShakeTimestamp = now;
+        mShakeCount++;
+
+        if (mShakeCount >= minimumShakeCount) {
+          onPhoneShake();
+        }
+      }
+    });
   }
 
   void stopListening() {

@@ -5,8 +5,9 @@ import 'package:flutter_hooks/flutter_hooks.dart';
 /// rebuild on state change.
 S useBlocState<S>(BlocBase<S> bloc) {
   return useStream(
-    bloc.stream,
-    initialData: bloc.state,
-    preserveState: false,
-  ).data as S;
+        bloc.stream,
+        initialData: bloc.state,
+        preserveState: false,
+      ).data
+      as S;
 }

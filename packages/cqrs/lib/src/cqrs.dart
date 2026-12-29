@@ -16,17 +16,16 @@ import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 
+import 'package:cqrs/src/command_response.dart';
+import 'package:cqrs/src/cqrs_error.dart';
+import 'package:cqrs/src/cqrs_middleware.dart';
+import 'package:cqrs/src/cqrs_result.dart';
+import 'package:cqrs/src/transport_types.dart';
+import 'package:cqrs/src/validation_error.dart';
 import 'package:http/http.dart' as http;
 import 'package:logging/logging.dart';
 
-import 'command_response.dart';
-import 'cqrs_error.dart';
-import 'cqrs_middleware.dart';
-import 'cqrs_result.dart';
-import 'transport_types.dart';
-import 'validation_error.dart';
-
-enum _ResultType {
+enum _ResultType() {
   success,
   jsonError,
   networkError,
@@ -36,18 +35,25 @@ enum _ResultType {
   unknownError;
 
   String get description => switch (this) {
-        success => 'executed successfully',
-        jsonError => 'failed while decoding response body JSON',
-        networkError => 'failed with network error',
-        authenticationError => 'failed with authentication error',
-        authorizationError => 'failed with authorization error',
-        validationError => 'failed with validation errors',
-        unknownError => 'failed unexpectedly',
-      };
+    success => 'executed successfully',
+    jsonError => 'failed while decoding response body JSON',
+    networkError => 'failed with network error',
+    authenticationError => 'failed with authentication error',
+    authorizationError => 'failed with authorization error',
+    validationError => 'failed with validation errors',
+    unknownError => 'failed unexpectedly',
+  };
 }
 
 /// Class used for communicating with the backend via queries and commands.
-class Cqrs {
+class Cqrs(
+  final http.Client _client,
+  final Uri _apiUri, {
+  final Duration _timeout = const Duration(seconds: 30),
+  final Map<String, String> _headers = const {},
+  final Logger? _logger,
+  List<CqrsMiddleware> middlewares = const [],
+}) {
   /// Creates a [Cqrs] class.
   ///
   /// `_client` is an [http.Client] client to be used for sending requests. It
@@ -69,24 +75,9 @@ class Cqrs {
   /// time a result is returned, [Cqrs.get] and [Cqrs.run] will execute for
   /// each middleware on the list [CqrsMiddleware.handleQueryResult]
   /// and [CqrsMiddleware.handleCommandResult] accordingly.
-  Cqrs(
-    this._client,
-    this._apiUri, {
-    Duration timeout = const Duration(seconds: 30),
-    Map<String, String> headers = const {},
-    Logger? logger,
-    List<CqrsMiddleware> middlewares = const [],
-  })  : _timeout = timeout,
-        _headers = headers,
-        _logger = logger,
-        _middlewares = [...middlewares];
+  this;
 
-  final http.Client _client;
-  final Uri _apiUri;
-  final Duration _timeout;
-  final Map<String, String> _headers;
-  final Logger? _logger;
-  final List<CqrsMiddleware> _middlewares;
+  final List<CqrsMiddleware> _middlewares = [...middlewares];
 
   /// Add given middleware at the end of a list.
   void addMiddleware(CqrsMiddleware middleware) {
@@ -111,12 +102,12 @@ class Cqrs {
     Query<T> query, {
     Map<String, String> headers = const {},
   }) async {
-    final result = await _get(query, headers: headers);
+    var result = await _get(query, headers: headers);
+    for (final middleware in _middlewares) {
+      result = await middleware.handleQueryResult(result);
+    }
 
-    return _middlewares.fold(
-      result,
-      (result, middleware) async => middleware.handleQueryResult(await result),
-    );
+    return result;
   }
 
   /// Send a command to the backend and get the results of running it, that is
@@ -134,13 +125,12 @@ class Cqrs {
     Command command, {
     Map<String, String> headers = const {},
   }) async {
-    final result = await _run(command, headers: headers);
+    var result = await _run(command, headers: headers);
+    for (final middleware in _middlewares) {
+      result = await middleware.handleCommandResult(result);
+    }
 
-    return _middlewares.fold(
-      result,
-      (result, middleware) async =>
-          middleware.handleCommandResult(await result),
-    );
+    return result;
   }
 
   /// Send a operation to the backend and expect a result of the type `T`.
@@ -156,13 +146,12 @@ class Cqrs {
     Operation<T> operation, {
     Map<String, String> headers = const {},
   }) async {
-    final result = await _perform(operation, headers: headers);
+    var result = await _perform(operation, headers: headers);
+    for (final middleware in _middlewares) {
+      result = await middleware.handleOperationResult(result);
+    }
 
-    return _middlewares.fold(
-      result,
-      (result, middleware) async =>
-          middleware.handleOperationResult(await result),
-    );
+    return result;
   }
 
   Future<QueryResult<T>> _get<T>(
@@ -170,15 +159,18 @@ class Cqrs {
     required Map<String, String> headers,
   }) async {
     try {
-      final response =
-          await _send(query, pathPrefix: 'query', headers: headers);
+      final response = await _send(
+        query,
+        pathPrefix: 'query',
+        headers: headers,
+      );
 
       if (response.statusCode == 200) {
         try {
           final dynamic json = jsonDecode(response.body);
           final result = query.resultFactory(json);
           _log(query, _ResultType.success);
-          return QuerySuccess(result);
+          return QuerySuccess(result, rawBody: response.body);
         } catch (err, st) {
           _log(query, _ResultType.jsonError, err, st);
           return QueryFailure<T>(QueryError.unknown);
@@ -261,8 +253,11 @@ class Cqrs {
     Map<String, String> headers = const {},
   }) async {
     try {
-      final response =
-          await _send(operation, pathPrefix: 'operation', headers: headers);
+      final response = await _send(
+        operation,
+        pathPrefix: 'operation',
+        headers: headers,
+      );
 
       if (response.statusCode == 200) {
         try {
@@ -300,16 +295,18 @@ class Cqrs {
     CqrsMethod cqrsMethod, {
     required String pathPrefix,
     Map<String, String> headers = const {},
-  }) async {
-    return _client.post(
-      _apiUri.resolve('$pathPrefix/${cqrsMethod.getFullName()}'),
-      body: jsonEncode(cqrsMethod),
-      headers: {
-        ..._headers,
-        ...headers,
-        'Content-Type': 'application/json',
-      },
-    ).timeout(_timeout);
+  }) {
+    return _client
+        .post(
+          _apiUri.resolve('$pathPrefix/${cqrsMethod.getFullName()}'),
+          body: jsonEncode(cqrsMethod),
+          headers: {
+            ..._headers,
+            ...headers,
+            'Content-Type': 'application/json',
+          },
+        )
+        .timeout(_timeout);
   }
 
   void _log(
@@ -331,8 +328,7 @@ class Cqrs {
       _ResultType.networkError ||
       _ResultType.authenticationError ||
       _ResultType.authorizationError ||
-      _ResultType.unknownError =>
-        logger.severe,
+      _ResultType.unknownError => logger.severe,
     };
 
     final methodTypePrefix = switch (method) {

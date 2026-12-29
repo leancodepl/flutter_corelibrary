@@ -1,31 +1,33 @@
 import 'package:equatable/equatable.dart';
 
 /// A validation error.
-class ValidationError extends Equatable {
-  /// Creates a [ValidationError] from [code], [message], and [propertyName].
-  const ValidationError(this.code, this.message, this.propertyName);
-
-  /// Creates a [ValidationError] from JSON.
-  ValidationError.fromJson(Map<String, dynamic> json)
-      : code = json['ErrorCode'] as int,
-        message = json['ErrorMessage'] as String,
-        propertyName = json['PropertyName'] as String;
-
+class const ValidationError(
   /// Code of the validation error.
-  final int code;
+  final int code,
 
   /// Message describing the validation error.
-  final String message;
+  final String message,
 
   /// Path to the property which caused the error.
-  final String propertyName;
+  final String propertyName,
+) with Equatable {
+  /// Creates a [ValidationError] from [code], [message], and [propertyName].
+  this;
+
+  /// Creates a [ValidationError] from JSON.
+  new fromJson(Map<String, dynamic> json)
+    : this(
+        json['ErrorCode'] as int,
+        json['ErrorMessage'] as String,
+        json['PropertyName'] as String,
+      );
 
   /// Serializes this [ValidationError] to JSON.
   Map<String, dynamic> toJson() => <String, dynamic>{
-        'ErrorCode': code,
-        'ErrorMessage': message,
-        'PropertyName': propertyName,
-      };
+    'ErrorCode': code,
+    'ErrorMessage': message,
+    'PropertyName': propertyName,
+  };
 
   @override
   String toString() => '[$propertyName] $code: $message';

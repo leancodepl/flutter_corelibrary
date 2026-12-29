@@ -1,3 +1,21 @@
+# 1.0.0
+
+- **Breaking:** Bump minimum Flutter version to 3.47.0 and minimum Dart version to 3.13.0.
+- Stop importing the SDK's Material library, which is deprecated since Flutter 3.47.
+- Add an example.
+
+# 0.1.3
+
+- Make the `keys` parameter of `usePostFrameEffect` nullable. Pass `null` to run the effect after every build.
+
+# 0.1.2
+
+- Bump `custom_lint` dev dependency to `0.8.1`.
+- Bump `flutter_hooks` dependency to `0.21.3`.
+- Bump `leancode_lint` dev dependency to `>=19.0.0`.
+- Bump minimum Dart version to 3.9.
+- Bump minimum Flutter version to 3.35.0.
+
 # 0.1.1
 
 - Bump `bloc` to `9.0.0`.

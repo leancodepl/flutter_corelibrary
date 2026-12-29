@@ -4,18 +4,13 @@ import 'package:equatable/equatable.dart';
 
 /// Token represents a single entity result from tokenizing (lexing).
 /// For example a tag like `[b]` or [/b] that identify start and end of tag with a name `'b'`.
-sealed class Token {
-  const Token();
-
+sealed class const Token() {
   String get token;
 }
 
-class TagOpenToken extends Token with EquatableMixin {
-  const TagOpenToken(this.name, [this.parameter]);
-
-  final String name;
-  final String? parameter;
-
+class const TagOpenToken(final String name, [final String? parameter])
+    extends Token
+    with Equatable {
   @override
   List<Object?> get props => [name, parameter];
 
@@ -29,11 +24,7 @@ class TagOpenToken extends Token with EquatableMixin {
   }
 }
 
-class TagCloseToken extends Token with EquatableMixin {
-  const TagCloseToken(this.name);
-
-  final String name;
-
+class const TagCloseToken(final String name) extends Token with Equatable {
   @override
   List<Object?> get props => [name];
 
@@ -41,11 +32,7 @@ class TagCloseToken extends Token with EquatableMixin {
   String get token => '[/$name]';
 }
 
-class TextToken extends Token with EquatableMixin {
-  const TextToken(this.content);
-
-  final String content;
-
+class const TextToken(final String content) extends Token with Equatable {
   @override
   List<Object?> get props => [content];
 

@@ -27,8 +27,9 @@ Tokens cleanUpTokens(Tokens tokens, String source, {Logger? logger}) {
         if (openingTokens.isEmpty) {
           balanced[index] = TextToken(token.token);
         } else if (openingTokens.last.$1.name != name) {
-          final lastIndex = openingTokens
-              .lastIndexWhere((openingToken) => openingToken.$1.name == name);
+          final lastIndex = openingTokens.lastIndexWhere(
+            (openingToken) => openingToken.$1.name == name,
+          );
 
           if (lastIndex == -1) {
             // If there's no matching opening token, change closing token to TextToken
@@ -42,10 +43,7 @@ Tokens cleanUpTokens(Tokens tokens, String source, {Logger? logger}) {
 
             // Remove from openingTokens invalid tokens and one valid token,
             // matching to closing token
-            openingTokens.removeRange(
-              lastIndex,
-              openingTokens.length,
-            );
+            openingTokens.removeRange(lastIndex, openingTokens.length);
           }
         } else {
           openingTokens.removeLast();
@@ -83,10 +81,7 @@ Iterable<TaggedText> parseTokens(Tokens tokens, String source) sync* {
           tagStack.removeLast();
         }
       case TextToken(:final content):
-        yield TaggedText(
-          content,
-          tags: [...tagStack],
-        );
+        yield TaggedText(content, tags: [...tagStack]);
     }
   }
 
@@ -98,9 +93,8 @@ Iterable<TaggedText> parseTokens(Tokens tokens, String source) sync* {
   }
 }
 
-class MarkupParsingException extends FormatException {
-  const MarkupParsingException(super.message, super.source);
-
+class const MarkupParsingException(super.message, super.source)
+    extends FormatException {
   @override
   String toString() {
     return 'MarkupParsingException: ${super.toString()}';

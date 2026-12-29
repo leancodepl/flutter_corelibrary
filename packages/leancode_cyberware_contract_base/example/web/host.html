@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <meta charset="UTF-8" />
+    <title>Host page</title>
+  </head>
+  <body>
+    <h1>Host page</h1>
+    <button id="color" disabled>Change the color in Flutter</button>
+    <p id="message">Connecting...</p>
+
+    <!-- The app checks this version against its own contract. -->
+    <iframe id="app" src="index.html?contractVersion=1.0.0" width="600" height="400"></iframe>
+
+    <!-- In a React app, use @leancodepl/cyberware-contract instead. -->
+    <script type="module">
+      import { WindowMessenger, connect } from "https://unpkg.com/penpal@7/dist/penpal.mjs";
+
+      const message = document.getElementById("message");
+      const button = document.getElementById("color");
+
+      const { promise } = connect({
+        messenger: new WindowMessenger({
+          remoteWindow: document.getElementById("app").contentWindow,
+          allowedOrigins: [location.origin],
+        }),
+        methods: {
+          showNotification: (params) => {
+            message.textContent = params.message;
+          },
+        },
+      });
+
+      const app = await promise;
+      message.textContent = "Connected";
+      button.disabled = false;
+
+      const colors = [0xffffcdd2, 0xffc8e6c9, 0xffbbdefb];
+      let next = 0;
+      button.onclick = () => app.setColor({ color: colors[next++ % colors.length] });
+    </script>
+  </body>
+</html>
