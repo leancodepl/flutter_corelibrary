@@ -1,3 +1,10 @@
+## 3.0.0
+
+- **Breaking:** Bump minimum Flutter version to 3.47.0 and minimum Dart version to 3.13.0.
+- Stop importing `package:flutter/material.dart`, which is deprecated since Flutter 3.47.
+- Rewrite the README: button color transitions, more examples, and when not to use HCT.
+- Suggest values for `approximationSubdivisions` in the `.enhanced()` docs.
+
 ## 2.0.0
 
 - BREAKING CHANGE: Raise minimum Flutter version to 3.27.0, which supports wide gamut color spaces.

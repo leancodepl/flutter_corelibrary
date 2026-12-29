@@ -7,27 +7,29 @@ void main() {
       expect(lerpDegrees(null, null, t), isNull);
     });
 
-    Glados2(any.t, any.double).test('when first parameter is null returns null',
-        (t, b) {
-      expect(lerpDegrees(null, b, t), isNull);
-    });
+    Glados2(any.t, any.double).test(
+      'when first parameter is null returns null',
+      (t, b) {
+        expect(lerpDegrees(null, b, t), isNull);
+      },
+    );
 
-    Glados2(any.t, any.double)
-        .test('when second parameter is null returns null', (t, a) {
-      expect(lerpDegrees(a, null, t), isNull);
-    });
+    Glados2(any.t, any.double).test(
+      'when second parameter is null returns null',
+      (t, a) {
+        expect(lerpDegrees(a, null, t), isNull);
+      },
+    );
 
     Glados3(any.firstQuadrant, any.fourthQuadrant, any.t).test(
-        'interpolating between values in first and fourth quadrant goes through 360°/0°',
-        (a, b, t) {
-      expect(
-        lerpDegrees(a, b, t),
-        anyOf(
-          inClosedOpenRange(a, 360),
-          inInclusiveRange(0, b),
-        ),
-      );
-    });
+      'interpolating between values in first and fourth quadrant goes through 360°/0°',
+      (a, b, t) {
+        expect(
+          lerpDegrees(a, b, t),
+          anyOf(inClosedOpenRange(a, 360), inInclusiveRange(0, b)),
+        );
+      },
+    );
 
     Glados(
       any.combine5(
@@ -38,8 +40,9 @@ void main() {
         any.t,
         (a, aShift, b, bShift, t) => (a, aShift, b, bShift, t),
       ),
-    ).test('yields same results for angle parameters shifted by 360 degrees',
-        (params) {
+    ).test('yields same results for angle parameters shifted by 360 degrees', (
+      params,
+    ) {
       final (a, aShift, b, bShift, t) = params;
 
       final original = lerpDegrees(a, b, t);

@@ -7,10 +7,7 @@ import 'package:glados/glados.dart';
 import '../generators.dart';
 
 void main() {
-  Glados2(
-    any.colorstopList,
-    any.positiveIntOrZero,
-  ).test(
+  Glados2(any.colorstopList, any.positiveIntOrZero).test(
     'EnhancedLinearGradient is a LinearGradient with colors and stops '
     'modified by approximateGradientLists with HCT color space',
     (colorstops, subdivisions) {
@@ -36,10 +33,7 @@ void main() {
     },
   );
 
-  Glados2(
-    any.colorstopList,
-    any.positiveIntOrZero,
-  ).test(
+  Glados2(any.colorstopList, any.positiveIntOrZero).test(
     'EnhancedRadialGradient is a RadialGradient with colors and stops '
     'modified by approximateGradientLists with HCT color space',
     (colorstops, subdivisions) {
@@ -65,10 +59,7 @@ void main() {
     },
   );
 
-  Glados2(
-    any.colorstopList,
-    any.positiveIntOrZero,
-  ).test(
+  Glados2(any.colorstopList, any.positiveIntOrZero).test(
     'EnhancedSweepGradient is a SweepGradient with colors and stops '
     'modified by approximateGradientLists with HCT color space',
     (colorstops, subdivisions) {

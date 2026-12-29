@@ -25,7 +25,8 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - version: "3.27.x"
+          - version: "3.47.x"
+          - version: "3.50.x"
 
     defaults:
       run:
@@ -44,8 +45,16 @@ jobs:
       - name: Download pub dependencies
         run: flutter pub get
 
+      - name: Download example dependencies
+        run: flutter pub get
+        working-directory: packages/enhanced_gradients/example
+
       - name: Run analyzer
         run: flutter analyze
+
+      - name: Run example tests
+        run: flutter test
+        working-directory: packages/enhanced_gradients/example
 
       - name: Run tests
         run: flutter test

@@ -1,100 +1,61 @@
 import 'dart:math';
 
-import 'package:enhanced_gradients/enhanced_gradients.dart';
-import 'package:flutter/material.dart';
+import 'package:example/comparisons.dart';
+import 'package:material_ui/material_ui.dart';
 
 void main() {
   runApp(const MainApp());
 }
 
-class MainApp extends StatefulWidget {
-  const MainApp({super.key});
-
+class const MainApp({super.key}) extends StatefulWidget {
   @override
   State<MainApp> createState() => _MainAppState();
 }
 
-class _MainAppState extends State<MainApp> {
-  List<Color> _colors = [];
-  List<double>? _stops;
+class _MainAppState() extends State<MainApp> {
+  final _random = Random();
+  var _toggled = false;
+  late var _randomPair = _createRandomPair();
 
-  final _random = Random(42);
+  Color _createRandomColor() => Color(0xFF000000 | _random.nextInt(0x1000000));
 
-  void _randomizeGradient() {
-    final length = _random.nextInt(2) + 2;
-    setState(() {
-      _colors = List.generate(
-        length,
-        (index) => Color.fromARGB(
-          _random.nextInt(256),
-          _random.nextInt(256),
-          _random.nextInt(256),
-          _random.nextInt(256),
-        ),
-      );
-      final useStops = _random.nextDouble() > 0.2;
-      if (useStops) {
-        _stops = List<double>.generate(length, (index) => _random.nextDouble())
-          ..sort();
-        _stops![0] = 0;
-        _stops![length - 1] = 1;
-      } else {
-        _stops = null;
-      }
-    });
-  }
+  ColorPair _createRandomPair() =>
+      ColorPair('Random', _createRandomColor(), _createRandomColor());
 
-  @override
-  void initState() {
-    super.initState();
-
-    _randomizeGradient();
-  }
+  void _toggle() => setState(() => _toggled = !_toggled);
 
   @override
   Widget build(BuildContext context) {
-    final linearGradient = LinearGradient(
-      colors: _colors,
-      stops: _stops,
-      begin: Alignment.topCenter,
-      end: Alignment.bottomCenter,
-    );
-    final radialGradient = RadialGradient(colors: _colors, stops: _stops);
-    final sweepGradient = SweepGradient(colors: _colors, stops: _stops);
-
     return MaterialApp(
       home: Scaffold(
+        appBar: AppBar(title: const Text('RGB vs HCT')),
         floatingActionButton: FloatingActionButton(
-          onPressed: _randomizeGradient,
+          tooltip: 'Shuffle the random colors',
+          onPressed: () => setState(() => _randomPair = _createRandomPair()),
           child: const Icon(Icons.shuffle),
         ),
         body: ListView(
+          padding: const EdgeInsets.fromLTRB(16, 16, 16, 96),
           children: [
-            const SizedBox(height: 24),
-            const Text(
-              'Regular gradient (first half) vs Enhanced gradient (second half)',
-              textAlign: TextAlign.center,
-            ),
-            const SizedBox(height: 8),
-            Center(
-              child: _LinearGradientComparison(
-                gradientA: linearGradient,
-                gradientB: linearGradient.enhanced(),
+            const Text('Tap a button. Left: AnimatedContainer, right: HCT.'),
+            for (final example in buttonExamples)
+              Padding(
+                padding: const EdgeInsets.only(top: 12),
+                child: _ButtonComparison(
+                  example: example,
+                  toggled: _toggled,
+                  onPressed: _toggle,
+                ),
               ),
-            ),
-            const SizedBox(height: 16),
-            Center(
-              child: _RadialGradientComparison(
-                gradientA: radialGradient,
-                gradientB: radialGradient.enhanced(),
-              ),
-            ),
-            const SizedBox(height: 16),
-            _SweepGradientComparison(
-              gradientA: sweepGradient,
-              gradientB: sweepGradient.enhanced(),
-            ),
             const SizedBox(height: 24),
+            const Text('Gradients. Top or left: regular, then enhanced.'),
+            for (final pair in [_randomPair, ...goodPairs, ...badPairs])
+              Padding(
+                padding: const EdgeInsets.only(top: 16),
+                child: GradientStrips(pair: pair),
+              ),
+            const SizedBox(height: 24),
+            RoundGradients(pair: _randomPair),
           ],
         ),
       ),
@@ -102,154 +63,37 @@ class _MainAppState extends State<MainApp> {
   }
 }
 
-class _LinearGradientComparison extends StatelessWidget {
-  const _LinearGradientComparison({
-    required this.gradientA,
-    required this.gradientB,
-  });
-
-  final Gradient gradientA;
-  final Gradient gradientB;
-
+class const _ButtonComparison({
+  required final ButtonExample example,
+  required final bool toggled,
+  required final VoidCallback onPressed,
+}) extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
-    return SizedBox(
-      width: 200,
-      height: 200,
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Expanded(
-            child: DecoratedBox(
-              decoration: BoxDecoration(
-                gradient: gradientA,
-              ),
-              child: const SizedBox(
-                width: double.infinity,
-              ),
-            ),
-          ),
-          Expanded(
-            child: DecoratedBox(
-              decoration: BoxDecoration(
-                gradient: gradientB,
-              ),
-              child: const SizedBox(
-                width: double.infinity,
-              ),
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-}
+    final colors = example.colors;
+    final color = toggled ? colors.end : colors.begin;
+    final label = toggled ? example.endLabel : example.beginLabel;
 
-class _RadialGradientComparison extends StatelessWidget {
-  const _RadialGradientComparison({
-    required this.gradientA,
-    required this.gradientB,
-  });
-
-  final RadialGradient gradientA;
-  final RadialGradient gradientB;
-
-  @override
-  Widget build(BuildContext context) {
-    return Stack(
-      children: [
-        const SizedBox(
-          width: 200,
-          height: 200,
-        ),
-        Positioned.fill(
-          child: Align(
-            alignment: Alignment.centerLeft,
-            child: ClipRect(
-              child: SizedBox(
-                width: 100,
-                height: 200,
-                child: OverflowBox(
-                  alignment: Alignment.centerLeft,
-                  maxWidth: double.infinity,
-                  child: SizedBox(
-                    width: 200,
-                    height: 200,
-                    child: DecoratedBox(
-                      decoration: BoxDecoration(
-                        gradient: gradientA,
-                      ),
-                      child: const SizedBox(
-                        width: 200,
-                        height: 200,
-                      ),
-                    ),
-                  ),
-                ),
-              ),
-            ),
-          ),
-        ),
-        Positioned.fill(
-          child: Align(
-            alignment: Alignment.centerRight,
-            child: ClipRect(
-              child: SizedBox(
-                width: 100,
-                height: 200,
-                child: OverflowBox(
-                  alignment: Alignment.centerRight,
-                  maxWidth: double.infinity,
-                  child: SizedBox(
-                    width: 200,
-                    height: 200,
-                    child: DecoratedBox(
-                      decoration: BoxDecoration(
-                        gradient: gradientB,
-                      ),
-                      child: const SizedBox(
-                        width: 200,
-                        height: 200,
-                      ),
-                    ),
-                  ),
-                ),
-              ),
-            ),
-          ),
-        ),
-      ],
-    );
-  }
-}
-
-class _SweepGradientComparison extends StatelessWidget {
-  const _SweepGradientComparison({
-    required this.gradientA,
-    required this.gradientB,
-  });
-
-  final Gradient gradientA;
-  final Gradient gradientB;
-
-  @override
-  Widget build(BuildContext context) {
     return Row(
-      mainAxisAlignment: MainAxisAlignment.center,
+      spacing: 12,
       children: [
-        DecoratedBox(
-          decoration: BoxDecoration(gradient: gradientA),
-          child: const SizedBox(
-            width: 200,
-            height: 200,
+        Expanded(
+          child: GestureDetector(
+            onTap: onPressed,
+            child: AnimatedContainer(
+              duration: const Duration(milliseconds: 600),
+              height: 40,
+              alignment: Alignment.center,
+              decoration: ShapeDecoration(
+                shape: const StadiumBorder(),
+                color: color,
+              ),
+              child: Text(label, style: const TextStyle(color: Colors.white)),
+            ),
           ),
         ),
-        DecoratedBox(
-          decoration: BoxDecoration(gradient: gradientB),
-          child: const SizedBox(
-            width: 200,
-            height: 200,
-          ),
+        Expanded(
+          child: HctButton(color: color, label: label, onPressed: onPressed),
         ),
       ],
     );

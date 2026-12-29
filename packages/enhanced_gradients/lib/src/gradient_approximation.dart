@@ -22,24 +22,21 @@ Iterable<Colorstop> approximateGradientPart({
   required LerpFunction<Color> lerpColor,
 }) sync* {
   assert(subdivisions >= 0);
-  assert(
-    () {
-      final stopA = a.stop;
-      final stopB = b.stop;
-      if (stopA == null || stopB == null) {
-        return true;
-      }
-      return stopA <= stopB;
-    }(),
-    'A gradient must have colorstops in ascending order',
-  );
+  assert(() {
+    final stopA = a.stop;
+    final stopB = b.stop;
+    if (stopA == null || stopB == null) {
+      return true;
+    }
+    return stopA <= stopB;
+  }(), 'A gradient must have colorstops in ascending order');
   // We'll use n+2 nodes in total; but iteration starts from 0.
   // 1 original start node [a], 1 original end node [b] and n interpolated
   // nodes in between.
-  subdivisions += 1;
+  final segments = subdivisions + 1;
 
-  for (var i = 0; i <= subdivisions; i++) {
-    final t = (i / subdivisions).clamp(0, 1).toDouble();
+  for (var i = 0; i <= segments; i++) {
+    final t = (i / segments).clamp(0, 1).toDouble();
 
     yield (
       color: lerpColor(a.color, b.color, t)!,
@@ -92,9 +89,7 @@ Iterable<Colorstop> approximateGradient({
   final colorstops = zip2(
     colors,
     stops ?? Iterable<num?>.generate(colors.length, (_) => null),
-  ).map(
-    (colorstop) => (color: colorstop.$1, stop: colorstop.$2),
-  );
+  ).map((colorstop) => (color: colorstop.$1, stop: colorstop.$2));
   final approximated = approximateGradient(
     colorstops: colorstops,
     lerpColor: lerp,
