@@ -90,11 +90,8 @@ switch (result) {
 A middleware sees every result before you do. Use it for things that should work the same in the whole app, such as logging the user out when the backend rejects their token:
 
 ```dart
-class LogoutMiddleware extends CqrsMiddleware {
-  const LogoutMiddleware(this.logOut);
-
-  final Future<void> Function() logOut;
-
+class const LogoutMiddleware(final Future<void> Function() logOut)
+    extends CqrsMiddleware {
   @override
   Future<QueryResult<T>> handleQueryResult<T>(QueryResult<T> result) async {
     if (result case QueryFailure(error: QueryError.authentication)) {
@@ -133,31 +130,24 @@ It needs the .NET SDK. See [its documentation][contracts-generator] for the setu
 `cqrs` doesn't depend on the generator, so you can also write the classes yourself. `getFullName` returns the name the backend knows the request by, and `resultFactory` turns the JSON response into your type:
 
 ```dart
-class AllFlowers implements Query<List<Flower>> {
-  const AllFlowers({required this.page});
-
-  final int page;
-
+class const AllFlowers({required final int page})
+    implements Query<List<Flower>> {
   @override
   String getFullName() => 'AllFlowers';
 
   @override
   List<Flower> resultFactory(dynamic json) => [
-        for (final flower in json as List)
-          Flower.fromJson(flower as Map<String, dynamic>),
-      ];
+    for (final flower in json as List)
+      Flower.fromJson(flower as Map<String, dynamic>),
+  ];
 
   @override
   Map<String, dynamic> toJson() => {'Page': page};
 }
 
-class AddFlower implements Command {
-  const AddFlower({required this.name, required this.pretty});
-
+class const AddFlower({required final String name, required final bool pretty})
+    implements Command {
   static const nameRequired = 1;
-
-  final String name;
-  final bool pretty;
 
   @override
   String getFullName() => 'AddFlower';
