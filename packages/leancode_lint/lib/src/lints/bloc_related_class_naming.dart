@@ -20,7 +20,7 @@ import 'package:leancode_lint/src/utils.dart';
 ///
 /// The suffixes are configurable via [BlocRelatedClassNamingConfig].
 class BlocRelatedClassNaming({
-  final BlocRelatedClassNamingConfig config = const .new(),
+  required final BlocRelatedClassNamingConfig config,
 }) extends AnalysisRule {
   this : super(name: code.lowerCaseName, description: code.problemMessage);
 
