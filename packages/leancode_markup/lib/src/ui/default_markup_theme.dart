@@ -6,7 +6,7 @@ import 'package:logging/logging.dart';
 /// MarkupTagStyle equivalent of DefaultTextStyle.
 /// Keeps default tag styles to use in child MarkupText widgets.
 class DefaultMarkupTheme extends InheritedTheme {
-  const DefaultMarkupTheme({
+  const new({
     super.key,
     required this.tagStyles,
     this.tagFactories = const {},
@@ -14,11 +14,11 @@ class DefaultMarkupTheme extends InheritedTheme {
     required super.child,
   });
 
-  const DefaultMarkupTheme._fallback()
-      : tagStyles = const [],
-        tagFactories = const {},
-        logger = null,
-        super(child: const SizedBox());
+  const new _fallback()
+    : tagStyles = const [],
+      tagFactories = const {},
+      logger = null,
+      super(child: const SizedBox());
 
   /// The closest instance of this class that encloses the given context.
   ///
@@ -30,7 +30,7 @@ class DefaultMarkupTheme extends InheritedTheme {
   /// ```dart
   /// DefaultMarkupTheme style = DefaultMarkupTheme.of(context);
   /// ```
-  factory DefaultMarkupTheme.of(BuildContext context) {
+  factory of(BuildContext context) {
     return context.dependOnInheritedWidgetOfExactType<DefaultMarkupTheme>() ??
         const DefaultMarkupTheme._fallback();
   }
@@ -100,9 +100,7 @@ class DefaultMarkupTheme extends InheritedTheme {
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
     properties
-      ..add(
-        IterableProperty<MarkupTagStyle>('tagStyles', tagStyles),
-      )
+      ..add(IterableProperty<MarkupTagStyle>('tagStyles', tagStyles))
       ..add(
         DiagnosticsProperty<Map<String, MarkupTagSpanFactory>>(
           'tagFactories',

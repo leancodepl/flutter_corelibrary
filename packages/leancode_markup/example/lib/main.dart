@@ -7,9 +7,7 @@ void main() {
   runApp(const MyApp());
 }
 
-class MyApp extends StatelessWidget {
-  const MyApp({super.key});
-
+class const MyApp({super.key}) extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
@@ -57,9 +55,8 @@ class MyApp extends StatelessWidget {
                 ),
                 MarkupTagStyle.delegate(
                   tagName: 'yellow',
-                  styleCreator: (_) => const TextStyle(
-                    backgroundColor: Colors.black,
-                  ),
+                  styleCreator: (_) =>
+                      const TextStyle(backgroundColor: Colors.black),
                 ),
               ],
               // Add tag factories to wrap your tagged text into any widget
