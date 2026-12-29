@@ -18,22 +18,22 @@ import 'package:cqrs/src/validation_error.dart';
 /// The result of running a [Command].
 class CommandResponse {
   /// Creates a [CommandResponse] with [errors];
-  const CommandResponse(this.errors);
+  const new(this.errors);
 
   /// Creates a success [CommandResponse] without any errors.
-  const CommandResponse.success() : errors = const [];
+  const new success() : errors = const [];
 
   /// Creates a failed [CommandResponse] and ensures it has errors.
-  CommandResponse.failed(this.errors) : assert(errors.isNotEmpty);
+  new failed(this.errors) : assert(errors.isNotEmpty);
 
   /// Creates a [CommandResponse] from JSON.
-  CommandResponse.fromJson(Map<String, dynamic> json)
-      : errors = (json['ValidationErrors'] as List)
-            .map(
-              (dynamic error) =>
-                  ValidationError.fromJson(error as Map<String, dynamic>),
-            )
-            .toList();
+  new fromJson(Map<String, dynamic> json)
+    : errors = (json['ValidationErrors'] as List)
+          .map(
+            (dynamic error) =>
+                ValidationError.fromJson(error as Map<String, dynamic>),
+          )
+          .toList();
 
   /// Whether the command has succeeded.
   bool get success => errors.isEmpty;
@@ -46,9 +46,9 @@ class CommandResponse {
 
   /// Serializes this [CommandResponse] to JSON.
   Map<String, dynamic> toJson() => <String, dynamic>{
-        'WasSuccessful': success,
-        'ValidationErrors': errors.map((error) => error.toJson()).toList(),
-      };
+    'WasSuccessful': success,
+    'ValidationErrors': errors.map((error) => error.toJson()).toList(),
+  };
 
   @override
   String toString() => 'CommandResult($errors)';

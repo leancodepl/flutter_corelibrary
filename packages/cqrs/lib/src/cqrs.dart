@@ -25,7 +25,7 @@ import 'package:cqrs/src/validation_error.dart';
 import 'package:http/http.dart' as http;
 import 'package:logging/logging.dart';
 
-enum _ResultType {
+enum _ResultType() {
   success,
   jsonError,
   networkError,
@@ -35,18 +35,25 @@ enum _ResultType {
   unknownError;
 
   String get description => switch (this) {
-        success => 'executed successfully',
-        jsonError => 'failed while decoding response body JSON',
-        networkError => 'failed with network error',
-        authenticationError => 'failed with authentication error',
-        authorizationError => 'failed with authorization error',
-        validationError => 'failed with validation errors',
-        unknownError => 'failed unexpectedly',
-      };
+    success => 'executed successfully',
+    jsonError => 'failed while decoding response body JSON',
+    networkError => 'failed with network error',
+    authenticationError => 'failed with authentication error',
+    authorizationError => 'failed with authorization error',
+    validationError => 'failed with validation errors',
+    unknownError => 'failed unexpectedly',
+  };
 }
 
 /// Class used for communicating with the backend via queries and commands.
-class Cqrs {
+class Cqrs(
+  final http.Client _client,
+  final Uri _apiUri, {
+  final Duration _timeout = const Duration(seconds: 30),
+  final Map<String, String> _headers = const {},
+  final Logger? _logger,
+  List<CqrsMiddleware> middlewares = const [],
+}) {
   /// Creates a [Cqrs] class.
   ///
   /// `_client` is an [http.Client] client to be used for sending requests. It
@@ -68,24 +75,9 @@ class Cqrs {
   /// time a result is returned, [Cqrs.get] and [Cqrs.run] will execute for
   /// each middleware on the list [CqrsMiddleware.handleQueryResult]
   /// and [CqrsMiddleware.handleCommandResult] accordingly.
-  Cqrs(
-    this._client,
-    this._apiUri, {
-    Duration timeout = const Duration(seconds: 30),
-    Map<String, String> headers = const {},
-    Logger? logger,
-    List<CqrsMiddleware> middlewares = const [],
-  })  : _timeout = timeout,
-        _headers = headers,
-        _logger = logger,
-        _middlewares = [...middlewares];
+  this;
 
-  final http.Client _client;
-  final Uri _apiUri;
-  final Duration _timeout;
-  final Map<String, String> _headers;
-  final Logger? _logger;
-  final List<CqrsMiddleware> _middlewares;
+  final List<CqrsMiddleware> _middlewares = [...middlewares];
 
   /// Add given middleware at the end of a list.
   void addMiddleware(CqrsMiddleware middleware) {
@@ -167,8 +159,11 @@ class Cqrs {
     required Map<String, String> headers,
   }) async {
     try {
-      final response =
-          await _send(query, pathPrefix: 'query', headers: headers);
+      final response = await _send(
+        query,
+        pathPrefix: 'query',
+        headers: headers,
+      );
 
       if (response.statusCode == 200) {
         try {
@@ -258,8 +253,11 @@ class Cqrs {
     Map<String, String> headers = const {},
   }) async {
     try {
-      final response =
-          await _send(operation, pathPrefix: 'operation', headers: headers);
+      final response = await _send(
+        operation,
+        pathPrefix: 'operation',
+        headers: headers,
+      );
 
       if (response.statusCode == 200) {
         try {
@@ -298,15 +296,17 @@ class Cqrs {
     required String pathPrefix,
     Map<String, String> headers = const {},
   }) {
-    return _client.post(
-      _apiUri.resolve('$pathPrefix/${cqrsMethod.getFullName()}'),
-      body: jsonEncode(cqrsMethod),
-      headers: {
-        ..._headers,
-        ...headers,
-        'Content-Type': 'application/json',
-      },
-    ).timeout(_timeout);
+    return _client
+        .post(
+          _apiUri.resolve('$pathPrefix/${cqrsMethod.getFullName()}'),
+          body: jsonEncode(cqrsMethod),
+          headers: {
+            ..._headers,
+            ...headers,
+            'Content-Type': 'application/json',
+          },
+        )
+        .timeout(_timeout);
   }
 
   void _log(
@@ -328,8 +328,7 @@ class Cqrs {
       _ResultType.networkError ||
       _ResultType.authenticationError ||
       _ResultType.authorizationError ||
-      _ResultType.unknownError =>
-        logger.severe,
+      _ResultType.unknownError => logger.severe,
     };
 
     final methodTypePrefix = switch (method) {

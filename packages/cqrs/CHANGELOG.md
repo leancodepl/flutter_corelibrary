@@ -1,3 +1,10 @@
+# 10.2.0
+
+- Bump minimum Dart version to 3.13.0 (Flutter 3.47).
+- Support `equatable` 3. The minimum `equatable` version is now 2.1.0.
+- Add an example.
+- Describe queries, commands, operations, validation errors, middlewares and the contracts generator in the README.
+
 # 10.1.0
 
 - Add optional `rawData` to `QuerySuccess`.

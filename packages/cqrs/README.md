@@ -12,38 +12,142 @@
 
 A library for convenient communication with CQRS-compatible backends, using queries and commands.
 
-## Usage example
+## Installation
+
+```sh
+dart pub add cqrs
+```
+
+## Queries, commands and operations
+
+In CQRS, reading data and changing it are separate requests. Each request is a class with the data to send, and `Cqrs` has a method for each kind:
+
+| Kind | What it does | Send it with | On success you get |
+| --- | --- | --- | --- |
+| `Query<T>` | Reads data and changes nothing | `cqrs.get(query)` | `QuerySuccess<T>` with the data |
+| `Command` | Changes something and returns no data | `cqrs.run(command)` | `CommandSuccess` |
+| `Operation<T>` | Changes something and returns data | `cqrs.perform(operation)` | `OperationSuccess<T>` with the data |
+
+Prefer queries and commands. Use an operation when the caller needs data that only the change itself can give, such as a payment link for a new order.
+
+## Usage
+
+Create a `Cqrs` with an HTTP client and the address of your backend:
 
 ```dart
-import 'package:cqrs/cqrs.dart';
+// The client should authenticate the requests and refresh the tokens,
+// like the one from package:login_client does.
+//
+// Remember about the trailing slash, as otherwise resolved paths may be
+// invalid.
+final cqrs = Cqrs(loginClient, Uri.parse('https://flowers.garden/api/'));
+```
 
-// You may use json_serializable for cutting on boilerplate code for your queries...
-class AllFlowers implements Query<List<Flower>> {
-  const AllFlowers({required this.page});
+Then send a query and handle its result. The methods don't throw when a request fails, they return a failure with the reason:
 
-  final int page;
+```dart
+final result = await cqrs.get(const AllFlowers(page: 1));
 
+switch (result) {
+  case QuerySuccess(:final data):
+    print('Got ${data.length} flowers');
+  case QueryFailure(error: QueryError.network):
+    print('No connection');
+  case QueryFailure(:final error):
+    print('Something failed: $error');
+}
+```
+
+Operations work the same way, with `OperationSuccess`, `OperationFailure` and `OperationError`. See the [example][example] for a complete program with all three kinds.
+
+### Validation errors
+
+The backend can reject a command because of the data in it. The result is then a `CommandFailure` with `CommandError.validation` and a list of `ValidationError`s. Each one has:
+
+- `code`: a number that identifies the error,
+- `message`: a description for developers, not for showing to users,
+- `propertyName`: the command's property that caused the error.
+
+Check for the codes you want to handle with `hasError` and `hasErrorForProperty`:
+
+```dart
+final result = await cqrs.run(const AddFlower(name: '', pretty: true));
+
+switch (result) {
+  case CommandSuccess():
+    print('Added a flower');
+  case CommandFailure() when result.hasError(AddFlower.nameRequired):
+    print('A flower needs a name');
+  case CommandFailure(isInvalid: true, :final validationErrors):
+    print('Invalid data: $validationErrors');
+  case CommandFailure(:final error):
+    print('Something failed: $error');
+}
+```
+
+### Middlewares
+
+A middleware sees every result before you do. Use it for things that should work the same in the whole app, such as logging the user out when the backend rejects their token:
+
+```dart
+class const LogoutMiddleware(final Future<void> Function() logOut)
+    extends CqrsMiddleware {
+  @override
+  Future<QueryResult<T>> handleQueryResult<T>(QueryResult<T> result) async {
+    if (result case QueryFailure(error: QueryError.authentication)) {
+      await logOut();
+    }
+
+    return result;
+  }
+}
+```
+
+Pass it in `Cqrs(middlewares: [...])` or add it later with `addMiddleware`. Override `handleCommandResult` and `handleOperationResult` to cover commands and operations too.
+
+## Creating queries and commands
+
+### With the contracts generator
+
+If your backend is built with the [LeanCode CoreLibrary][corelibrary], don't write these classes by hand. [`leancode_contracts_generator`][contracts-generator] creates them from the backend's C# contracts, including the validation error codes:
+
+```sh
+dart pub add leancode_contracts
+dart pub add --dev leancode_contracts_generator json_serializable build_runner
+
+# Create a config file, once
+dart run leancode_contracts_generator init
+
+# Generate the contracts, every time they change
+dart run leancode_contracts_generator
+dart run build_runner build
+```
+
+It needs the .NET SDK. See [its documentation][contracts-generator] for the setup.
+
+### By hand
+
+`cqrs` doesn't depend on the generator, so you can also write the classes yourself. `getFullName` returns the name the backend knows the request by, and `resultFactory` turns the JSON response into your type:
+
+```dart
+class const AllFlowers({required final int page})
+    implements Query<List<Flower>> {
   @override
   String getFullName() => 'AllFlowers';
 
   @override
-  List<Flower> resultFactory(dynamic json) {
-    return List<Flower>.of(json as List).map(Flower.fromJson).toList();
-  }
+  List<Flower> resultFactory(dynamic json) => [
+    for (final flower in json as List)
+      Flower.fromJson(flower as Map<String, dynamic>),
+  ];
 
   @override
-  Map<String, dynamic> toJson() => {'page': page};
+  Map<String, dynamic> toJson() => {'Page': page};
 }
 
-// ...as well as commands.
-class AddFlower implements Command {
-  const AddFlower({
-    required this.name,
-    required this.pretty,
-  });
-
-  final String name;
-  final bool pretty;
+class const AddFlower({required final String name, required final bool pretty})
+    implements Command {
+  static const nameRequired = 1;
 
   @override
   String getFullName() => 'AddFlower';
@@ -51,33 +155,9 @@ class AddFlower implements Command {
   @override
   Map<String, dynamic> toJson() => {'Name': name, 'Pretty': pretty};
 }
-
-// Firstly you need an Uri to which the requests will be sent.
-// Remember about the trailing slash as otherwise resolved paths
-// may be invalid.
-final apiUri = Uri.parse('https://flowers.garden/api/');
-
-// Then construct a CQRS instance using the just created Uri
-// and an HTTP client which in most cases will be probably handling
-// refreshment of the tokens and their rotation.
-final cqrs = Cqrs(loginClient, apiUri);
-
-// Fetch first page of the all flowers query from the CQRS server.
-final flowers = await cqrs.get(AllFlowers(page: 1));
-
-// Run a command called add flower which... adds a pretty Daisy.
-final result = await cqrs.run(AddFlower(name: 'Daisy', pretty: true));
-
-// You can check the command result for its status, whether it successfully ran.
-if (result case CommandSuccess()) {
-  print('Added a daisy successfully!');
-} else if (result case CommandFailure(isInvalid: true, :final validationErrors)) {
-  print('Validation errors occured!');
-  handleValidationErrors(validationErrors);
-} else {
-  print('Error occured');
-}
 ```
+
+Every request is a `POST` with the class as JSON, sent to `query/`, `command/` or `operation/` followed by the full name, for example `https://flowers.garden/api/query/AllFlowers`.
 
 ---
 
@@ -120,3 +200,6 @@ We are **top-tier experts** focused on Flutter Enterprise solutions.
 [leancode-estimate]: https://leancode.co/get-estimate?utm_source=github.com&utm_medium=referral&utm_campaign=cqrs
 [leancode-packages]: https://pub.dev/packages?q=publisher%3Aleancode.co&sort=downloads
 [patrol-landing]: https://patrol.leancode.co/?utm_source=github.com&utm_medium=referral&utm_campaign=cqrs
+[example]: https://github.com/leancodepl/flutter_corelibrary/blob/master/packages/cqrs/example/main.dart
+[corelibrary]: https://github.com/leancodepl/corelibrary
+[contracts-generator]: https://pub.dev/packages/leancode_contracts_generator
