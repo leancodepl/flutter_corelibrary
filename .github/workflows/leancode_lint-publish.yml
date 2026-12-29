@@ -28,6 +28,6 @@ jobs:
           sdk: '3.13'
 
       - name: Publish and release
-        uses: leancodepl/mobile-tools/.github/actions/pub-release@pub-release-v1
+        uses: leancodepl/mobile-tools/.github/actions/pub-release@pub-release-v1.0.1
         with:
           path: packages/leancode_lint
