@@ -1,5 +1,5 @@
 import 'package:firebase_analytics/firebase_analytics.dart';
-import 'package:flutter/material.dart';
+import 'package:flutter/widgets.dart';
 import 'package:leancode_analytics_base/leancode_analytics_base.dart';
 
 /// The type of navigation action that triggered a screen view.
