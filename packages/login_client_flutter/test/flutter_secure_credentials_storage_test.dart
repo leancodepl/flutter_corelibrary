@@ -1,87 +1,86 @@
-import 'package:flutter_test/flutter_test.dart';
-import 'package:login_client_flutter/login_client_flutter.dart';
-// for testing credentials
-// ignore: depend_on_referenced_packages
-import 'package:oauth2/oauth2.dart';
+/*
+ * AI-Provenance:
+ *   model: unknown
+ *   harness: Claude Code
+ */
 
-// Mock FlutterSecureStorage for testing
-class MockFlutterSecureStorage extends FlutterSecureStorage {
-  final Map<String, String> _storage = {};
+import 'package:flutter_test/flutter_test.dart';
+import 'package:login_client/login_client.dart';
+import 'package:login_client_flutter/login_client_flutter.dart';
+
+class _InMemorySecureStorage() extends FlutterSecureStorage {
+  final values = <String, String>{};
 
   @override
   Future<String?> read({
     required String key,
-    IOSOptions? iOptions,
+    AppleOptions? iOptions,
     AndroidOptions? aOptions,
     LinuxOptions? lOptions,
     WebOptions? webOptions,
-    MacOsOptions? mOptions,
+    AppleOptions? mOptions,
     WindowsOptions? wOptions,
-  }) async {
-    return _storage[key];
-  }
+  }) async => values[key];
 
   @override
   Future<void> write({
     required String key,
     required String? value,
-    IOSOptions? iOptions,
+    AppleOptions? iOptions,
     AndroidOptions? aOptions,
     LinuxOptions? lOptions,
     WebOptions? webOptions,
-    MacOsOptions? mOptions,
+    AppleOptions? mOptions,
     WindowsOptions? wOptions,
-  }) async {
-    if (value == null) {
-      _storage.remove(key);
-    } else {
-      _storage[key] = value;
-    }
-  }
+  }) async => values[key] = value!;
 
   @override
   Future<void> delete({
     required String key,
-    IOSOptions? iOptions,
+    AppleOptions? iOptions,
     AndroidOptions? aOptions,
     LinuxOptions? lOptions,
     WebOptions? webOptions,
-    MacOsOptions? mOptions,
+    AppleOptions? mOptions,
     WindowsOptions? wOptions,
-  }) async {
-    _storage.remove(key);
-  }
+  }) async => values.remove(key);
 }
 
 void main() {
   group('FlutterSecureCredentialsStorage', () {
-    test('uses default storage when none provided', () {
-      const storage = FlutterSecureCredentialsStorage();
+    setUp(() => FlutterSecureStorage.setMockInitialValues({}));
 
-      expect(storage, isA<FlutterSecureCredentialsStorage>());
-    });
+    Future<void> verifySaveReadClear(CredentialsStorage storage) async {
+      expect(await storage.read(), isNull);
 
-    test('accepts custom storage instance', () {
-      final customStorage = MockFlutterSecureStorage();
-      final storage = FlutterSecureCredentialsStorage(storage: customStorage);
-
-      expect(storage, isA<FlutterSecureCredentialsStorage>());
-    });
-
-    test('works with custom storage - read/write/clear operations', () async {
-      final customStorage = MockFlutterSecureStorage();
-      final storage = FlutterSecureCredentialsStorage(storage: customStorage);
-
-      expect(await storage.read(), null);
-
-      final credentials = Credentials('test_token');
-      await storage.save(credentials);
-
-      final readCredentials = await storage.read();
-      expect(readCredentials?.accessToken, equals('test_token'));
+      await storage.save(Credentials('token'));
+      expect((await storage.read())?.accessToken, 'token');
 
       await storage.clear();
-      expect(await storage.read(), null);
+      expect(await storage.read(), isNull);
+    }
+
+    test(
+      'saves, reads and clears credentials in the default storage',
+      () async {
+        await verifySaveReadClear(const FlutterSecureCredentialsStorage());
+      },
+    );
+
+    test('saves, reads and clears credentials in a custom storage', () async {
+      await verifySaveReadClear(
+        FlutterSecureCredentialsStorage(storage: _InMemorySecureStorage()),
+      );
+    });
+
+    test('uses only the custom storage when provided', () async {
+      final customStorage = _InMemorySecureStorage();
+
+      await FlutterSecureCredentialsStorage(storage: customStorage)
+          .save(Credentials('token'));
+
+      expect(customStorage.values, hasLength(1));
+      expect(await const FlutterSecureCredentialsStorage().read(), isNull);
     });
   });
 }
