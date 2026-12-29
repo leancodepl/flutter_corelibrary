@@ -1,14 +1,14 @@
 import 'package:cqrs/cqrs.dart';
 import 'package:example/force_update_screen.dart';
 import 'package:example/suggest_update_dialog.dart';
-import 'package:flutter/material.dart';
 import 'package:leancode_force_update/data/contracts/contracts.dart';
 import 'package:leancode_force_update/leancode_force_update.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:mocktail/mocktail.dart';
 
-class MockCqrs extends Mock implements Cqrs {}
+class MockCqrs() extends Mock implements Cqrs;
 
-class MockQuery extends Mock implements Query<VersionSupportDTO> {}
+class MockQuery() extends Mock implements Query<VersionSupportDTO>;
 
 void main() {
   final forceUpdateController = ForceUpdateController(
@@ -31,16 +31,11 @@ void main() {
   runApp(MyApp(forceUpdateController: forceUpdateController, cqrs: cqrs));
 }
 
-class MyApp extends StatelessWidget {
-  const MyApp({
-    super.key,
-    required this._forceUpdateController,
-    required this._cqrs,
-  });
-
-  final ForceUpdateController _forceUpdateController;
-  final Cqrs _cqrs;
-
+class const MyApp({
+  super.key,
+  required final ForceUpdateController _forceUpdateController,
+  required final Cqrs _cqrs,
+}) extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return ForceUpdateGuard(
@@ -64,11 +59,8 @@ class MyApp extends StatelessWidget {
   }
 }
 
-class MyHomePage extends StatelessWidget {
-  const MyHomePage({super.key, required this.title});
-
-  final String title;
-
+class const MyHomePage({super.key, required final String title})
+    extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(

@@ -1,14 +1,10 @@
-import 'package:flutter/material.dart';
 import 'package:leancode_force_update/leancode_force_update.dart';
+import 'package:material_ui/material_ui.dart';
 
-class SuggestUpdateDialog extends StatelessWidget {
-  const SuggestUpdateDialog({
-    super.key,
-    required this._forceUpdateController,
-  });
-
-  final ForceUpdateController _forceUpdateController;
-
+class const SuggestUpdateDialog({
+  super.key,
+  required final ForceUpdateController _forceUpdateController,
+}) extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return MaterialApp(

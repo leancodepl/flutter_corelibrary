@@ -1,6 +1,8 @@
-## Unreleased
+## 1.0.6-alpha
 
+- **Breaking:** Bump minimum Flutter version to 3.47.0 and minimum Dart version to 3.13.0
 - Log errors from Android's in-app update during a version check instead of leaving them uncaught
+- Migrate from the SDK's Material library to [`material_ui`](https://pub.dev/packages/material_ui). It only affects the default loading indicator shown while Android's in-app update starts: under a `MaterialApp` from `package:flutter/material.dart` it no longer uses that app's theme. Pass `androidSystemUILoadingIndicator` to use your own
 
 ## 1.0.5-alpha
 
