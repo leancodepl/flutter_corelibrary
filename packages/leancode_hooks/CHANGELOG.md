@@ -1,4 +1,4 @@
-# 0.2.0
+# 1.0.0
 
 - **Breaking:** Bump minimum Flutter version to 3.47.0 and minimum Dart version to 3.13.0.
 - Stop importing the SDK's Material library, which is deprecated since Flutter 3.47.
