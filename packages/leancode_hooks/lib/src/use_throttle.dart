@@ -14,11 +14,7 @@ ThrottledCallback useThrottle(Duration duration) {
   return throttler.run;
 }
 
-class _Throttler {
-  _Throttler(this.duration);
-
-  final Duration duration;
-
+class _Throttler(final Duration duration) {
   var _locked = false;
 
   Future<void> run(VoidCallback callback) async {

@@ -19,11 +19,7 @@ DebouncedCallback useDebounce(Duration duration) {
   return debouncer.run;
 }
 
-class _Debouncer {
-  _Debouncer(this.duration);
-
-  final Duration duration;
-
+class _Debouncer(final Duration duration) {
   Timer? _timer;
 
   void run(VoidCallback callback) {

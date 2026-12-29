@@ -15,17 +15,14 @@ void useStreamListener<T>(
   bool? cancelOnError,
   List<Object?> keys = const [],
 }) {
-  useEffect(
-    () {
-      final subscription = stream.listen(
-        onData,
-        onError: onError,
-        onDone: onDone,
-        cancelOnError: cancelOnError,
-      );
+  useEffect(() {
+    final subscription = stream.listen(
+      onData,
+      onError: onError,
+      onDone: onDone,
+      cancelOnError: cancelOnError,
+    );
 
-      return subscription.cancel;
-    },
-    keys,
-  );
+    return subscription.cancel;
+  }, keys);
 }

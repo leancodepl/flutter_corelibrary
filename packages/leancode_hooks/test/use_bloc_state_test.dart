@@ -1,40 +1,34 @@
 import 'package:bloc/bloc.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:leancode_hooks/leancode_hooks.dart';
+import 'package:material_ui/material_ui.dart';
 
-class SampleTestCubit extends Cubit<SampleTestCubitState> {
-  SampleTestCubit() : super(SampleTestCubitState.first);
+class SampleTestCubit() extends Cubit<SampleTestState> {
+  this : super(SampleTestState.first);
 
-  void setState(SampleTestCubitState state) => emit(state);
+  void setState(SampleTestState state) => emit(state);
 }
 
-enum SampleTestCubitState {
+enum SampleTestState() {
   first,
-  second;
+  second,
 }
 
-class UseBlocStateTestWidget extends HookWidget {
-  const UseBlocStateTestWidget({
-    super.key,
-    required this.cubit,
-  });
-
-  final SampleTestCubit cubit;
-
+class const UseBlocStateTestWidget({
+  super.key,
+  required final SampleTestCubit cubit,
+}) extends HookWidget {
   @override
   Widget build(BuildContext context) {
     final state = useBlocState(cubit);
 
-    return MaterialApp(
-      home: Text(state.name),
-    );
+    return MaterialApp(home: Text(state.name));
   }
 }
 
 void main() {
   testWidgets('UseBlocState refreshes widget on state change', (tester) async {
-    const desiredState = SampleTestCubitState.second;
+    const desiredState = SampleTestState.second;
     final desiredText = desiredState.name;
 
     final cubit = SampleTestCubit();
