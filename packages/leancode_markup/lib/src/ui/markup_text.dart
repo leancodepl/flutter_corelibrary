@@ -109,8 +109,15 @@ class const MarkupText(
         return acc?.merge(style) ?? style;
       });
 
+  /// Builds a tag factory's child, which has to get the text style on its own,
+  /// because a widget inside text doesn't inherit it from that text.
   Widget _wrapSpan(InlineSpan span) {
-    return RichText(text: TextSpan(children: [span]));
+    return Text.rich(
+      TextSpan(children: [span]),
+      style: style,
+      // The text around already scales the widgets inside it.
+      textScaler: TextScaler.noScaling,
+    );
   }
 
   @override
