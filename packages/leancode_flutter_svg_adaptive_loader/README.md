@@ -3,11 +3,10 @@
 [![leancode_flutter_svg_adaptive_loader pub.dev badge][pub-badge]][pub-badge-link]
 [![][build-badge]][build-badge-link]
 
-## ⚠️ Discontinued
+> [!NOTE]
+> **This package is discontinued** and will receive no further updates. Since Flutter 3.22 you don't need it: [asset transformers](https://docs.flutter.dev/ui/assets/asset-transformation) compile your `.svg` files during the build, so the originals stay in the repository and there's no separate CI/CD step.
 
-This package is discontinued and will receive no further updates. Since Flutter 3.22 you don't need it: [asset transformers](https://docs.flutter.dev/ui/assets/asset-transformation) compile your `.svg` files during the build, so the originals stay in the repository and there's no separate CI/CD step.
-
-### Migration
+## Migration
 
 1. Replace this package with `vector_graphics` and its compiler:
 
