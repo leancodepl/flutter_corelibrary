@@ -6,7 +6,12 @@ import 'package:flutter/painting.dart';
 sealed class EnhancedGradientsGlobalConfig {
   static int _approximationSubdivisions = 6;
 
-  /// The higher this number, the smoother the gradient. Cannot be less than 0.
+  /// The default number of color stops added between each pair of colors in
+  /// enhanced gradients. Cannot be less than 0.
+  ///
+  /// The higher this number, the closer the gradient is to an exact HCT
+  /// transition. See [EnhancedLinearGradientExtension.enhanced] for suggested
+  /// values.
   static int get approximationSubdivisions => _approximationSubdivisions;
   static set approximationSubdivisions(int value) {
     assert(value >= 0);
@@ -16,8 +21,26 @@ sealed class EnhancedGradientsGlobalConfig {
 
 /// Provides the [enhanced] method on [LinearGradient].
 extension EnhancedLinearGradientExtension on LinearGradient {
-  /// Modifies the gradient's [colors] and [stops] parameters to obtain
-  /// a (subjectively) more appealing transition.
+  /// Returns a copy of this gradient that approximates a transition in the HCT
+  /// color system, by adding color stops between each pair of [colors].
+  ///
+  /// {@template enhanced_gradients.approximationSubdivisions}
+  /// [approximationSubdivisions] is the number of stops added between each pair
+  /// of colors. It defaults to
+  /// [EnhancedGradientsGlobalConfig.approximationSubdivisions], which is 6
+  /// unless changed. Suggested values:
+  ///
+  /// * 6 for most gradients. The difference from an exact HCT transition is
+  ///   usually too small to notice.
+  /// * 14 for large areas, such as full-screen backgrounds, or if you can see
+  ///   where the added stops are.
+  /// * 30 for saturated colors that differ a lot in both hue and lightness, such
+  ///   as pure blue to pure yellow, where 6 stops are visibly off.
+  ///
+  /// Going above 30 rarely makes a visible difference. Every added stop makes
+  /// the gradient slower to create, so avoid high values in gradients that are
+  /// rebuilt on every frame.
+  /// {@endtemplate}
   LinearGradient enhanced({
     int? approximationSubdivisions,
   }) {
@@ -42,8 +65,10 @@ extension EnhancedLinearGradientExtension on LinearGradient {
 
 /// Provides the [enhanced] method on [RadialGradient].
 extension EnhancedRadialGradientExtension on RadialGradient {
-  /// Modifies the gradient's [colors] and [stops] parameters to obtain
-  /// a (subjectively) more appealing transition.
+  /// Returns a copy of this gradient that approximates a transition in the HCT
+  /// color system, by adding color stops between each pair of [colors].
+  ///
+  /// {@macro enhanced_gradients.approximationSubdivisions}
   RadialGradient enhanced({
     int? approximationSubdivisions,
   }) {
@@ -70,8 +95,10 @@ extension EnhancedRadialGradientExtension on RadialGradient {
 
 /// Provides the [enhanced] method on [SweepGradient].
 extension EnhancedSweepGradientExtension on SweepGradient {
-  /// Modifies the gradient's [colors] and [stops] parameters to obtain
-  /// a (subjectively) more appealing transition.
+  /// Returns a copy of this gradient that approximates a transition in the HCT
+  /// color system, by adding color stops between each pair of [colors].
+  ///
+  /// {@macro enhanced_gradients.approximationSubdivisions}
   SweepGradient enhanced({
     int? approximationSubdivisions,
   }) {

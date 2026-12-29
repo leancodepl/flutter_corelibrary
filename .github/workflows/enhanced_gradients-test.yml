@@ -25,7 +25,11 @@ jobs:
       fail-fast: false
       matrix:
         include:
+          # The minimum supported version. leancode_lint and the example need a newer Dart, so only the package tests run here.
           - version: "3.27.x"
+            tests_only: true
+          - version: "3.47.x"
+          - version: "3.50.x"
 
     defaults:
       run:
@@ -41,11 +45,28 @@ jobs:
           flutter-version: ${{ matrix.version }}
           cache: true
 
+      - name: Remove what needs a newer Dart
+        if: matrix.tests_only
+        run: |
+          sed -i '/leancode_lint:/d' pubspec.yaml
+          rm -r example
+
       - name: Download pub dependencies
         run: flutter pub get
 
+      - name: Download example dependencies
+        if: ${{ !matrix.tests_only }}
+        run: flutter pub get
+        working-directory: packages/enhanced_gradients/example
+
       - name: Run analyzer
+        if: ${{ !matrix.tests_only }}
         run: flutter analyze
+
+      - name: Run example tests
+        if: ${{ !matrix.tests_only }}
+        run: flutter test
+        working-directory: packages/enhanced_gradients/example
 
       - name: Run tests
         run: flutter test

@@ -36,10 +36,10 @@ Iterable<Colorstop> approximateGradientPart({
   // We'll use n+2 nodes in total; but iteration starts from 0.
   // 1 original start node [a], 1 original end node [b] and n interpolated
   // nodes in between.
-  subdivisions += 1;
+  final segments = subdivisions + 1;
 
-  for (var i = 0; i <= subdivisions; i++) {
-    final t = (i / subdivisions).clamp(0, 1).toDouble();
+  for (var i = 0; i <= segments; i++) {
+    final t = (i / segments).clamp(0, 1).toDouble();
 
     yield (
       color: lerpColor(a.color, b.color, t)!,

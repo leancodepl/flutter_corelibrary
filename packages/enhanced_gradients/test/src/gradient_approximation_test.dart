@@ -10,12 +10,8 @@ void main() {
   group('approximateGradientPart', () {
     Glados3(any.colorstop, any.colorstop, any.positiveIntOrZero)
         .test('returns n+2 colorstops with n being the subdivision count',
-            (a, b, subdivisions) {
-      if (a.stop! > b.stop!) {
-        final temp = a;
-        a = b;
-        b = temp;
-      }
+            (first, second, subdivisions) {
+      final (a, b) = _inStopOrder(first, second);
 
       final result = approximateGradientPart(
         subdivisions: subdivisions,
@@ -29,12 +25,8 @@ void main() {
 
     Glados3(any.colorstop, any.colorstop, any.positiveIntOrZero)
         .test('first colorstop on the list is the original start point',
-            (a, b, subdivisions) {
-      if (a.stop! > b.stop!) {
-        final temp = a;
-        a = b;
-        b = temp;
-      }
+            (first, second, subdivisions) {
+      final (a, b) = _inStopOrder(first, second);
 
       final result = approximateGradientPart(
         subdivisions: subdivisions,
@@ -48,12 +40,8 @@ void main() {
 
     Glados3(any.colorstop, any.colorstop, any.positiveIntOrZero)
         .test('last colorstop on the list is the original end point',
-            (a, b, subdivisions) {
-      if (a.stop! > b.stop!) {
-        final temp = a;
-        a = b;
-        b = temp;
-      }
+            (first, second, subdivisions) {
+      final (a, b) = _inStopOrder(first, second);
 
       final result = approximateGradientPart(
         subdivisions: subdivisions,
@@ -67,12 +55,8 @@ void main() {
 
     Glados3(any.colorstop, any.colorstop, any.positiveIntOrZero).test(
         'when both colorstops have non-null stops then all stops are non-null',
-        (a, b, subdivisions) {
-      if (a.stop! > b.stop!) {
-        final temp = a;
-        a = b;
-        b = temp;
-      }
+        (first, second, subdivisions) {
+      final (a, b) = _inStopOrder(first, second);
 
       final result = approximateGradientPart(
         subdivisions: subdivisions,
@@ -88,12 +72,9 @@ void main() {
     });
 
     Glados3(any.colorstop, any.colorstop, any.positiveIntOrZero)
-        .test('all stops are in [0,1] range, inclusive', (a, b, subdivisions) {
-      if (a.stop! > b.stop!) {
-        final temp = a;
-        a = b;
-        b = temp;
-      }
+        .test('all stops are in [0,1] range, inclusive',
+            (first, second, subdivisions) {
+      final (a, b) = _inStopOrder(first, second);
 
       final result = approximateGradientPart(
         subdivisions: subdivisions,
@@ -159,3 +140,6 @@ void main() {
     );
   });
 }
+
+(Colorstop, Colorstop) _inStopOrder(Colorstop a, Colorstop b) =>
+    a.stop! > b.stop! ? (b, a) : (a, b);

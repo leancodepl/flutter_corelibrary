@@ -3,7 +3,7 @@ import 'dart:math' as math;
 import 'package:enhanced_gradients/src/enhanced_gradient_extension.dart';
 import 'package:enhanced_gradients/src/gradient_approximation.dart';
 import 'package:enhanced_gradients/src/hct_color_tween.dart';
-import 'package:flutter/material.dart';
+import 'package:flutter/painting.dart';
 
 /// A slightly modified [LinearGradient] that applies a smoother color
 /// transition in the HCT color space.
