@@ -4,7 +4,7 @@
   - [`prefer_future_pause`](https://github.com/leancodepl/flutter_corelibrary/tree/master/packages/leancode_lint#prefer_future_pause), which reports `Future.delayed` without a computation whose result isn't used and offers a quick fix that replaces it with `Future.pause`.
   - [`prefer_pump_event_queue`](https://github.com/leancodepl/flutter_corelibrary/tree/master/packages/leancode_lint#prefer_pump_event_queue), which reports a zero-duration `Future.delayed` or `Future.pause` directly inside a test callback and offers a quick fix that replaces it with `pumpEventQueue()`.
   - [`bloc_class_modifiers`](https://github.com/leancodepl/flutter_corelibrary/tree/master/packages/leancode_lint#bloc_class_modifiers), which reports a state, event or presentation event class of a Bloc/Cubit that isn't `sealed` when it has subtypes, or `final` when it doesn't.
-  - [`bloc_const_constructors`](https://github.com/leancodepl/flutter_corelibrary/tree/master/packages/leancode_lint#bloc_const_constructors), which reports a state, event or presentation event class of a Bloc/Cubit without a const unnamed constructor, unless something in the class rules it out.
+  - [`bloc_const_constructors`](https://github.com/leancodepl/flutter_corelibrary/tree/master/packages/leancode_lint#bloc_const_constructors), which reports a state, event or presentation event class of a Bloc/Cubit without a const unnamed constructor, unless something in the class rules it out, and offers a quick fix.
   - [`bloc_related_classes_equatable`](https://github.com/leancodepl/flutter_corelibrary/tree/master/packages/leancode_lint#bloc_related_classes_equatable), which reports a state, event or presentation event of a Bloc/Cubit without value equality and offers a quick fix that mixes in `Equatable`.
 - Add new opt-in accessibility lints. They are disabled by default.
   - [`localized_semantics_label`](https://github.com/leancodepl/flutter_corelibrary/tree/master/packages/leancode_lint#localized_semantics_label), which reports a string literal with hardcoded text passed as screen reader text (`semanticsLabel`, `semanticLabel`, `imageSemanticLabel`, and the text arguments of `Semantics`).
@@ -21,6 +21,7 @@
 - Add a quick fix for [`catch_parameter_names`](https://github.com/leancodepl/flutter_corelibrary/tree/master/packages/leancode_lint#catch_parameter_names) that renames the parameter and its usages.
 - Don't offer the "convert iterable map to collection-for" assist on a nullable iterable or after a `?.` earlier in the chain, where the result didn't compile.
 - [`bloc_subclasses_naming`](https://github.com/leancodepl/flutter_corelibrary/tree/master/packages/leancode_lint#bloc_subclasses_naming) also reports classes that implement or mix in a state, event or presentation event, not only those that extend it, and no longer treats SDK types such as `Object` as one.
+- Add `LeanCodeLintConfig.blocSubclassesNaming` with `allowSubjectPrefix`, which makes [`bloc_subclasses_naming`](https://github.com/leancodepl/flutter_corelibrary/tree/master/packages/leancode_lint#bloc_subclasses_naming) also allow the naming used in the `bloc` documentation, such as `MyInitial` for a state of `MyCubit`.
 - Remove the `path`, `source_span` and `yaml` dependencies.
 
 # 28.0.0

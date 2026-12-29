@@ -73,12 +73,18 @@ final class LeanCodeLintPlugin({
       )
       ..registerWarningRule(BlocClassModifiers())
       ..registerWarningRule(BlocConstConstructors())
+      ..registerFixForRule(
+        BlocConstConstructors.code,
+        MakeUnnamedConstructorConst.new,
+      )
       ..registerWarningRule(BlocRelatedClassesEquatable())
       ..registerFixForRule(
         BlocRelatedClassesEquatable.code,
         AddEquatableMixin.new,
       )
-      ..registerWarningRule(BlocSubclassesNaming())
+      ..registerWarningRule(
+        BlocSubclassesNaming(config: config.blocSubclassesNaming),
+      )
       ..registerWarningRule(
         CatchParameterNames(config: config.catchParameterNames),
       )

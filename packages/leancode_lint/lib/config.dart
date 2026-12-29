@@ -18,6 +18,9 @@ final class const LeanCodeLintConfig({
   /// Configuration for the `bloc_related_class_naming` rule.
   final BlocRelatedClassNamingConfig blocRelatedClassNaming = const .new(),
 
+  /// Configuration for the `bloc_subclasses_naming` rule.
+  final BlocSubclassesNamingConfig blocSubclassesNaming = const .new(),
+
   /// Configuration for the `cognitive_complexity` rule.
   final CognitiveComplexityConfig cognitiveComplexity = const .new(),
 
@@ -39,6 +42,14 @@ class const BlocRelatedClassNamingConfig({
   final String eventSuffix = 'Event',
   final String presentationEventSuffix = 'PresentationEvent',
 });
+
+/// Configuration for the `bloc_subclasses_naming` rule.
+///
+/// With [allowSubjectPrefix], subclasses may also be prefixed with only the
+/// BLoC/Cubit subject name (the part before `Bloc` or `Cubit`), as in the
+/// `bloc` documentation. For example, `FooInitial` is then allowed for a
+/// subclass of the state of `FooBloc`, next to `FooStateInitial`.
+class const BlocSubclassesNamingConfig({final bool allowSubjectPrefix = false});
 
 /// Configuration for the `cognitive_complexity` rule.
 ///

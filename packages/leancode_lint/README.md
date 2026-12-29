@@ -715,11 +715,26 @@ class MyCubit extends Cubit<MyState> {}
 
 > [!NOTE]
 > This lint only triggers when a corresponding Bloc/Cubit exists in the same library.
-> The required prefix is always the exact name of the base class, regardless of how it is named.
+> The prefix is the exact name of the base class, regardless of how it is named.
 
 #### Configuration
 
-None.
+Configured via `LeanCodeLintConfig.blocSubclassesNaming`. Set `allowSubjectPrefix` to also allow the naming used in
+the `bloc` documentation, where subclasses are prefixed with only the
+part of the Bloc/Cubit name before `Bloc` or `Cubit`, such as `MyInitial` for a state of `MyCubit`:
+
+```dart
+import 'package:leancode_lint/plugin.dart';
+
+final plugin = LeanCodeLintPlugin(
+  name: 'my_lints',
+  config: LeanCodeLintConfig(
+    blocSubclassesNaming: BlocSubclassesNamingConfig(
+      allowSubjectPrefix: true,
+    ),
+  ),
+);
+```
 
 </details>
 
@@ -1249,6 +1264,10 @@ None
 ### `prefer_equatable_mixin`
 
 **DO** mix in `Equatable` instead of extending it.
+
+A class can extend only one other class, so extending `Equatable` rules out extending anything else, now or later.
+Mixing it in gives the same `==`, `hashCode` and `toString` without that limit.
+See [felangel/equatable#160](https://github.com/felangel/equatable/issues/160).
 
 Since `equatable` 2.1.0, `Equatable` can be used as a mixin and `EquatableMixin`
 is deprecated. This lint suggests mixing in `Equatable` directly when the package

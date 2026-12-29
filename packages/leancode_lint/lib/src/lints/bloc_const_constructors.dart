@@ -1,3 +1,5 @@
+import 'package:analysis_server_plugin/edit/dart/correction_producer.dart';
+import 'package:analysis_server_plugin/edit/dart/dart_fix_kind_priority.dart';
 import 'package:analyzer/analysis_rule/analysis_rule.dart';
 import 'package:analyzer/analysis_rule/rule_context.dart';
 import 'package:analyzer/analysis_rule/rule_visitor_registry.dart';
@@ -9,6 +11,8 @@ import 'package:analyzer/error/error.dart';
 // constructor can be const with `canBeConst`, which has no public equivalent.
 // ignore: implementation_imports
 import 'package:analyzer/src/lint/constants.dart';
+import 'package:analyzer_plugin/utilities/change_builder/change_builder_core.dart';
+import 'package:analyzer_plugin/utilities/fixes/fixes.dart';
 import 'package:leancode_lint/src/bloc_utils.dart';
 import 'package:leancode_lint/src/utils.dart';
 
@@ -92,6 +96,74 @@ class _Visitor(final AnalysisRule rule, final RuleContext context)
         !_hasFieldsPreventingConst(node) &&
         _isBodyAllowedInConst(node, constructor);
   }
+}
+
+/// Makes the unnamed constructor const, adding one if the class has none.
+///
+/// An added constructor goes in the class header if `use_primary_constructors`
+/// is enabled for the file, and in the class body otherwise.
+class MakeUnnamedConstructorConst({required super.context})
+    extends ResolvedCorrectionProducer {
+  static const kind = FixKind(
+    'leancode_lint.fix.makeUnnamedConstructorConst',
+    DartFixKindPriority.standard,
+    'Make the unnamed constructor const',
+  );
+
+  @override
+  FixKind get fixKind => kind;
+
+  @override
+  CorrectionApplicability get applicability => .automatically;
+
+  @override
+  Future<void> compute(ChangeBuilder builder) async {
+    final classDeclaration = node.thisOrAncestorOfType<ClassDeclaration>();
+    final constructor =
+        classDeclaration?.declaredFragment?.element.unnamedConstructor;
+    if (classDeclaration == null || constructor == null) {
+      return;
+    }
+
+    // A const constructor can only invoke another const one, which has to be
+    // fixed first.
+    final invokedConstructor =
+        constructor.redirectedConstructor ?? constructor.superConstructor;
+    if (invokedConstructor == null || !invokedConstructor.isConst) {
+      return;
+    }
+
+    final declaration = _findDeclaration(classDeclaration, constructor);
+    final namePart = classDeclaration.namePart;
+    final body = classDeclaration.body;
+    final className = namePart.typeName;
+
+    await builder.addDartFileEdit(file, (builder) {
+      if (declaration != null) {
+        builder.addSimpleInsertion(
+          declaration.firstTokenAfterCommentAndMetadata.offset,
+          'const ',
+        );
+      } else if (namePart is PrimaryConstructorDeclaration) {
+        builder.addSimpleInsertion(className.offset, 'const ');
+      } else if (_usesPrimaryConstructors) {
+        builder
+          ..addSimpleInsertion(className.offset, 'const ')
+          ..addSimpleInsertion(namePart.end, '()');
+      } else if (body is BlockClassBody) {
+        builder.addSimpleInsertion(
+          body.leftBracket.end,
+          '\n  const ${className.lexeme}();\n',
+        );
+      }
+    });
+  }
+
+  // The lint only fires with primary constructors enabled, and their syntax
+  // doesn't parse without them.
+  bool get _usesPrimaryConstructors =>
+      isEnabled(.primary_constructors) &&
+      analysisOptions.isLintEnabled('use_primary_constructors');
 }
 
 /// The declaration of [constructor] in the body of [node], or `null` if it's
