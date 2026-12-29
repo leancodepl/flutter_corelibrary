@@ -2,7 +2,7 @@ name: leancode_cyberware_contract_base
 description: >-
   Connects a Flutter web app running in an iframe with its host page: two-way
   method calls, contract version checks and connection state in a Cubit.
-version: 0.1.0
+version: 0.0.2
 homepage: https://github.com/leancodepl/flutter_corelibrary/tree/master/packages/leancode_cyberware_contract_base
 repository: https://github.com/leancodepl/flutter_corelibrary
 
