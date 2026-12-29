@@ -1,4 +1,4 @@
-## Unreleased
+## 1.0.6-alpha
 
 - **Breaking:** Bump minimum Flutter version to 3.47.0 and minimum Dart version to 3.13.0
 - Log errors from Android's in-app update during a version check instead of leaving them uncaught
