@@ -14,6 +14,9 @@
 
 /// An interface for contracts that can be serialized and sent to the backend.
 sealed class CqrsMethod() {
+  /// Creates a [CqrsMethod].
+  this;
+
   /// Returns a JSON-encoded representation of the data this class carries.
   Map<String, dynamic> toJson();
 
@@ -24,15 +27,24 @@ sealed class CqrsMethod() {
 
 /// Query describing a criteria for a query and the results it returns.
 abstract interface class Query<T>() extends CqrsMethod {
+  /// Creates a [Query].
+  this;
+
   /// Returns a result of type `T` deserialzied from the `json`.
   T resultFactory(dynamic json);
 }
 
 /// Command carrying data related to performing a certain action on the backend.
-abstract interface class Command() extends CqrsMethod;
+abstract interface class Command() extends CqrsMethod {
+  /// Creates a [Command].
+  this;
+}
 
 /// Operation describing a criteria for a query, a command, and the results it returns.
 abstract interface class Operation<T>() extends CqrsMethod {
+  /// Creates an [Operation].
+  this;
+
   /// Returns a result of type `T` deserialzied from the `json`.
   T resultFactory(dynamic json);
 }

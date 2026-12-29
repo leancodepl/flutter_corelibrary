@@ -17,8 +17,10 @@ import 'package:cqrs/src/cqrs_result.dart';
 /// Abstract class for CQRS result handlers. Can be used to specify certain
 /// behaviors that will be triggered for given errors i.e. showing snackbar
 /// on network error or logging out on authetication error etc.
-// ignore: public_member_api_docs
 abstract class const CqrsMiddleware() {
+  /// Creates a [CqrsMiddleware].
+  this;
+
   /// Handle and return query result. If no modification of given result
   /// is needed then return the same `result` that was passed to the method.
   Future<QueryResult<T>> handleQueryResult<T>(QueryResult<T> result) =>

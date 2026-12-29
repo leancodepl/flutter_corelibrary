@@ -1,7 +1,6 @@
 import 'package:equatable/equatable.dart';
 
 /// A validation error.
-// ignore: public_member_api_docs
 class const ValidationError(
   /// Code of the validation error.
   final int code,
@@ -12,6 +11,9 @@ class const ValidationError(
   /// Path to the property which caused the error.
   final String propertyName,
 ) with Equatable {
+  /// Creates a [ValidationError] from [code], [message], and [propertyName].
+  this;
+
   /// Creates a [ValidationError] from JSON.
   new fromJson(Map<String, dynamic> json)
     : this(
