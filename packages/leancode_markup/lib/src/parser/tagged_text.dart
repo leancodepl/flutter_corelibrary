@@ -2,15 +2,8 @@ import 'package:equatable/equatable.dart';
 import 'package:meta/meta.dart';
 
 /// Raw text together with applied active tags.
-class TaggedText with Equatable {
-  TaggedText(
-    this.text, {
-    this.tags = const [],
-  });
-
-  final String text;
-  final List<MarkupTag> tags;
-
+class TaggedText(final String text, {final List<MarkupTag> tags = const []})
+    with Equatable {
   @override
   String toString() => 'TaggedText($text, $tags)';
 
@@ -20,12 +13,8 @@ class TaggedText with Equatable {
 
 /// A markup tag which decorates some piece of text.
 @immutable
-class MarkupTag with Equatable {
-  const MarkupTag(this.name, [this.parameter]);
-
-  final String name;
-  final String? parameter;
-
+class const MarkupTag(final String name, [final String? parameter])
+    with Equatable {
   @override
   String toString() =>
       'MarkupTag($name${parameter != null ? ', $parameter' : ''})';

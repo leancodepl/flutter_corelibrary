@@ -2,25 +2,17 @@ import 'package:flutter/painting.dart';
 
 typedef TagStyleCreator = TextStyle Function(String? parameter);
 
-abstract class MarkupTagStyle {
-  const MarkupTagStyle(this.tagName);
-
-  factory MarkupTagStyle.delegate({
+abstract class const MarkupTagStyle(final String tagName) {
+  factory delegate({
     required String tagName,
     required TagStyleCreator styleCreator,
-  }) =>
-      _MarkupTagStyle(tagName, styleCreator);
-
-  final String tagName;
+  }) => _MarkupTagStyle(tagName, styleCreator);
 
   TextStyle tagStyle(String? parameter);
 }
 
-class _MarkupTagStyle extends MarkupTagStyle {
-  const _MarkupTagStyle(super.tagName, this.styleCreator);
-
-  final TagStyleCreator styleCreator;
-
+class const _MarkupTagStyle(super.tagName, final TagStyleCreator styleCreator)
+    extends MarkupTagStyle {
   @override
   TextStyle tagStyle(String? parameter) => styleCreator(parameter);
 }
