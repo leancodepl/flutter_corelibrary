@@ -14,7 +14,7 @@ on:
 
 jobs:
   test:
-    name: Flutter ${{ matrix.flutter_version }}
+    name: Flutter ${{ matrix.version }}
 
     runs-on: ubuntu-latest
 
@@ -22,7 +22,8 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - version: 3.41.x
+          - version: 3.47.x
+          - version: 3.50.x
 
     defaults:
       run:
@@ -35,7 +36,7 @@ jobs:
       - name: Setup Flutter
         uses: subosito/flutter-action@v2.24.0
         with:
-          flutter-version: ${{ matrix.flutter_version }}
+          flutter-version: ${{ matrix.version }}
           cache: true
 
       - name: Flutter version
@@ -53,6 +54,12 @@ jobs:
 
       - name: Run analyzer
         run: flutter analyze
+
+      - name: Run leancode_lint rules
+        # Our own rules are only sure to report on Dart 3.14 / Flutter 3.50 or newer, see leancode_debug_page-test.yml.
+        run: |
+          dart analyze --fatal-infos lib
+          dart analyze --fatal-infos example
 
       - name: Run format
         run: dart format . --set-exit-if-changed

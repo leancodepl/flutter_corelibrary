@@ -6,35 +6,28 @@ import 'package:pub_semver/pub_semver.dart';
 import 'package:web/web.dart' as web;
 
 /// Configuration options for [ConnectToHostCubit].
-class ConnectToHostCubitOptions<TRemoteMethods, THostMethods> {
-  /// Creates options for [ConnectToHostCubit].
-  const ConnectToHostCubitOptions({
-    required this.connect,
-    required this.contractVersion,
-    required this.contractVersionRange,
-  });
-
+class const ConnectToHostCubitOptions<TRemoteMethods, THostMethods>({
   /// A function that establishes the connection and returns the host methods.
-  final Future<ConnectToHostResult<THostMethods>> Function() connect;
+  required final Future<ConnectToHostResult<THostMethods>> Function() connect,
 
   /// The contract version implemented by remote.
-  final String contractVersion;
+  required final String contractVersion,
 
   /// A semver range of host contract versions this remote is compatible with.
-  final String contractVersionRange;
+  required final String contractVersionRange,
+}) {
+  /// Creates options for [ConnectToHostCubit].
+  this;
 }
 
 /// A [Cubit] that manages the lifecycle of connecting to a host application
 /// from within an iframe.
-class ConnectToHostCubit<TRemoteMethods, THostMethods>
-    extends Cubit<ConnectToHostState<THostMethods>> {
-  /// Creates a [ConnectToHostCubit] and immediately attempts to connect.
-  ConnectToHostCubit(
-    ConnectToHostCubitOptions<TRemoteMethods, THostMethods> options,
-  ) : _options = options,
-      super(ConnectToHostStateIdle<THostMethods>());
+class ConnectToHostCubit<TRemoteMethods, THostMethods>(
+  final ConnectToHostCubitOptions<TRemoteMethods, THostMethods> _options,
+) extends Cubit<ConnectToHostState<THostMethods>> {
+  /// Creates a [ConnectToHostCubit]. Call [connect] to connect to the host.
+  this : super(ConnectToHostStateIdle<THostMethods>());
 
-  final ConnectToHostCubitOptions<TRemoteMethods, THostMethods> _options;
   void Function()? _destroy;
 
   /// Attempts to connect to the host application.
@@ -103,57 +96,52 @@ class ConnectToHostCubit<TRemoteMethods, THostMethods>
 }
 
 /// Base state for the host connection lifecycle.
-sealed class ConnectToHostState<THostMethods> with Equatable {
-  const ConnectToHostState();
-}
+sealed class const ConnectToHostState<THostMethods>() with Equatable;
 
 /// Initial idle state before any connection attempt.
-final class ConnectToHostStateIdle<THostMethods>
+final class const ConnectToHostStateIdle<THostMethods>()
     extends ConnectToHostState<THostMethods> {
   /// Creates an idle state.
-  const ConnectToHostStateIdle();
+  this;
 
   @override
   List<Object?> get props => [];
 }
 
 /// Successfully connected to the host.
-final class ConnectToHostStateConnected<THostMethods>
-    extends ConnectToHostState<THostMethods> {
-  /// Creates a connected state with the given [host] methods.
-  const ConnectToHostStateConnected(this.host);
-
+final class const ConnectToHostStateConnected<THostMethods>(
   /// The host methods available after a successful connection.
-  final THostMethods host;
+  final THostMethods host,
+) extends ConnectToHostState<THostMethods> {
+  /// Creates a connected state with the given [host] methods.
+  this;
 
   @override
   List<Object?> get props => [host];
 }
 
 /// The host and remote contract versions are incompatible.
-final class ConnectToHostStateIncompatible<THostMethods>
-    extends ConnectToHostState<THostMethods> {
-  /// Creates an incompatible state with the mismatched versions.
-  const ConnectToHostStateIncompatible(this.hostVersion, this.remoteVersion);
-
+final class const ConnectToHostStateIncompatible<THostMethods>(
   /// The version reported by the host.
-  final String hostVersion;
+  final String hostVersion,
 
   /// The version expected by the remote.
-  final String remoteVersion;
+  final String remoteVersion,
+) extends ConnectToHostState<THostMethods> {
+  /// Creates an incompatible state with the mismatched versions.
+  this;
 
   @override
   List<Object?> get props => [hostVersion, remoteVersion];
 }
 
 /// An error occurred while connecting to the host.
-final class ConnectToHostStateError<THostMethods>
-    extends ConnectToHostState<THostMethods> {
-  /// Creates an error state with the given [error].
-  const ConnectToHostStateError(this.error);
-
+final class const ConnectToHostStateError<THostMethods>(
   /// The error that occurred during the connection attempt.
-  final Object error;
+  final Object error,
+) extends ConnectToHostState<THostMethods> {
+  /// Creates an error state with the given [error].
+  this;
 
   @override
   List<Object?> get props => [error];
