@@ -84,7 +84,7 @@ void main() {
 
       final (child, parameter) = calls.single;
       expect(parameter, 'https://leancode.co');
-      expect((child as RichText).text.toPlainText(), 'aaa bbb ccc');
+      expect((child as Text).textSpan!.toPlainText(), 'aaa bbb ccc');
     });
 
     testWidgets('gets a child styled by the tags around it', (tester) async {
@@ -96,7 +96,7 @@ void main() {
 
       final (child, _) = calls.single;
       expect(
-        (child as RichText).text,
+        (child as Text).textSpan,
         TextSpan(
           children: [
             TextSpan(
@@ -123,6 +123,84 @@ void main() {
         ),
         findsOneWidget,
       );
+    });
+
+    group('gives its child the same look as the text around it', () {
+      const style = TextStyle(fontSize: 30, color: Color(0xFFFF0000));
+
+      /// Pumps [markup] and returns the style and the size of its text.
+      Future<(TextStyle, Size)> pumpAndMeasure(
+        WidgetTester tester,
+        String markup, {
+        TextStyle? style,
+        TextStyle defaultStyle = const TextStyle(),
+        TextScaler textScaler = TextScaler.noScaling,
+      }) async {
+        await tester.pumpWidget(
+          MediaQuery(
+            data: MediaQueryData(textScaler: textScaler),
+            child: Directionality(
+              textDirection: TextDirection.ltr,
+              child: DefaultTextStyle(
+                style: defaultStyle,
+                child: Center(
+                  child: MarkupText(
+                    markup,
+                    style: style,
+                    tagFactories: {'url': factory},
+                  ),
+                ),
+              ),
+            ),
+          ),
+        );
+
+        final innermost = tester.widget<RichText>(find.byType(RichText).last);
+        return (innermost.text.style!, tester.getSize(find.byType(MarkupText)));
+      }
+
+      testWidgets('with a style from MarkupText', (tester) async {
+        final plain = await pumpAndMeasure(tester, 'aaa', style: style);
+        final tagged = await pumpAndMeasure(
+          tester,
+          '[url]aaa[/url]',
+          style: style,
+        );
+
+        expect(tagged, plain);
+        expect(tagged.$1.color, style.color);
+      });
+
+      testWidgets('with a style from DefaultTextStyle', (tester) async {
+        final plain = await pumpAndMeasure(tester, 'aaa', defaultStyle: style);
+        final tagged = await pumpAndMeasure(
+          tester,
+          '[url]aaa[/url]',
+          defaultStyle: style,
+        );
+
+        expect(tagged, plain);
+        expect(tagged.$1.color, style.color);
+      });
+
+      testWidgets('with scaled text and nested factories', (tester) async {
+        const textScaler = TextScaler.linear(2);
+        final plain = await pumpAndMeasure(
+          tester,
+          'aaa',
+          style: style,
+          textScaler: textScaler,
+        );
+        final tagged = await pumpAndMeasure(
+          tester,
+          '[url][url]aaa[/url][/url]',
+          style: style,
+          textScaler: textScaler,
+        );
+
+        expect(plain.$2, const Size(180, 60));
+        expect(tagged, plain);
+      });
     });
 
     testWidgets("isn't called for a tag without text", (tester) async {
