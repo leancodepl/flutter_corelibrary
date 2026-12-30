@@ -3,6 +3,8 @@ import 'dart:ui' as ui;
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:leancode_markup/leancode_markup.dart';
+import 'package:leancode_markup/src/parser/markup_node.dart';
+import 'package:leancode_markup/src/parser/markup_parser.dart';
 
 class const MarkupText(
   /// The markup text to display.
@@ -27,13 +29,11 @@ class const MarkupText(
   @override
   Widget build(BuildContext context) {
     final defaultMarkupStyle = DefaultMarkupTheme.of(context);
-    final spans = [
-      for (final taggedText in parseMarkup(
-        markup,
-        logger: defaultMarkupStyle.logger,
-      ))
-        _inlineSpanFor(taggedText, defaultMarkupStyle, tagStyles, tagFactories),
-    ];
+    final spans = _spansFor(
+      parseMarkupTree(markup, logger: defaultMarkupStyle.logger),
+      tagStyles: [...defaultMarkupStyle.tagStyles, ...tagStyles],
+      tagFactories: {...defaultMarkupStyle.tagFactories, ...tagFactories},
+    );
 
     return Text.rich(
       TextSpan(children: spans),
@@ -53,60 +53,61 @@ class const MarkupText(
     );
   }
 
-  TextStyle? _effectiveStyle(
-    DefaultMarkupTheme defaultMarkupStyle,
-    List<MarkupTagStyle> extraTags,
-    Iterable<MarkupTag> tagStyles,
-  ) {
-    TextStyle? computedStyle;
+  /// Builds one span per node, so that a tag's style and factory apply once to
+  /// everything inside the tag.
+  ///
+  /// [enclosingStyle] is the combined style of the tags around [nodes]. Spans
+  /// inherit it on their own, except in a tag factory's child, which is
+  /// a separate widget.
+  List<InlineSpan> _spansFor(
+    List<MarkupNode> nodes, {
+    required List<MarkupTagStyle> tagStyles,
+    required Map<String, MarkupTagSpanFactory> tagFactories,
+    TextStyle? enclosingStyle,
+  }) {
+    final spans = <InlineSpan>[];
 
-    for (final tag in tagStyles) {
-      final style = defaultMarkupStyle.tagStyles
-          .followedBy(extraTags)
-          .where((e) => e.tagName == tag.name)
-          .fold<TextStyle?>(null, (acc, curr) {
-            final style = curr.tagStyle(tag.parameter);
+    for (final node in nodes) {
+      switch (node) {
+        case MarkupTextNode(:final text):
+          spans.add(TextSpan(text: text));
+        case MarkupTagNode(:final tag, :final children):
+          final tagStyle = _styleFor(tag, tagStyles);
+          final combinedStyle = enclosingStyle?.merge(tagStyle) ?? tagStyle;
+          final childSpans = _spansFor(
+            children,
+            tagStyles: tagStyles,
+            tagFactories: tagFactories,
+            enclosingStyle: combinedStyle,
+          );
+          if (childSpans.isEmpty) {
+            continue;
+          }
 
-            if (acc == null || !style.inherit) {
-              return style;
-            }
-
-            return acc.merge(style);
-          });
-
-      // TODO: tags with no styles are ignored. Do we want to react somehow?
-      computedStyle = computedStyle?.merge(style) ?? style;
+          final tagFactory = tagFactories[tag.name];
+          spans.add(
+            tagFactory == null
+                ? TextSpan(style: tagStyle, children: childSpans)
+                : tagFactory(
+                    _wrapSpan(
+                      TextSpan(style: combinedStyle, children: childSpans),
+                    ),
+                    tag.parameter,
+                  ),
+          );
+      }
     }
 
-    return computedStyle;
+    return spans;
   }
 
-  InlineSpan _inlineSpanFor(
-    TaggedText taggedText,
-    DefaultMarkupTheme defaultMarkupStyle,
-    List<MarkupTagStyle> extraTags,
-    Map<String, MarkupTagSpanFactory> tagFactories,
-  ) {
-    final child = TextSpan(
-      text: taggedText.text,
-      style: _effectiveStyle(defaultMarkupStyle, tagStyles, taggedText.tags),
-    );
+  // TODO: tags with no styles are ignored. Do we want to react somehow?
+  TextStyle? _styleFor(MarkupTag tag, List<MarkupTagStyle> tagStyles) =>
+      tagStyles.where((e) => e.tagName == tag.name).fold(null, (acc, curr) {
+        final style = curr.tagStyle(tag.parameter);
 
-    final effectiveTagFactories = {
-      ...defaultMarkupStyle.tagFactories,
-      ...tagFactories,
-    };
-
-    return taggedText.tags.reversed.fold(
-      child,
-      (acc, tag) =>
-          effectiveTagFactories[tag.name]?.call(
-            _wrapSpan(acc),
-            tag.parameter,
-          ) ??
-          acc,
-    );
-  }
+        return acc?.merge(style) ?? style;
+      });
 
   Widget _wrapSpan(InlineSpan span) {
     return RichText(text: TextSpan(children: [span]));
