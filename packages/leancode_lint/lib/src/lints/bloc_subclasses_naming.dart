@@ -5,6 +5,7 @@ import 'package:analyzer/dart/ast/ast.dart';
 import 'package:analyzer/dart/ast/visitor.dart';
 import 'package:analyzer/dart/element/element.dart';
 import 'package:analyzer/error/error.dart';
+import 'package:leancode_lint/config.dart';
 import 'package:leancode_lint/src/bloc_utils.dart';
 
 /// Ensures that subclasses of a bloc state, event, or presentation event class
@@ -15,7 +16,10 @@ import 'package:leancode_lint/src/bloc_utils.dart';
 /// - `FooState` subclasses → `FooStateInitial`, `FooStateLoaded`, …
 /// - `FooEvent` subclasses → `FooEventLoad`, `FooEventReset`, …
 /// - `FooPresentationEvent` subclasses → `FooPresentationEventSuccess`, …
-class BlocSubclassesNaming() extends AnalysisRule {
+///
+/// [BlocSubclassesNamingConfig] can also allow the `Foo` prefix alone.
+class BlocSubclassesNaming({required final BlocSubclassesNamingConfig config})
+    extends AnalysisRule {
   this : super(name: code.lowerCaseName, description: code.problemMessage);
 
   static const code = LintCode(
@@ -32,21 +36,26 @@ class BlocSubclassesNaming() extends AnalysisRule {
     RuleVisitorRegistry registry,
     RuleContext context,
   ) {
-    registry.addCompilationUnit(this, _Visitor(this, context));
+    registry.addCompilationUnit(this, _Visitor(this, context, config));
   }
 }
 
-class _Visitor(final AnalysisRule rule, final RuleContext context)
-    extends SimpleAstVisitor<void> {
+class _Visitor(
+  final AnalysisRule rule,
+  final RuleContext context,
+  final BlocSubclassesNamingConfig config,
+) extends SimpleAstVisitor<void> {
   @override
   void visitCompilationUnit(CompilationUnit node) {
     final classes = node.declarations.whereType<ClassDeclaration>();
 
     // Collect the direct state/event/presentationEvent elements of every
-    // BLoC/Cubit in the compilation unit, paired with their name. SDK types,
+    // BLoC/Cubit in the compilation unit, paired with their name and, if
+    // allowed as a prefix, the subject of the BLoC/Cubit. SDK types,
     // such as `Object` or `Exception`, are not bases: unrelated classes extend
     // or implement them.
-    final blocRelatedBases = <({InterfaceElement base, String baseName})>[];
+    final blocRelatedBases =
+        <({InterfaceElement base, String baseName, String? subject})>[];
 
     for (final declaration in classes) {
       final blocInfo = getBlocInfo(declaration);
@@ -54,10 +63,21 @@ class _Visitor(final AnalysisRule rule, final RuleContext context)
         continue;
       }
 
+      final subject = config.allowSubjectPrefix
+          ? getBlocSubject(
+              declaration.namePart.typeName.lexeme,
+              blocType: blocInfo.type,
+            )
+          : null;
+
       void register(TypeAnnotation? type) {
         if (type case NamedType(:final name, :final InterfaceElement element?)
             when !element.library.isInSdk) {
-          blocRelatedBases.add((base: element, baseName: name.lexeme));
+          blocRelatedBases.add((
+            base: element,
+            baseName: name.lexeme,
+            subject: subject,
+          ));
         }
       }
 
@@ -79,15 +99,21 @@ class _Visitor(final AnalysisRule rule, final RuleContext context)
         continue;
       }
 
-      final baseNames = [
-        for (final (:base, :baseName) in blocRelatedBases)
-          if (element != base && element.thisType.asInstanceOf(base) != null)
-            baseName,
+      final ownBases = [
+        for (final entry in blocRelatedBases)
+          if (element != entry.base &&
+              element.thisType.asInstanceOf(entry.base) != null)
+            entry,
       ];
       final className = declaration.namePart.typeName;
-      if (baseNames.isNotEmpty &&
-          !baseNames.any((baseName) => className.lexeme.startsWith(baseName))) {
-        rule.reportAtToken(className, arguments: [baseNames.first]);
+      if (ownBases.isNotEmpty &&
+          !ownBases.any(
+            (entry) => [
+              entry.baseName,
+              ?entry.subject,
+            ].any(className.lexeme.startsWith),
+          )) {
+        rule.reportAtToken(className, arguments: [ownBases.first.baseName]);
       }
     }
   }

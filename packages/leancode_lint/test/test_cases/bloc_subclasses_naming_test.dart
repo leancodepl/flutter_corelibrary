@@ -1,4 +1,5 @@
 import 'package:analyzer_testing/analysis_rule/analysis_rule.dart';
+import 'package:leancode_lint/config.dart';
 import 'package:leancode_lint/src/lints/bloc_subclasses_naming.dart';
 import 'package:test_reflective_loader/test_reflective_loader.dart';
 
@@ -8,6 +9,7 @@ import '../mock_libraries.dart';
 void main() {
   defineReflectiveSuite(() {
     defineReflectiveTests(BlocSubclassesNamingTest);
+    defineReflectiveTests(BlocSubclassesNamingWithSubjectPrefixTest);
   });
 }
 
@@ -17,7 +19,7 @@ class BlocSubclassesNamingTest()
     with MockBloc, MockBlocPresentation, MockFlutterBloc {
   @override
   void setUp() {
-    rule = BlocSubclassesNaming();
+    rule = BlocSubclassesNaming(config: const .new());
     super.setUp();
   }
 
@@ -248,6 +250,59 @@ class WeirdEvent {}
 
 class AnotherBloc extends Bloc<WeirdEvent, WeirdBase> {
   AnotherBloc() : super(WeirdBaseLoaded());
+}
+''');
+  }
+}
+
+@reflectiveTest
+class BlocSubclassesNamingWithSubjectPrefixTest()
+    extends AnalysisRuleTest
+    with MockBloc, MockBlocPresentation {
+  @override
+  void setUp() {
+    rule = BlocSubclassesNaming(
+      config: const BlocSubclassesNamingConfig(allowSubjectPrefix: true),
+    );
+    super.setUp();
+  }
+
+  Future<void> test_bloc() async {
+    await assertDiagnosticsInRanges('''
+import 'package:bloc/bloc.dart';
+import 'package:bloc_presentation/bloc_presentation.dart';
+
+sealed class MyState {}
+final class MyInitial extends MyState {}
+final class MyLoading extends MyState {}
+final class MyStateLoaded extends MyState {}
+final class /*[0*/WrongState/*0]*/ extends MyState {}
+
+sealed class MyEvent {}
+final class MyStarted extends MyEvent {}
+final class /*[1*/Stopped/*1]*/ extends MyEvent {}
+
+sealed class MyPresentationEvent {}
+final class MySucceeded extends MyPresentationEvent {}
+final class /*[2*/Failed/*2]*/ extends MyPresentationEvent {}
+
+class MyBloc extends Bloc<MyEvent, MyState>
+    with BlocPresentationMixin<MyState, MyPresentationEvent> {
+  MyBloc() : super(MyInitial());
+}
+''');
+  }
+
+  Future<void> test_bloc_without_suffix() async {
+    await assertDiagnosticsInRanges('''
+import 'package:bloc/bloc.dart';
+
+sealed class MyState {}
+final class MyStateInitial extends MyState {}
+final class [!MyLoading!] extends MyState {}
+
+class My extends Cubit<MyState> {
+  My() : super(MyStateInitial());
 }
 ''');
   }

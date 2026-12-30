@@ -9,11 +9,15 @@ mixin MockEquatable on AnalysisRuleTest {
 abstract mixin class Equatable {
   const Equatable();
   List<Object?> get props;
+  @override
+  bool operator ==(Object other) => true;
 }
 
 @Deprecated('use Equatable as a mixin instead')
 mixin EquatableMixin {
   List<Object?> get props;
+  @override
+  bool operator ==(Object other) => true;
 }
 ''');
     super.setUp();
@@ -29,10 +33,14 @@ mixin MockOldEquatable on AnalysisRuleTest {
 class Equatable {
   const Equatable();
   List<Object?> get props;
+  @override
+  bool operator ==(Object other) => true;
 }
 
 mixin EquatableMixin {
   List<Object?> get props;
+  @override
+  bool operator ==(Object other) => true;
 }
 ''');
     super.setUp();

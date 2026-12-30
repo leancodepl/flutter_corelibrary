@@ -19,7 +19,7 @@ class BlocRelatedClassNamingTest()
     with MockBloc, MockBlocPresentation, MockFlutterBloc {
   @override
   void setUp() {
-    rule = BlocRelatedClassNaming();
+    rule = BlocRelatedClassNaming(config: const .new());
 
     newPackage('external_lib').addFile('lib/external_lib.dart', '''
 class ExternalWrongEvent {}
