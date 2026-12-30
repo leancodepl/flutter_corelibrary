@@ -63,6 +63,50 @@ void main() {
     ]);
   });
 
+  testWidgets('shows new markup after a rebuild', (tester) async {
+    await pumpMarkup(tester, '[b]a[/b]');
+    await pumpMarkup(tester, '[i]b[/i]');
+
+    expect(markupSpans(tester), const [
+      TextSpan(
+        style: italic,
+        children: [TextSpan(text: 'b')],
+      ),
+    ]);
+  });
+
+  testWidgets('uses new tag styles and factories with the same markup', (
+    tester,
+  ) async {
+    const markup = '[x]a[/x][y]b[/y]';
+
+    Future<void> pump(TextStyle style, String text) => tester.pumpWidget(
+      Directionality(
+        textDirection: TextDirection.ltr,
+        child: DefaultMarkupTheme(
+          tagStyles: [
+            MarkupTagStyle.delegate(tagName: 'x', styleCreator: (_) => style),
+          ],
+          child: MarkupText(
+            markup,
+            tagFactories: {'y': (_, _) => TextSpan(text: text)},
+          ),
+        ),
+      ),
+    );
+
+    await pump(bold, 'old');
+    await pump(italic, 'new');
+
+    expect(markupSpans(tester), const [
+      TextSpan(
+        style: italic,
+        children: [TextSpan(text: 'a')],
+      ),
+      TextSpan(text: 'new'),
+    ]);
+  });
+
   group('tag factory', () {
     late List<(Widget, String?)> calls;
 

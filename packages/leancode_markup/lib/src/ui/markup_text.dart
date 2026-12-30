@@ -25,31 +25,123 @@ class const MarkupText(
   final TextWidthBasis? textWidthBasis,
   final ui.TextHeightBehavior? textHeightBehavior,
   final Color? selectionColor,
-}) extends StatelessWidget {
+}) extends StatefulWidget {
+  @override
+  State<MarkupText> createState() => _MarkupTextState();
+
+  @override
+  void debugFillProperties(DiagnosticPropertiesBuilder properties) {
+    super.debugFillProperties(properties);
+    properties
+      ..add(StringProperty('markup', markup))
+      ..add(IterableProperty<MarkupTagStyle>('tagStyles', tagStyles))
+      ..add(
+        DiagnosticsProperty<Map<String, MarkupTagSpanFactory>>(
+          'tagFactories',
+          tagFactories,
+        ),
+      )
+      ..add(EnumProperty<TextAlign>('textAlign', textAlign, defaultValue: null))
+      ..add(
+        EnumProperty<TextDirection>(
+          'textDirection',
+          textDirection,
+          defaultValue: null,
+        ),
+      )
+      ..add(DiagnosticsProperty<Locale>('locale', locale, defaultValue: null))
+      ..add(
+        FlagProperty(
+          'softWrap',
+          value: softWrap,
+          ifTrue: 'wrapping at box width',
+          ifFalse: 'no wrapping except at line break characters',
+          showName: true,
+        ),
+      )
+      ..add(
+        EnumProperty<TextOverflow>('overflow', overflow, defaultValue: null),
+      )
+      ..add(
+        DiagnosticsProperty<TextScaler>(
+          'textScaler',
+          textScaler,
+          defaultValue: null,
+        ),
+      )
+      ..add(IntProperty('maxLines', maxLines, defaultValue: null))
+      ..add(
+        EnumProperty<TextWidthBasis>(
+          'textWidthBasis',
+          textWidthBasis,
+          defaultValue: null,
+        ),
+      )
+      ..add(
+        DiagnosticsProperty<ui.TextHeightBehavior>(
+          'textHeightBehavior',
+          textHeightBehavior,
+          defaultValue: null,
+        ),
+      );
+
+    if (semanticsLabel != null) {
+      properties.add(StringProperty('semanticsLabel', semanticsLabel));
+    }
+  }
+}
+
+class _MarkupTextState() extends State<MarkupText> {
+  // The spans aren't kept, because they also depend on the theme and on tag
+  // factories, which are often new closures on every build.
+  late List<MarkupNode> _nodes;
+
+  @override
+  void initState() {
+    super.initState();
+    _nodes = _parse();
+  }
+
+  @override
+  void didUpdateWidget(MarkupText oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (widget.markup != oldWidget.markup) {
+      _nodes = _parse();
+    }
+  }
+
+  List<MarkupNode> _parse() => parseMarkupTree(
+    widget.markup,
+    logger: context.getInheritedWidgetOfExactType<DefaultMarkupTheme>()?.logger,
+  );
+
   @override
   Widget build(BuildContext context) {
     final defaultMarkupStyle = DefaultMarkupTheme.of(context);
     final spans = _spansFor(
-      parseMarkupTree(markup, logger: defaultMarkupStyle.logger),
-      tagStyles: [...defaultMarkupStyle.tagStyles, ...tagStyles],
-      tagFactories: {...defaultMarkupStyle.tagFactories, ...tagFactories},
+      _nodes,
+      tagStyles: [...defaultMarkupStyle.tagStyles, ...widget.tagStyles],
+      tagFactories: {
+        ...defaultMarkupStyle.tagFactories,
+        ...widget.tagFactories,
+      },
     );
 
     return Text.rich(
       TextSpan(children: spans),
-      style: style,
-      strutStyle: strutStyle,
-      textAlign: textAlign,
-      textDirection: textDirection,
-      locale: locale,
-      softWrap: softWrap,
-      overflow: overflow,
-      textScaler: textScaler,
-      maxLines: maxLines,
-      semanticsLabel: semanticsLabel,
-      textWidthBasis: textWidthBasis,
-      textHeightBehavior: textHeightBehavior,
-      selectionColor: selectionColor,
+      style: widget.style,
+      strutStyle: widget.strutStyle,
+      textAlign: widget.textAlign,
+      textDirection: widget.textDirection,
+      locale: widget.locale,
+      softWrap: widget.softWrap,
+      overflow: widget.overflow,
+      textScaler: widget.textScaler,
+      maxLines: widget.maxLines,
+      semanticsLabel: widget.semanticsLabel,
+      textWidthBasis: widget.textWidthBasis,
+      textHeightBehavior: widget.textHeightBehavior,
+      selectionColor: widget.selectionColor,
     );
   }
 
@@ -114,70 +206,9 @@ class const MarkupText(
   Widget _wrapSpan(InlineSpan span) {
     return Text.rich(
       TextSpan(children: [span]),
-      style: style,
+      style: widget.style,
       // The text around already scales the widgets inside it.
       textScaler: TextScaler.noScaling,
     );
-  }
-
-  @override
-  void debugFillProperties(DiagnosticPropertiesBuilder properties) {
-    super.debugFillProperties(properties);
-    properties
-      ..add(StringProperty('markup', markup))
-      ..add(IterableProperty<MarkupTagStyle>('tagStyles', tagStyles))
-      ..add(
-        DiagnosticsProperty<Map<String, MarkupTagSpanFactory>>(
-          'tagFactories',
-          tagFactories,
-        ),
-      )
-      ..add(EnumProperty<TextAlign>('textAlign', textAlign, defaultValue: null))
-      ..add(
-        EnumProperty<TextDirection>(
-          'textDirection',
-          textDirection,
-          defaultValue: null,
-        ),
-      )
-      ..add(DiagnosticsProperty<Locale>('locale', locale, defaultValue: null))
-      ..add(
-        FlagProperty(
-          'softWrap',
-          value: softWrap,
-          ifTrue: 'wrapping at box width',
-          ifFalse: 'no wrapping except at line break characters',
-          showName: true,
-        ),
-      )
-      ..add(
-        EnumProperty<TextOverflow>('overflow', overflow, defaultValue: null),
-      )
-      ..add(
-        DiagnosticsProperty<TextScaler>(
-          'textScaler',
-          textScaler,
-          defaultValue: null,
-        ),
-      )
-      ..add(IntProperty('maxLines', maxLines, defaultValue: null))
-      ..add(
-        EnumProperty<TextWidthBasis>(
-          'textWidthBasis',
-          textWidthBasis,
-          defaultValue: null,
-        ),
-      )
-      ..add(
-        DiagnosticsProperty<ui.TextHeightBehavior>(
-          'textHeightBehavior',
-          textHeightBehavior,
-          defaultValue: null,
-        ),
-      );
-
-    if (semanticsLabel != null) {
-      properties.add(StringProperty('semanticsLabel', semanticsLabel));
-    }
   }
 }
